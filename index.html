@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字孪生车间 · 路径规划</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>数字孪生车间 — 路径规划</h1>
+    <p>ezdxf 布局 · A* 寻路 · MQTT 上报 · 实时仪表板</p>
+  </header>
+
+  <main>
+    <!-- 左：车间画布 + 控制 + 流程步骤 -->
+    <section class="left">
+      <div class="card">
+        <canvas id="cv" width="800" height="480"></canvas>
+        <div class="controls">
+          <button id="btnStart" class="btn primary">开始演示</button>
+          <button id="btnStep" class="btn">单步</button>
+          <button id="btnReset" class="btn ghost">重置</button>
+          <label class="speed">速度 <input id="speed" type="range" min="1" max="8" value="3"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>物流流程</h3>
+        <div id="steps"></div>
+      </div>
+    </section>
+
+    <!-- 右：状态 + 日志 -->
+    <section class="right">
+      <div class="card">
+        <h3>物料状态</h3>
+        <div class="stat"><span class="k">当前任务</span><span class="val" id="stTask">-</span></div>
+        <div class="stat"><span class="k">阶段</span><span class="val" id="stPhase">待命</span></div>
+        <div class="stat"><span class="k">位置</span><span class="val" id="stPos">-</span></div>
+        <div class="stat"><span class="k">电量</span><span class="val" id="stBattery">100%</span></div>
+        <div class="stat"><span class="k">载荷</span><span class="val" id="stLoad">空载</span></div>
+        <div class="stat"><span class="k">MQTT</span><span class="val" id="stMqtt">⚪ 连接中…</span></div>
+      </div>
+      <div class="card">
+        <h3>事件日志</h3>
+        <div id="elog" class="log"></div>
+      </div>
+      <div class="card">
+        <h3>MQTT 消息</h3>
+        <div id="mlog" class="log"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="js/astar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
