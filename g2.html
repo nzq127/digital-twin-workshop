@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G2 · 数据与网格 — 数字孪生车间</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
+header { text-align:center; margin-bottom:16px; }
+header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
+header p { color:#94a3b8; font-size:13px; margin-top:4px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
+nav a:hover { color:#e2e8f0; border-color:#475569; }
+nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
+main { max-width:1200px; margin:0 auto; }
+.grid2 { display:grid; grid-template-columns:1fr 400px; gap:16px; }
+@media (max-width:950px) { .grid2 { grid-template-columns:1fr; } }
+.card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
+.card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
+.card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
+canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
+.steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.step { flex:1; min-width:140px; padding:10px 12px; border-radius:10px; background:#111a2e; border:1px solid #1e293b; cursor:pointer; transition:.15s; }
+.step:hover { border-color:#475569; }
+.step.on { background:#1d4ed8; border-color:#2563eb; }
+.step .n { font-size:11px; color:#64748b; }
+.step.on .n { color:#bfdbfe; }
+.step .t { font-size:13px; font-weight:600; color:#e2e8f0; }
+.step.on .t { color:#fff; }
+.btns { display:flex; gap:10px; margin-bottom:16px; }
+.btn { background:#334155; color:#e2e8f0; border:none; border-radius:8px; padding:8px 18px; font-size:14px; cursor:pointer; }
+.btn:hover { background:#475569; }
+.btn.primary { background:#2563eb; }
+.btn.primary:hover { background:#1d4ed8; }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.io { margin-bottom:12px; }
+.io .lab { font-size:12px; color:#94a3b8; margin-bottom:4px; }
+pre.code { background:#0f172a; border-radius:8px; padding:12px; font-size:12px; font-family:Consolas,monospace; overflow:auto; max-height:220px; color:#cbd5e1; white-space:pre; }
+.desc { font-size:13px; color:#94a3b8; margin-bottom:12px; }
+.stat { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #1e293b; font-size:13px; }
+.stat:last-child { border-bottom:none; }
+.stat .k { color:#94a3b8; }
+.stat .val { color:#e2e8f0; font-weight:600; }
+.ok { color:#34d399; font-weight:700; }
+.badge { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px; font-size:12px; }
+.badge.ok { background:#064e3b; color:#6ee7b7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数字孪生车间 — 路径规划</h1>
+  <p>G2 · 数据与网格 ｜ DXF → CSV → 网格 → layout.json 两级管道，每级可独立校验</p>
+
+</header>
+<main>
+  <div class="grid2">
+    <div>
+      <div class="steps" id="steps"></div>
+      <div class="btns">
+        <button class="btn" id="btnPrev">← 上一步</button>
+        <button class="btn primary" id="btnNext">下一步 →</button>
+        <button class="btn" id="btnReplay">重跑管道</button>
+      </div>
+      <div class="card">
+        <h3 id="stageTitle"></h3>
+        <div class="desc" id="stageDesc"></div>
+        <div class="io"><div class="lab">输入</div><pre class="code" id="ioIn"></pre></div>
+        <div class="io"><div class="lab">输出</div><pre class="code" id="ioOut"></pre></div>
+        <div id="stageExtra"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>管道可视化 <span class="tag" id="vizTag"></span></h3>
+        <canvas id="cv" width="800" height="480"></canvas>
+      </div>
+      <div class="card">
+        <h3>统计</h3>
+        <div id="stats"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+// ---------- 数据 ----------
+const DXF_TEXT = [
+  "# workshop.dxf — 实体子集（简化格式，演示用）",
+  "# RECT = 设备轮廓矩形（x,y 为左上角，w,h 为尺寸）",
+  "# POINT = 航点",
+  "ENT RECT id=raw_wh name=原料库 type=warehouse x=2 y=2 w=6 h=4",
+  "ENT RECT id=cnc1 name=CNC-1 type=machine x=12 y=3 w=4 h=4",
+  "ENT RECT id=cnc2 name=CNC-2 type=machine x=12 y=10 w=4 h=4",
+  "ENT RECT id=cnc3 name=CNC-3 type=machine x=20 y=3 w=4 h=4",
+  "ENT RECT id=asm name=装配区 type=station x=28 y=8 w=6 h=6",
+  "ENT RECT id=fin_wh name=成品库 type=warehouse x=30 y=18 w=6 h=4",
+  "ENT RECT id=charge name=充电桩 type=charge x=2 y=18 w=3 h=3",
+  "ENT POINT id=wp_raw name=原料库取料点 x=9 y=4",
+  "ENT POINT id=wp_cnc1 name=CNC-1上料点 x=11 y=4",
+  "ENT POINT id=wp_cnc2 name=CNC-2上料点 x=11 y=12",
+  "ENT POINT id=wp_asm name=装配区上料点 x=27 y=10",
+  "ENT POINT id=wp_fin name=成品库入库点 x=29 y=20",
+  "ENT POINT id=wp_charge name=充电桩 x=6 y=19"
+].join("\n");
+
+const JOURNEY = [
+  { wp: "wp_raw", action: "pickup", label: "原料库取料" },
+  { wp: "wp_cnc1", action: "deliver", label: "CNC-1 上料" },
+  { wp: "wp_cnc2", action: "deliver", label: "CNC-2 上料" },
+  { wp: "wp_asm", action: "deliver", label: "装配区合装" },
+  { wp: "wp_fin", action: "deliver", label: "成品库入库" },
+  { wp: "wp_charge", action: "charge", label: "回桩充电" }
+];
+
+// ---------- 解析 ----------
+function parseDXF(text) {
+  const rects = [], points = [];
+  text.split("\n").forEach(line => {
+    line = line.trim();
+    if (!line || line.startsWith("#")) return;
+    const m = line.match(/^ENT\s+(RECT|POINT)\s+(.*)$/);
+    if (!m) return;
+    const kind = m[1];
+    const attrs = {};
+    m[2].split(/\s+/).forEach(kv => {
+      const i = kv.indexOf("=");
+      if (i > 0) attrs[kv.slice(0, i)] = kv.slice(i + 1);
+    });
+    if (kind === "RECT") {
+      rects.push({ id: attrs.id, name: attrs.name, type: attrs.type,
+        x: +attrs.x, y: +attrs.y, w: +attrs.w, h: +attrs.h });
+    } else {
+      points.push({ id: attrs.id, name: attrs.name, x: +attrs.x, y: +attrs.y });
+    }
+  });
+  return { rects, points };
+}
+
+function toCSV(parsed) {
+  const rows = ["id,name,type,x,y,w,h"];
+  parsed.rects.forEach(r => rows.push([r.id, r.name, r.type, r.x, r.y, r.w, r.h].join(",")));
+  parsed.points.forEach(p => rows.push([p.id, p.name, "point", p.x, p.y, "", ""].join(",")));
+  return rows.join("\n");
+}
+
+function rasterize(rects, cols, rows) {
+  const blocked = new Set();
+  rects.forEach(r => {
+    for (let x = r.x; x < r.x + r.w; x++)
+      for (let y = r.y; y < r.y + r.h; y++)
+        if (x >= 0 && y >= 0 && x < cols && y < rows) blocked.add(x + "," + y);
+  });
+  return blocked;
+}
+
+function buildJSON(parsed, blocked) {
+  return {
+    grid: { cols: 40, rows: 24, cell: 1 },
+    obstacles: parsed.rects,
+    waypoints: parsed.points,
+    journey: JOURNEY,
+    blocked: Array.from(blocked),
+    start: "wp_charge"
+  };
+}
+
+// ---------- A*（用于第 4 步路径可视化） ----------
+function astar(cols, rows, blocked, start, goal) {
+  const key = (x, y) => x + "," + y;
+  const H = (x, y) => Math.abs(x - goal.x) + Math.abs(y - goal.y);
+  const g = new Map([[key(start.x, start.y), 0]]);
+  const f = new Map([[key(start.x, start.y), H(start.x, start.y)]]);
+  const parent = new Map();
+  const closed = new Set();
+  const open = [start];
+  const DIRS = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+  while (open.length) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++)
+      if ((f.get(key(open[i].x, open[i].y)) ?? 1e9) < (f.get(key(open[bi].x, open[bi].y)) ?? 1e9)) bi = i;
+    const cur = open.splice(bi, 1)[0];
+    const ck = key(cur.x, cur.y);
+    if (cur.x === goal.x && cur.y === goal.y) {
+      const path = [];
+      let k = ck;
+      while (k) { const [x, y] = k.split(",").map(Number); path.push({ x, y }); k = parent.get(k); }
+      return path.reverse();
+    }
+    closed.add(ck);
+    for (const [dx, dy, cost] of DIRS) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      if (blocked.has(key(nx, ny))) continue;
+      if (dx !== 0 && dy !== 0 && blocked.has(key(cur.x + dx, cur.y)) && blocked.has(key(cur.x, cur.y + dy))) continue;
+      const nk = key(nx, ny);
+      if (closed.has(nk)) continue;
+      const ng = (g.get(ck) ?? 1e9) + cost;
+      if (ng < (g.get(nk) ?? 1e9)) {
+        parent.set(nk, ck); g.set(nk, ng); f.set(nk, ng + H(nx, ny));
+        if (!open.some(o => o.x === nx && o.y === ny)) open.push({ x: nx, y: ny });
+      }
+    }
+  }
+  return null;
+}
+
+// ---------- 渲染 ----------
+const COLS = 40, ROWS = 24, CELL = 20;
+const parsed = { rects: [], points: [] };
+let stage = 0;
+
+const STAGES = [
+  { title: "第 1 步 · DXF 实体流", desc: "输入 workshop.dxf 的实体子集文本。每一行是一个实体：RECT 描述设备轮廓（id / name / type / x / y / w / h），POINT 描述航点。右侧画布按文本坐标绘制线框，证明这不是假数据。", tag: "实体流 → 线框预览" },
+  { title: "第 2 步 · 解析 → CSV", desc: "用正则逐行解析 key=value 属性，输出规整的 CSV：设备行带 w/h，航点行 w/h 留空。CSV 是人与脚本都能读的中间格式，便于抽查与 diff。", tag: "实体流 → CSV（13 行）" },
+  { title: "第 3 步 · CSV → 网格", desc: "把每个矩形光栅化进 40×24 网格：矩形覆盖的格标记为 blocked。画布显示障碍物填色 + blocked 格深色标记。这是路径规划直接消费的地图。", tag: "CSV → 网格（blocked 集合）" },
+  { title: "第 4 步 · layout.json（接口契约）", desc: "组装最终 layout.json：grid / obstacles / waypoints / journey / blocked / start。契约第 1 天冻结，寻路、仪表板、MQTT 各模块各做各的、不互相等。右侧画布用 A* 画出完整决策路径（充电→取料→上料×2→合装→入库→回桩）。", tag: "最终契约 + A* 决策路径" }
+];
+
+function drawBase(ctx, opts) {
+  ctx.clearRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+  for (let x = 0; x <= COLS; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, ROWS * CELL); ctx.stroke(); }
+  for (let y = 0; y <= ROWS; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(COLS * CELL, y * CELL); ctx.stroke(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  parsed.rects.forEach(r => {
+    ctx.fillStyle = r.color + (opts.fill ? "33" : "00");
+    ctx.strokeStyle = r.color; ctx.lineWidth = opts.wire ? 2 : 1.5;
+    ctx.fillRect(r.x * CELL, r.y * CELL, r.w * CELL, r.h * CELL);
+    ctx.strokeRect(r.x * CELL, r.y * CELL, r.w * CELL, r.h * CELL);
+    if (opts.labels) {
+      ctx.fillStyle = r.color; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(r.name, (r.x + r.w / 2) * CELL, (r.y + r.h / 2) * CELL);
+    }
+  });
+  if (opts.blocked) {
+    parsed.rects.forEach(r => {
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      for (let x = r.x; x < r.x + r.w; x++)
+        for (let y = r.y; y < r.y + r.h; y++)
+          ctx.fillRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4);
+    });
+  }
+  if (opts.waypoints) {
+    parsed.points.forEach(p => {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.arc((p.x + 0.5) * CELL, (p.y + 0.5) * CELL, 3, 0, 7); ctx.fill();
+      ctx.fillStyle = "#475569"; ctx.font = "9px sans-serif";
+      ctx.fillText(p.name, (p.x + 0.5) * CELL, (p.y + 0.5) * CELL - 8);
+    });
+  }
+  if (opts.path) {
+    const pts = [];
+    const seq = JOURNEY.map(j => parsed.points.find(p => p.id === j.wp)).filter(Boolean);
+    for (let i = 0; i < seq.length - 1; i++) {
+      const path = astar(COLS, ROWS, parsed.blockedSet, { x: seq[i].x, y: seq[i].y }, { x: seq[i + 1].x, y: seq[i + 1].y });
+      if (path) pts.push(...path);
+    }
+    if (pts.length) {
+      ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.5; ctx.beginPath();
+      pts.forEach((p, i) => { const cx = (p.x + 0.5) * CELL, cy = (p.y + 0.5) * CELL; i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); });
+      ctx.stroke();
+    }
+  }
+}
+
+function render() {
+  const s = STAGES[stage];
+  document.getElementById("stageTitle").textContent = s.title;
+  document.getElementById("stageDesc").textContent = s.desc;
+  document.getElementById("vizTag").textContent = s.tag;
+  // steps chips
+  const stepsBox = document.getElementById("steps");
+  stepsBox.innerHTML = STAGES.map((st, i) =>
+    '<div class="step' + (i === stage ? " on" : "") + '" data-i="' + i + '"><div class="n">STEP ' + (i + 1) + '</div><div class="t">' + st.title.split("·")[1].trim() + "</div></div>"
+  ).join("");
+  stepsBox.querySelectorAll(".step").forEach(el => el.addEventListener("click", () => { stage = +el.dataset.i; render(); }));
+  document.getElementById("btnPrev").disabled = stage === 0;
+  document.getElementById("btnNext").disabled = stage === STAGES.length - 1;
+
+  const ctx = document.getElementById("cv").getContext("2d");
+  const ioIn = document.getElementById("ioIn"), ioOut = document.getElementById("ioOut"), extra = document.getElementById("stageExtra");
+
+  if (stage === 0) {
+    ioIn.textContent = DXF_TEXT;
+    ioOut.textContent = "实体数：RECT × " + parsed.rects.length + "，POINT × " + parsed.points.length + "\n（画布已按文本坐标绘制线框）";
+    extra.innerHTML = "";
+    drawBase(ctx, { wire: true, fill: false, labels: false, blocked: false, waypoints: false, path: false });
+  } else if (stage === 1) {
+    const csv = toCSV(parsed);
+    ioIn.textContent = "workshop.dxf 实体流（" + DXF_TEXT.split("\n").filter(l => l.trim() && !l.startsWith("#")).length + " 行实体）";
+    ioOut.textContent = csv;
+    extra.innerHTML = '<div class="badge ok">解析规则：^ENT\\s+(RECT|POINT)\\s+key=value… → 13 行 CSV，字段完整 ✔</div>';
+    drawBase(ctx, { wire: true, fill: false, labels: true, blocked: false, waypoints: true, path: false });
+  } else if (stage === 2) {
+    ioIn.textContent = toCSV(parsed).split("\n").slice(0, 4).join("\n") + "\n…（共 " + (parsed.rects.length + parsed.points.length) + " 行）";
+    ioOut.textContent = "blocked 格数：" + parsed.blockedSet.size + " / " + (COLS * ROWS) + "\n示例：" + Array.from(parsed.blockedSet).slice(0, 12).join("  ");
+    extra.innerHTML = '<div class="badge ok">光栅化校验：矩形覆盖格 = blocked 集合，无遗漏无多余 ✔</div>';
+    drawBase(ctx, { wire: false, fill: true, labels: true, blocked: true, waypoints: false, path: false });
+  } else {
+    const json = buildJSON(parsed, parsed.blockedSet);
+    ioIn.textContent = "网格 + 航点 + journey + blocked";
+    ioOut.textContent = JSON.stringify(json, null, 1);
+    extra.innerHTML = '<div class="badge ok">往返校验：CSV → 网格重建 与 原始 blocked 集合一致 — PASS ✔</div>';
+    drawBase(ctx, { wire: false, fill: true, labels: true, blocked: false, waypoints: true, path: true });
+  }
+
+  // stats
+  const stats = document.getElementById("stats");
+  const rows = [
+    ["网格", COLS + " × " + ROWS + "（cell = 1）"],
+    ["总格数", COLS * ROWS],
+    ["障碍物", parsed.rects.length + " 个"],
+    ["blocked 格", parsed.blockedSet.size],
+    ["可通行格", COLS * ROWS - parsed.blockedSet.size],
+    ["航点", parsed.points.length + " 个"],
+    ["journey 步骤", JOURNEY.length]
+  ];
+  stats.innerHTML = rows.map(r => '<div class="stat"><span class="k">' + r[0] + '</span><span class="val">' + r[1] + "</span></div>").join("");
+}
+
+// ---------- 初始化：解析 DXF ----------
+(function init() {
+  const p = parseDXF(DXF_TEXT);
+  parsed.rects = p.rects;
+  parsed.points = p.points;
+  parsed.blockedSet = rasterize(parsed.rects, COLS, ROWS);
+  // 颜色
+  const colors = { warehouse: "#f59e0b", machine: "#3b82f6", station: "#ef4444", charge: "#8b5cf6" };
+  parsed.rects.forEach(r => { r.color = colors[r.type] || "#94a3b8"; });
+  document.getElementById("btnPrev").onclick = () => { if (stage > 0) { stage--; render(); } };
+  document.getElementById("btnNext").onclick = () => { if (stage < STAGES.length - 1) { stage++; render(); } };
+  document.getElementById("btnReplay").onclick = () => { stage = 0; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

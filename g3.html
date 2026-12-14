@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G3 · 排查决策与算法 — 数字孪生车间</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
+header { text-align:center; margin-bottom:16px; }
+header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
+header p { color:#94a3b8; font-size:13px; margin-top:4px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
+nav a:hover { color:#e2e8f0; border-color:#475569; }
+nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
+main { max-width:1200px; margin:0 auto; }
+.grid2 { display:grid; grid-template-columns:1fr 400px; gap:16px; }
+@media (max-width:950px) { .grid2 { grid-template-columns:1fr; } }
+.card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
+.card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
+.card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
+.btn { padding:8px 18px; border:none; border-radius:8px; background:#334155; color:#e2e8f0; font-size:14px; cursor:pointer; }
+.btn:hover { background:#475569; }
+.btn.primary { background:#2563eb; }
+.btn.primary:hover { background:#1d4ed8; }
+.ctrls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.speed { margin-left:auto; font-size:13px; color:#94a3b8; display:flex; align-items:center; gap:8px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td { padding:7px 10px; text-align:left; border-bottom:1px solid #1e293b; }
+th { color:#94a3b8; font-weight:600; background:#0f172a; }
+.chip { display:inline-block; padding:4px 10px; margin:3px; border-radius:8px; background:#0f172a; border:1px solid #1e293b; font-size:12px; font-family:Consolas,monospace; }
+.chip .f { color:#fbbf24; margin-left:6px; }
+.nodecard { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:12px; font-size:13px; }
+.nodecard .row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1e293b; }
+.nodecard .row:last-child { border-bottom:none; }
+.nodecard .k { color:#94a3b8; }
+.nodecard .v { font-weight:600; font-family:Consolas,monospace; }
+.flow { font-size:15px; font-family:Consolas,monospace; color:#34d399; padding:8px 0; }
+.muted { color:#94a3b8; font-size:12px; }
+.log { max-height:180px; overflow-y:auto; font-size:12px; font-family:Consolas,monospace; background:#0f172a; border-radius:8px; padding:10px; }
+.log div { margin-bottom:3px; color:#cbd5e1; }
+.log .n { color:#64748b; margin-right:6px; }
+.ok { color:#34d399; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数字孪生车间 — 路径规划</h1>
+  <p>G3 · 排查决策与算法 ｜ A* 状态搜索：节点 = 排产状态，转移 = 工序分配决策，f = g + h 搜索最优加工优先级</p>
+</header>
+<main>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>搜索控制</h3>
+        <div class="ctrls">
+          <button class="btn primary" id="btnStep">单步展开</button>
+          <button class="btn" id="btnAuto">自动播放</button>
+          <button class="btn" id="btnReset">重置</button>
+          <label class="speed">速度 <input id="speed" type="range" min="1" max="8" value="4"></label>
+        </div>
+        <div class="muted" style="margin-top:10px;" id="progress"></div>
+      </div>
+      <div class="card">
+        <h3>开放列表（Open） <span class="tag" id="openTag"></span></h3>
+        <div id="openList"></div>
+      </div>
+      <div class="card">
+        <h3>当前节点</h3>
+        <div class="nodecard" id="curNode"><span class="muted">点击「单步展开」开始</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>问题设定 <span class="tag">3 零件 · 2 机台 + 装配</span></h3>
+        <table>
+          <thead><tr><th>零件</th><th>加工时间（分）</th></tr></thead>
+          <tbody>
+            <tr><td>J1</td><td>25</td></tr>
+            <tr><td>J2</td><td>15</td></tr>
+            <tr><td>J3</td><td>30</td></tr>
+            <tr><td>J4</td><td>20</td></tr>
+          </tbody>
+        </table>
+        <div class="muted" style="margin-top:10px;">换型矩阵（AGV 运输 + 装夹，分）：从「充电桩」或上一零件到下一零件</div>
+        <table style="margin-top:6px;">
+          <thead><tr><th>从 \ 到</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead>
+          <tbody>
+            <tr><td>充电桩</td><td>5</td><td>8</td><td>12</td><td>6</td></tr>
+            <tr><td>J1</td><td>—</td><td>4</td><td>7</td><td>3</td></tr>
+            <tr><td>J2</td><td>4</td><td>—</td><td>5</td><td>6</td></tr>
+            <tr><td>J3</td><td>7</td><td>5</td><td>—</td><td>4</td></tr>
+            <tr><td>J4</td><td>3</td><td>6</td><td>4</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>状态定义</h3>
+        <div class="nodecard">
+          <div class="row"><span class="k">节点</span><span class="v">排产状态（已排集合 + 上一零件）</span></div>
+          <div class="row"><span class="k">转移</span><span class="v">工序分配决策（选下一个零件）</span></div>
+          <div class="row"><span class="k">g</span><span class="v">累计时间（换型 + 加工）</span></div>
+          <div class="row"><span class="k">h</span><span class="v">剩余加工时间之和（可采纳）</span></div>
+          <div class="row"><span class="k">f</span><span class="v">g + h 综合评价函数</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>搜索结果</h3>
+        <div id="result"><span class="muted">搜索完成后显示最优加工顺序</span></div>
+      </div>
+      <div class="card">
+        <h3>启发函数对比</h3>
+        <div id="compare"><span class="muted">计算中…</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>展开日志 <span class="tag" id="logTag"></span></h3>
+    <div class="log" id="log"></div>
+  </div>
+</main>
+<script>
+// ---------- 问题定义 ----------
+const JOBS = [
+  { id: "J1", proc: 25 },
+  { id: "J2", proc: 15 },
+  { id: "J3", proc: 30 },
+  { id: "J4", proc: 20 }
+];
+const N = JOBS.length;
+const FULL = (1 << N) - 1;
+// CO[from][to]：from 0=充电桩(S),1=J1,2=J2,3=J3,4=J4；to 0..3 = J1..J4
+const CO = [
+  [5, 8, 12, 6],
+  [0, 4, 7, 3],
+  [4, 0, 5, 6],
+  [7, 5, 0, 4],
+  [3, 6, 4, 0]
+];
+function hOf(mask) { let s = 0; for (let i = 0; i < N; i++) if (!(mask & (1 << i))) s += JOBS[i].proc; return s; }
+function keyOf(mask, last) { return mask * 5 + (last + 1); }
+function unkey(k) { return { mask: Math.floor(k / 5), last: (k % 5) - 1 }; }
+function seqOf(k, parents) {
+  const seq = [];
+  let cur = k;
+  while (cur !== undefined && unkey(cur).last !== -1) { seq.push(unkey(cur).last); cur = parents.get(cur); }
+  return seq.reverse();
+}
+function seqText(seq) {
+  if (!seq.length) return "充电桩（起点）";
+  return seq.map(i => JOBS[i].id).join(" → ");
+}
+
+// ---------- A* 搜索 ----------
+function runAstar(useH) {
+  const startK = keyOf(0, -1);
+  const g = new Map([[startK, 0]]);
+  const parents = new Map();
+  const closed = new Set();
+  const open = [startK];
+  const steps = [];
+  let expansions = 0, peakOpen = 1, goalK = -1;
+  while (open.length) {
+    peakOpen = Math.max(peakOpen, open.length);
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) {
+      const fi = g.get(open[i]) + (useH ? hOf(unkey(open[i]).mask) : 0);
+      const fb = g.get(open[bi]) + (useH ? hOf(unkey(open[bi]).mask) : 0);
+      if (fi < fb) bi = i;
+    }
+    const ck = open.splice(bi, 1)[0];
+    const { mask, last } = unkey(ck);
+    if (mask === FULL) { goalK = ck; break; }
+    closed.add(ck);
+    const children = [];
+    for (let i = 0; i < N; i++) {
+      if (mask & (1 << i)) continue;
+      const nm = mask | (1 << i);
+      const nk = keyOf(nm, i);
+      if (closed.has(nk)) continue;
+      const cost = CO[last + 1][i] + JOBS[i].proc;
+      const ng = g.get(ck) + cost;
+      if (ng < (g.get(nk) ?? 1e9)) {
+        parents.set(nk, ck);
+        g.set(nk, ng);
+        if (!open.includes(nk)) open.push(nk);
+        children.push({ k: nk, cost });
+      }
+    }
+    expansions++;
+    steps.push({ k: ck, mask, last, g: g.get(ck), h: useH ? hOf(mask) : 0, f: g.get(ck) + (useH ? hOf(mask) : 0), children });
+  }
+  const order = [];
+  let cur = goalK;
+  while (cur !== undefined && cur !== startK) { order.push(unkey(cur).last); cur = parents.get(cur); }
+  order.reverse();
+  return { steps, expansions, peakOpen, cost: goalK >= 0 ? g.get(goalK) : null, order, parents, g };
+}
+
+// ---------- 状态空间大小 ----------
+function popcount(x) { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
+let totalStates = 1;
+for (let mask = 1; mask <= FULL; mask++) totalStates += popcount(mask);
+
+// ---------- 运行 ----------
+let run = null, p = 0, openSet = [], timer = null;
+const $ = id => document.getElementById(id);
+
+function resetRun() {
+  stopTimer();
+  run = runAstar(true);
+  p = 0;
+  openSet = [keyOf(0, -1)];
+  $("log").innerHTML = "";
+  $("curNode").innerHTML = '<span class="muted">点击「单步展开」开始</span>';
+  $("result").innerHTML = '<span class="muted">搜索完成后显示最优加工顺序</span>';
+  $("logTag").textContent = "";
+  render();
+}
+function stopTimer() { if (timer) { clearInterval(timer); timer = null; $("btnAuto").textContent = "自动播放"; } }
+function stepOnce() {
+  if (!run || p >= run.steps.length) return false;
+  const st = run.steps[p];
+  openSet = openSet.filter(k => k !== st.k);
+  st.children.forEach(c => { if (!openSet.includes(c.k)) openSet.push(c.k); });
+  p++;
+  logStep(st);
+  render();
+  if (p >= run.steps.length) { stopTimer(); showResult(); }
+  return true;
+}
+function logStep(st) {
+  const seq = seqOf(st.k, run.parents);
+  const label = seq.length ? seqText(seq) : "充电桩（起点）";
+  const div = document.createElement("div");
+  div.innerHTML = '<span class="n">#' + p + '</span>展开 ' + label + ' ｜ g=' + st.g + ' h=' + st.h + ' f=' + st.f + ' ｜ 子节点 ' + st.children.length + ' 个';
+  const log = $("log");
+  log.insertBefore(div, log.firstChild);
+}
+function seqLabel(k) {
+  const seq = seqOf(k, run.parents);
+  return seq.length ? seqText(seq) : "起点";
+}
+function showResult() {
+  if (!run || run.cost === null) return;
+  const flow = ["充电桩"].concat(run.order.map(i => JOBS[i].id)).join(" → ");
+  $("result").innerHTML =
+    '<div class="flow">' + flow + '</div>' +
+    '<div class="nodecard">' +
+    '<div class="row"><span class="k">最优总时间</span><span class="v ok">' + run.cost + ' 分</span></div>' +
+    '<div class="row"><span class="k">展开节点</span><span class="v">' + run.expansions + '</span></div>' +
+    '<div class="row"><span class="k">Open 峰值</span><span class="v">' + run.peakOpen + '</span></div>' +
+    '<div class="row"><span class="k">状态空间</span><span class="v">' + totalStates + ' 个排产状态</span></div>' +
+    '</div>';
+}
+function runCompare() {
+  const r0 = runAstar(false);
+  const rh = runAstar(true);
+  $("compare").innerHTML =
+    '<table><thead><tr><th>启发函数</th><th>展开节点</th><th>最优成本</th><th>最优？</th></tr></thead><tbody>' +
+    '<tr><td>h = Σ剩余加工时间</td><td>' + rh.expansions + '</td><td>' + rh.cost + '</td><td class="ok">✔</td></tr>' +
+    '<tr><td>h = 0（等价 Dijkstra）</td><td>' + r0.expansions + '</td><td>' + r0.cost + '</td><td class="ok">✔</td></tr>' +
+    '</tbody></table>' +
+    '<div class="muted" style="margin-top:8px;">可采纳启发函数不改变最优性，但显著减少展开节点：' + r0.expansions + ' → ' + rh.expansions + '（减少 ' + Math.round((1 - rh.expansions / r0.expansions) * 100) + '%）</div>';
+}
+
+$("btnStep").onclick = () => stepOnce();
+$("btnAuto").onclick = () => {
+  if (timer) { stopTimer(); return; }
+  $("btnAuto").textContent = "暂停";
+  const iv = () => Math.max(80, 640 - (+$("speed").value) * 70);
+  timer = setInterval(() => { if (!stepOnce()) stopTimer(); }, iv());
+};
+$("btnReset").onclick = resetRun;
+$("speed").oninput = () => {
+  if (timer) {
+    clearInterval(timer);
+    const iv = () => Math.max(80, 640 - (+$("speed").value) * 70);
+    timer = setInterval(() => { if (!stepOnce()) stopTimer(); }, iv());
+  }
+};
+
+function render() {
+  if (!run) return;
+  const withF = openSet.map(k => ({ k, f: run.g.get(k) + hOf(unkey(k).mask) }));
+  withF.sort((a, b) => a.f - b.f);
+  $("openTag").textContent = withF.length + " 个待扩展";
+  $("openList").innerHTML = withF.slice(0, 8).map(o =>
+    '<span class="chip">' + seqLabel(o.k) + '<span class="f">f=' + o.f + '</span></span>'
+  ).join("") || '<span class="muted">（空）</span>';
+  $("progress").textContent = "已展开 " + p + " / " + run.steps.length + " 个节点 ｜ 状态空间共 " + totalStates + " 个排产状态";
+  if (p > 0 && p <= run.steps.length) {
+    const st = run.steps[p - 1];
+    $("curNode").innerHTML =
+      '<div class="row"><span class="k">状态</span><span class="v">' + seqLabel(st.k) + '</span></div>' +
+      '<div class="row"><span class="k">g（累计）</span><span class="v">' + st.g + '</span></div>' +
+      '<div class="row"><span class="k">h（启发）</span><span class="v">' + st.h + '</span></div>' +
+      '<div class="row"><span class="k">f = g + h</span><span class="v">' + st.f + '</span></div>' +
+      '<div class="row"><span class="k">子节点</span><span class="v">' + st.children.map(c => seqLabel(c.k) + "(+" + c.cost + ")").join("、") + '</span></div>';
+  }
+}
+
+resetRun();
+runCompare();
+</script>
+</body>
+</html>

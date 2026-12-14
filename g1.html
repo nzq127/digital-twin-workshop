@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G1 · 图纸与几何 — 数字孪生车间</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
+header { text-align:center; margin-bottom:16px; }
+header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
+header p { color:#94a3b8; font-size:13px; margin-top:4px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
+nav a:hover { color:#e2e8f0; border-color:#475569; }
+nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
+main { max-width:1200px; margin:0 auto; }
+.grid2 { display:grid; grid-template-columns:1fr 380px; gap:16px; }
+@media (max-width:950px) { .grid2 { grid-template-columns:1fr; } }
+.card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
+.card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
+.card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
+canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
+.btn { background:#334155; color:#e2e8f0; border:none; border-radius:8px; padding:8px 18px; font-size:14px; cursor:pointer; }
+.btn:hover { background:#475569; }
+.btn.primary { background:#2563eb; }
+.btn.primary:hover { background:#1d4ed8; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td { padding:7px 10px; text-align:left; border-bottom:1px solid #1e293b; }
+th { color:#94a3b8; font-weight:600; background:#0f172a; }
+.ok { color:#34d399; font-weight:700; }
+.bad { color:#f87171; font-weight:700; }
+.muted { color:#94a3b8; }
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:#94a3b8; }
+.legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+tr.obs { cursor:pointer; }
+tr.obs:hover td { background:#16233d; }
+tr.obs.sel td { background:#1d4ed8; color:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数字孪生车间 — 路径规划</h1>
+  <p>G1 · 图纸与几何 ｜ ezdxf 解析车间布局 → 提取设备与障碍物 → 几何校验（无重叠 / 边界 / 航点 / 可达性）</p>
+
+</header>
+<main>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>车间布局图 <span class="tag">workshop.dxf · 网格 40 × 24 · cell = 1</span></h3>
+        <canvas id="cv" width="800" height="480"></canvas>
+        <div class="legend">
+          <span><span class="sw" style="background:#f59e0b"></span>仓库</span>
+          <span><span class="sw" style="background:#3b82f6"></span>机床</span>
+          <span><span class="sw" style="background:#ef4444"></span>工位</span>
+          <span><span class="sw" style="background:#8b5cf6"></span>充电桩</span>
+          <span><span class="sw" style="background:#64748b;border-radius:50%"></span>航点</span>
+        </div>
+        <div id="hlInfo" class="muted" style="margin-top:8px;font-size:12px;">点击下方列表中的障碍物，可在图中高亮查看其占用网格。</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>几何校验 <button id="btnVal" class="btn primary" style="float:right;padding:4px 12px;font-size:12px;">重新校验</button></h3>
+        <div id="valSummary" style="margin-bottom:10px;font-size:13px;"></div>
+        <table><thead><tr><th>校验项</th><th>结果</th><th>说明</th></tr></thead><tbody id="valBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>障碍物清单 <span class="tag">7 个 · 点击行高亮</span></h3>
+        <table><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>位置</th><th>尺寸</th><th>占用格</th></tr></thead><tbody id="obsBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const LAYOUT = {
+  grid: { cols: 40, rows: 24, cell: 1 },
+  obstacles: [
+    { id: "raw_wh", name: "原料库",  type: "warehouse", x: 2,  y: 2,  w: 6, h: 4, color: "#f59e0b" },
+    { id: "cnc1",   name: "CNC-1",   type: "machine",   x: 12, y: 3,  w: 4, h: 4, color: "#3b82f6" },
+    { id: "cnc2",   name: "CNC-2",   type: "machine",   x: 12, y: 10, w: 4, h: 4, color: "#3b82f6" },
+    { id: "cnc3",   name: "CNC-3",   type: "machine",   x: 20, y: 3,  w: 4, h: 4, color: "#3b82f6" },
+    { id: "asm",    name: "装配区",  type: "station",   x: 28, y: 8,  w: 6, h: 6, color: "#ef4444" },
+    { id: "fin_wh", name: "成品库",  type: "warehouse", x: 30, y: 18, w: 6, h: 4, color: "#10b981" },
+    { id: "charge", name: "充电桩",  type: "charge",    x: 2,  y: 18, w: 3, h: 3, color: "#8b5cf6" }
+  ],
+  waypoints: [
+    { id: "wp_raw",  name: "原料库取料点",  x: 9,  y: 4 },
+    { id: "wp_cnc1", name: "CNC-1 上料点",  x: 11, y: 4 },
+    { id: "wp_cnc2", name: "CNC-2 上料点",  x: 11, y: 12 },
+    { id: "wp_asm",  name: "装配区上料点",  x: 27, y: 10 },
+    { id: "wp_fin",  name: "成品库入库点",  x: 29, y: 20 },
+    { id: "wp_charge", name: "充电桩",      x: 6,  y: 19 }
+  ]
+};
+const TYPE_NAME = { warehouse: "仓库", machine: "机床", station: "工位", charge: "充电桩" };
+const CELL = 20;
+let highlightId = null;
+
+function computeBlocked() {
+  const s = new Set();
+  LAYOUT.obstacles.forEach(o => {
+    for (let x = o.x; x < o.x + o.w; x++)
+      for (let y = o.y; y < o.y + o.h; y++) s.add(x + "," + y);
+  });
+  return s;
+}
+
+function draw() {
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = LAYOUT.grid.cols * CELL, H = LAYOUT.grid.rows * CELL;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+  for (let x = 0; x <= LAYOUT.grid.cols; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, H); ctx.stroke(); }
+  for (let y = 0; y <= LAYOUT.grid.rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(W, y * CELL); ctx.stroke(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  LAYOUT.obstacles.forEach(o => {
+    const hl = o.id === highlightId;
+    ctx.fillStyle = o.color + (hl ? "77" : "33");
+    ctx.strokeStyle = o.color; ctx.lineWidth = hl ? 3 : 2;
+    ctx.fillRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
+    ctx.strokeRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
+    ctx.fillStyle = o.color; ctx.font = "bold 13px sans-serif";
+    ctx.fillText(o.name, (o.x + o.w / 2) * CELL, (o.y + o.h / 2) * CELL - 7);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
+    ctx.fillText("(" + o.x + "," + o.y + ") " + o.w + "×" + o.h, (o.x + o.w / 2) * CELL, (o.y + o.h / 2) * CELL + 9);
+  });
+  LAYOUT.waypoints.forEach(w => {
+    ctx.fillStyle = "#64748b";
+    ctx.beginPath(); ctx.arc((w.x + 0.5) * CELL, (w.y + 0.5) * CELL, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#475569"; ctx.font = "9px sans-serif";
+    ctx.fillText(w.name, (w.x + 0.5) * CELL, (w.y + 0.5) * CELL - 8);
+  });
+}
+
+function validate() {
+  const { cols, rows } = LAYOUT.grid;
+  const res = [];
+  // 1 边界
+  let ok = true, det = [];
+  LAYOUT.obstacles.forEach(o => {
+    if (o.x < 0 || o.y < 0 || o.x + o.w > cols || o.y + o.h > rows) { ok = false; det.push(o.name + " 越界"); }
+  });
+  res.push({ name: "边界检查", ok, det: ok ? "7 个障碍物全部位于 40×24 网格内" : det.join("；") });
+  // 2 重叠
+  ok = true; det = [];
+  for (let i = 0; i < LAYOUT.obstacles.length; i++)
+    for (let j = i + 1; j < LAYOUT.obstacles.length; j++) {
+      const a = LAYOUT.obstacles[i], b = LAYOUT.obstacles[j];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) { ok = false; det.push(a.name + "×" + b.name); }
+    }
+  res.push({ name: "重叠检查", ok, det: ok ? "障碍物两两无重叠" : det.join("；") });
+  // 3 航点
+  ok = true; det = [];
+  LAYOUT.waypoints.forEach(w => {
+    if (w.x < 0 || w.y < 0 || w.x >= cols || w.y >= rows) { ok = false; det.push(w.name + " 越界"); return; }
+    LAYOUT.obstacles.forEach(o => {
+      if (w.x >= o.x && w.x < o.x + o.w && w.y >= o.y && w.y < o.y + o.h) { ok = false; det.push(w.name + " 位于 " + o.name + " 内"); }
+    });
+  });
+  res.push({ name: "航点检查", ok, det: ok ? "6 个航点全部合法（在网格内且不在障碍物中）" : det.join("；") });
+  // 4 可达性（4-邻接 BFS）
+  const blocked = computeBlocked();
+  const pass = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !blocked.has(x + "," + y);
+  function bfs(sx, sy) {
+    const dist = new Map([[sx + "," + sy, 0]]);
+    const q = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.shift(), d = dist.get(x + "," + y);
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = x + dx, ny = y + dy, k = nx + "," + ny;
+        if (pass(nx, ny) && !dist.has(k)) { dist.set(k, d + 1); q.push([nx, ny]); }
+      }
+    }
+    return dist;
+  }
+  ok = true; det = [];
+  const wps = LAYOUT.waypoints;
+  for (let i = 0; i < wps.length; i++) {
+    const dist = bfs(wps[i].x, wps[i].y);
+    for (let j = 0; j < wps.length; j++)
+      if (i !== j && !dist.has(wps[j].x + "," + wps[j].y)) { ok = false; det.push(wps[i].name + "→" + wps[j].name + " 不可达"); }
+  }
+  const d0 = bfs(wps[0].x, wps[0].y);
+  const steps = wps.slice(1).map(w => d0.get(w.x + "," + w.y));
+  res.push({ name: "可达性检查", ok, det: ok ? "航点两两互通（BFS）；取料点到各航点 " + Math.min.apply(null, steps) + "–" + Math.max.apply(null, steps) + " 步" : det.join("；") });
+  return res;
+}
+
+function renderValidation() {
+  const res = validate();
+  const passCount = res.filter(r => r.ok).length;
+  document.getElementById("valSummary").innerHTML =
+    passCount === res.length
+      ? '<span class="ok">✔ ' + passCount + "/" + res.length + ' 全部通过</span>'
+      : '<span class="bad">✘ ' + passCount + "/" + res.length + ' 通过，存在异常</span>';
+  document.getElementById("valBody").innerHTML = res.map(r =>
+    "<tr><td>" + r.name + "</td><td>" + (r.ok ? '<span class="ok">✔ 通过</span>' : '<span class="bad">✘ 异常</span>') + "</td><td class='muted'>" + r.det + "</td></tr>"
+  ).join("");
+}
+
+function renderObstacles() {
+  const tbody = document.getElementById("obsBody");
+  tbody.innerHTML = LAYOUT.obstacles.map(o =>
+    '<tr class="obs" data-id="' + o.id + '"><td>' + o.id + "</td><td>" + o.name + "</td><td>" + (TYPE_NAME[o.type] || o.type) + "</td><td>(" + o.x + "," + o.y + ")</td><td>" + o.w + "×" + o.h + "</td><td>" + (o.w * o.h) + "</td></tr>"
+  ).join("");
+  tbody.querySelectorAll("tr.obs").forEach(tr => {
+    tr.addEventListener("click", () => {
+      const id = tr.dataset.id;
+      highlightId = highlightId === id ? null : id;
+      tbody.querySelectorAll("tr.obs").forEach(t => t.classList.toggle("sel", t.dataset.id === highlightId));
+      const o = LAYOUT.obstacles.find(x => x.id === highlightId);
+      document.getElementById("hlInfo").textContent = o
+        ? "已高亮：" + o.name + "（" + o.id + "），占用网格 " + o.w + "×" + o.h + " = " + (o.w * o.h) + " 格，范围 x∈[" + o.x + "," + (o.x + o.w - 1) + "] y∈[" + o.y + "," + (o.y + o.h - 1) + "]"
+        : "点击下方列表中的障碍物，可在图中高亮查看其占用网格。";
+      draw();
+    });
+  });
+}
+renderValidation();
+renderObstacles();
+draw();
+</script>
+</body>
+</html>
