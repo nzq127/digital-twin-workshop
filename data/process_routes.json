@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "switchCost": 2,
+  "parts": [
+    { "id": "gear_large", "name": "大齿轮", "route": [
+      { "op": "粗车毛坯", "machine": "CNC-车床", "time": 6 },
+      { "op": "滚齿", "machine": "CNC-滚齿", "time": 10 },
+      { "op": "质检", "machine": "质检台", "time": 3 } ] },
+    { "id": "pinion", "name": "小齿轮轴", "route": [
+      { "op": "车削", "machine": "CNC-车床", "time": 5 },
+      { "op": "滚齿", "machine": "CNC-滚齿", "time": 10 },
+      { "op": "质检", "machine": "质检台", "time": 3 } ] },
+    { "id": "shaft", "name": "传动轴", "route": [
+      { "op": "车削", "machine": "CNC-车床", "time": 5 },
+      { "op": "铣键槽", "machine": "CNC-铣床", "time": 4 },
+      { "op": "质检", "machine": "质检台", "time": 3 } ] },
+    { "id": "housing_top", "name": "箱体盖", "route": [
+      { "op": "铣削", "machine": "CNC-铣床", "time": 8 },
+      { "op": "镗孔", "machine": "CNC-镗床", "time": 6 },
+      { "op": "质检", "machine": "质检台", "time": 3 } ] },
+    { "id": "housing_bottom", "name": "箱体座", "route": [
+      { "op": "铣削", "machine": "CNC-铣床", "time": 8 },
+      { "op": "镗孔", "machine": "CNC-镗床", "time": 6 },
+      { "op": "质检", "machine": "质检台", "time": 3 } ] },
+    { "id": "fasteners", "name": "紧固件组", "route": [
+      { "op": "标准件领料", "machine": "原料库", "time": 2 } ] }
+  ]
+}

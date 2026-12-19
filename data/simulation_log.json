@@ -1,0 +1,1649 @@
+[
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/order",
+    "payload": {
+      "orderId": "GB-2026-001",
+      "customer": "数字孪生演示车间",
+      "module": 2.0,
+      "z1": 24,
+      "z2": 72,
+      "faceWidth": 20,
+      "bore": 20,
+      "keyway": {
+        "width": 6,
+        "depth": 2.8
+      },
+      "housing": {
+        "L": 200,
+        "W": 160,
+        "H": 120,
+        "wall": 8,
+        "centerHole": 40,
+        "boltHoles": {
+          "count": 4,
+          "diameter": 16
+        },
+        "cornerR": 10
+      },
+      "bearing": {
+        "innerD": 20,
+        "outerD": 40,
+        "width": 14,
+        "count": 4
+      },
+      "fasteners": {
+        "bolt": "M8x30",
+        "nut": "M8",
+        "washer": "8",
+        "qty": {
+          "bolt": 4,
+          "nut": 4,
+          "washer": 8
+        }
+      },
+      "quantity": 1
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "idle",
+      "task": "开始执行排产决策路径",
+      "pos": [
+        300.0,
+        200.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:粗车毛坯",
+      "pos": [
+        300.0,
+        207.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:粗车毛坯",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "粗车毛坯",
+      "partId": "gear_large",
+      "machine": "CNC-车床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/temp",
+    "payload": 46.0
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:车削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:车削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "车削",
+      "partId": "pinion",
+      "machine": "CNC-车床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/temp",
+    "payload": 50.0
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:车削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:车削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "车削",
+      "partId": "shaft",
+      "machine": "CNC-车床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/temp",
+    "payload": 54.0
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣键槽",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣键槽",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "铣键槽",
+      "partId": "shaft",
+      "machine": "CNC-铣床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/temp",
+    "payload": 58.0
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "铣削",
+      "partId": "housing_top",
+      "machine": "CNC-铣床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:02",
+    "topic": "factory/gearbox/temp",
+    "payload": 62.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:铣削",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "铣削",
+      "partId": "housing_bottom",
+      "machine": "CNC-铣床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 66.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "滚齿",
+      "partId": "gear_large",
+      "machine": "CNC-滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 70.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "滚齿",
+      "partId": "pinion",
+      "machine": "CNC-滚齿",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 74.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:镗孔",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:镗孔",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "镗孔",
+      "partId": "housing_top",
+      "machine": "CNC-镗床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 81.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:镗孔",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:镗孔",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "镗孔",
+      "partId": "housing_bottom",
+      "machine": "CNC-镗床",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 85.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 85.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "质检",
+      "partId": "gear_large",
+      "machine": "质检台",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 89.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 89.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "质检",
+      "partId": "pinion",
+      "machine": "质检台",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/gearbox/temp",
+    "payload": 93.0
+  },
+  {
+    "ts": "2026-12-19T22:27:03",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 93.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "质检",
+      "partId": "shaft",
+      "machine": "质检台",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/gearbox/temp",
+    "payload": 97.0
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 97.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "质检",
+      "partId": "housing_top",
+      "machine": "质检台",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/gearbox/temp",
+    "payload": 101.0
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 101.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:质检",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "质检",
+      "partId": "housing_bottom",
+      "machine": "质检台",
+      "pos": [
+        300.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/gearbox/temp",
+    "payload": 105.0
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 105.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        280.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        260.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        240.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        220.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        200.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        180.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        160.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        140.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        120.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        100.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "取料:标准件领料",
+      "pos": [
+        80.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "processing",
+      "task": "标准件领料",
+      "partId": "fasteners",
+      "machine": "原料库",
+      "pos": [
+        80.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/gearbox/temp",
+    "payload": 109.0
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "warn",
+      "code": "TEMP_HIGH",
+      "message": "轴承温度 109.0°C 超过 82°C 阈值"
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        100.5,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        121.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        141.4,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        161.9,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        182.4,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        202.9,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        223.3,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        243.8,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        264.3,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        284.8,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        305.2,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        325.7,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        346.2,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        366.7,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        387.1,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        407.6,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        428.1,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        448.6,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        469.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        489.5,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "合装（含紧固件）",
+      "pos": [
+        510.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "assembly",
+      "task": "齿轮箱合装",
+      "pos": [
+        510.0,
+        215.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        491.4,
+        207.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        472.9,
+        200.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        454.3,
+        192.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        435.7,
+        185.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        417.1,
+        177.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        398.6,
+        170.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        380.0,
+        162.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        361.4,
+        155.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        342.9,
+        147.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        324.3,
+        140.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        305.7,
+        132.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        287.1,
+        125.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        268.6,
+        117.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "成品入库",
+      "pos": [
+        250.0,
+        110.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "stored",
+      "task": "成品入库",
+      "pos": [
+        250.0,
+        110.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        270.0,
+        111.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        290.0,
+        113.1
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        310.0,
+        114.6
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        330.0,
+        116.2
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        350.0,
+        117.7
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        370.0,
+        119.2
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        390.0,
+        120.8
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        410.0,
+        122.3
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        430.0,
+        123.8
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        450.0,
+        125.4
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        470.0,
+        126.9
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        490.0,
+        128.5
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "moving",
+      "task": "充电",
+      "pos": [
+        510.0,
+        130.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/workshop/telemetry",
+    "payload": {
+      "agent": "AGV-01",
+      "state": "charging",
+      "task": "AGV 充电",
+      "pos": [
+        510.0,
+        130.0
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-19T22:27:04",
+    "topic": "factory/alarm",
+    "payload": {
+      "level": "info",
+      "code": "RUN_DONE",
+      "message": "全流程模拟完成"
+    }
+  }
+]

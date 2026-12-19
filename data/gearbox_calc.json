@@ -1,0 +1,40 @@
+{
+  "orderId": "GB-2026-001",
+  "pinion": {
+    "module": 2.0,
+    "z": 24,
+    "faceWidth": 20.0,
+    "d": 48.0,
+    "da": 52.0,
+    "df": 43.0
+  },
+  "gear": {
+    "module": 2.0,
+    "z": 72,
+    "faceWidth": 20.0,
+    "d": 144.0,
+    "da": 148.0,
+    "df": 139.0
+  },
+  "centerDistance": 96.0,
+  "ratio": 3.0,
+  "housing": {
+    "L": 200,
+    "W": 160,
+    "H": 120,
+    "wall": 8,
+    "centerHole": 40,
+    "boltHoles": {
+      "count": 4,
+      "diameter": 16
+    },
+    "cornerR": 10
+  },
+  "bearing": {
+    "innerD": 20,
+    "outerD": 40,
+    "width": 14,
+    "count": 4
+  },
+  "bomRows": 9
+}

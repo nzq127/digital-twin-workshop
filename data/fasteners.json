@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "fasteners": [
+    {
+      "id": "BOLT_M8x30",
+      "name": "六角螺栓",
+      "spec": "M8x30",
+      "std": "GB/T 5783",
+      "threadD": 8.0,
+      "length": 30.0,
+      "headWidth": 13.0,
+      "headHeight": 5.3,
+      "qty": 4,
+      "orientations": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "朝图纸"
+      ]
+    },
+    {
+      "id": "NUT_M8",
+      "name": "六角螺母",
+      "spec": "M8",
+      "std": "GB/T 6170",
+      "threadD": 8.0,
+      "acrossFlats": 13.0,
+      "height": 6.8,
+      "qty": 4,
+      "orientations": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "朝图纸"
+      ]
+    },
+    {
+      "id": "WASHER_8",
+      "name": "平垫圈",
+      "spec": "8",
+      "std": "GB/T 97.1",
+      "innerD": 8.4,
+      "outerD": 16.0,
+      "thickness": 1.6,
+      "qty": 8,
+      "orientations": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "朝图纸"
+      ]
+    }
+  ]
+}
