@@ -7,10 +7,10 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
-header { text-align:center; margin-bottom:16px; }
+header { text-align:center; margin-bottom:8px; }
 header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
 header p { color:#94a3b8; font-size:13px; margin-top:4px; }
-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 16px; }
 nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
 nav a:hover { color:#e2e8f0; border-color:#475569; }
 nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
@@ -19,6 +19,7 @@ main { max-width:1200px; margin:0 auto; }
 @media (max-width:950px) { .grid2 { grid-template-columns:1fr; } }
 .card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
 .card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
+.card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
 .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
 .btn { padding:8px 18px; border:none; border-radius:8px; background:#334155; color:#e2e8f0; font-size:14px; cursor:pointer; }
 .btn:hover { background:#475569; }
@@ -26,8 +27,11 @@ main { max-width:1200px; margin:0 auto; }
 .btn.primary:hover { background:#1d4ed8; }
 .btn.danger { background:#7f1d1d; }
 .btn.danger:hover { background:#991b1b; }
+.btn.warn { background:#92400e; }
+.btn.warn:hover { background:#b45309; }
 .btn:disabled { opacity:.4; cursor:not-allowed; }
 input, textarea { background:#0f172a; border:1px solid #1e293b; border-radius:8px; color:#e2e8f0; padding:8px 10px; font-size:13px; font-family:Consolas,monospace; width:100%; }
+input[type=range] { accent-color:#2563eb; width:200px; }
 textarea { resize:vertical; min-height:64px; }
 label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
 .status { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; font-size:14px; font-weight:700; background:#0f172a; border:1px solid #1e293b; }
@@ -53,16 +57,24 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
 .log .d.pub { color:#60a5fa; }
 .log .d.sub { color:#34d399; }
 .log .d.sim { color:#fbbf24; }
+.log .d.err { color:#f87171; }
 .log .tp { color:#94a3b8; margin-right:6px; }
 .muted { color:#94a3b8; font-size:12px; }
+.gauge { display:flex; align-items:center; gap:16px; padding:12px; border-radius:10px; background:#0f172a; border:1px solid #1e293b; margin-bottom:10px; }
+.gauge .num { font-size:34px; font-weight:800; font-family:Consolas,monospace; }
+.gauge .num.ok { color:#34d399; } .gauge .num.warn { color:#fbbf24; } .gauge .num.alarm { color:#f87171; }
+.gauge .st { font-size:13px; }
+.actions { font-size:12px; background:#0f172a; border-radius:8px; padding:10px 12px; }
+.actions div { margin-bottom:4px; }
+canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
 </style>
 </head>
 <body>
 <header>
   <h1>数字孪生车间 — 路径规划</h1>
-  <p>G4 · 通信与主题 ｜ MQTT 发布/订阅 · telemetry/cmd 主题体系 · 超时自动回退本地模拟</p>
-
+  <p>G4 · 通信与主题 ｜ MQTT 发布/订阅 · telemetry/cmd/temp 主题体系 · 坏数据优雅容错 · 超时自动回退本地模拟</p>
 </header>
+<nav id="nav"></nav>
 <main>
   <div class="grid2">
     <div>
@@ -75,7 +87,8 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
         </div>
         <div class="kv"><span class="k">Broker</span><span class="v">wss://broker.hivemq.com:8884/mqtt</span></div>
         <div class="kv"><span class="k">Client ID</span><span class="v" id="clientId">-</span></div>
-        <div class="kv"><span class="k">回退策略</span><span class="v">4 秒超时 / 错误 → 本地模拟</span></div>
+        <div class="kv"><span class="k">订阅</span><span class="v" id="subList">（连接后自动订阅 cmd + temp）</span></div>
+        <div class="kv"><span class="k">回退策略</span><span class="v">4 秒超时 / 错误 → 本地模拟（回环直投）</span></div>
       </div>
       <div class="card">
         <h3>发布消息</h3>
@@ -90,8 +103,34 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
         <div class="row"><button class="btn primary" id="btnPublish">发布</button></div>
       </div>
       <div class="card">
+        <h3>传感器温度 <span class="tag">主题 dt24/ws/mat1/temp · H56「轴承变红」上游</span></h3>
+        <div class="gauge">
+          <span class="num ok" id="tempNum">--</span>
+          <span class="st muted" id="tempState">°C · 等待数据</span>
+        </div>
+        <div class="row">
+          <label style="flex:1;">模拟温度 <input id="tempRange" type="range" min="50" max="100" value="65"> <b id="tempVal">65</b>°C</label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnTempPub">发布当前值</button>
+          <button class="btn warn" id="btnTemp82">发布 82°C（报警线）</button>
+        </div>
+        <div class="actions" id="tempActions">
+          <div class="muted">阈值逻辑：≤80 正常 · &gt;80 🟡 预警 · &gt;82 🔴 报警 → 三动作：①报警记录 ②定位轴承（装配区 wp_asm 27,10）③预案（AGV 减速绕行 + 点检建议）</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>坏数据容错 <span class="tag">卡点预警：教师会故意发格式错误数据</span></h3>
+        <div class="row">
+          <button class="btn danger" id="btnBadStr">发 {"temp":"82"}（字符串）</button>
+          <button class="btn danger" id="btnBadNull">发 {"temp":null}</button>
+          <button class="btn danger" id="btnBadRaw">发 纯文本 82度</button>
+        </div>
+        <div class="muted">订阅端逐条校验：非 JSON / 非数字 / 超量程 → 记 ERR 日志并忽略，管道不崩溃。对应课前回顾「quantity 写成字符串 "20" 会怎样」。</div>
+      </div>
+      <div class="card">
         <h3>本地模拟（离线兜底）</h3>
-        <p class="muted">MQTT 不可用时自动进入本地模拟模式：发布仅记录日志、不真正外发；可手动注入一条模拟下行指令，演示订阅链路。</p>
+        <p class="muted">MQTT 不可用时自动进入本地模拟模式：发布仅记录日志 + 200ms 回环直投订阅端，演示不中断。</p>
         <div class="row">
           <button class="btn" id="btnSimCmd">注入模拟指令 {"cmd":"pause"}</button>
           <button class="btn" id="btnClear">清空日志</button>
@@ -106,13 +145,28 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
           <div class="ex">{"hello":"mat1"} · {"leg":2,"to":"wp_cnc1","steps":18}</div>
         </div>
         <div class="topic">
+          <span class="dir up">上行</span><code>dt24/ws/mat1/temp</code>
+          <div class="ex">{"temp":82} · 传感器温度，&gt;82 触发报警三动作</div>
+        </div>
+        <div class="topic">
           <span class="dir down">下行</span><code>dt24/ws/mat1/cmd</code>
-          <div class="ex">{"cmd":"pause"} · 预留外部指令，连接后自动订阅</div>
+          <div class="ex">{"cmd":"pause"} · {"cmd":"resume"} · {"cmd":"speed","value":5} · {"cmd":"reset"} → 驱动右侧迷你动画</div>
         </div>
         <div class="topic">
           <span class="dir up">回退</span><code>本地模拟模式</code>
-          <div class="ex">4 秒未连上 broker 或出错 → 🟡 本地模拟，演示不依赖外网</div>
+          <div class="ex">4 秒未连上 broker 或出错 → 🟡 本地模拟，回环直投，演示不依赖外网</div>
         </div>
+      </div>
+      <div class="card">
+        <h3>cmd 驱动演示 <span class="tag" id="miniTag">▶ 运行中</span></h3>
+        <canvas id="miniCv" width="380" height="90"></canvas>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="btnPause">pause</button>
+          <button class="btn" id="btnResume">resume</button>
+          <button class="btn" id="btnSpeed5">speed:5</button>
+          <button class="btn" id="btnResetMini">reset</button>
+        </div>
+        <div class="muted">按钮 = 发布 cmd 主题；在线时经 broker 回环到本页订阅端，离线时本地直投。指令真实驱动动画 = L3 数字孪生的「反向控制」雏形。</div>
       </div>
       <div class="card">
         <h3>MQTT 消息日志</h3>
@@ -121,10 +175,27 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
     </div>
   </div>
 </main>
+<script>
+(function () {
+  var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+  var file = location.pathname.split("/").pop() || "";
+  var self = /^g\d\.html$/.test(file) ? file : "";
+  var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    var f = items[i][1], href;
+    if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+    else href = (!online && !self) ? "../demos/" + f : f;
+    html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
+  }
+  document.getElementById("nav").innerHTML = html;
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const TOPIC_TEL = "dt24/ws/mat1/telemetry";
 const TOPIC_CMD = "dt24/ws/mat1/cmd";
+const TOPIC_TEMP = "dt24/ws/mat1/temp";
 const $ = id => document.getElementById(id);
 let client = null, mode = "idle";
 
@@ -135,13 +206,75 @@ function setMode(m) {
   $("statusText").textContent = m === "online" ? "🟢 MQTT 在线" : m === "local" ? "🟡 本地模拟" : m === "connecting" ? "⚪ 连接中…" : "⚪ 未连接";
   $("btnConnect").disabled = m === "online" || m === "connecting";
   $("btnDisconnect").disabled = m !== "online" && m !== "local";
+  $("subList").textContent = m === "online" ? "cmd + temp（broker 回环）" : m === "local" ? "cmd + temp（本地回环直投）" : "（连接后自动订阅 cmd + temp）";
 }
 function log(dir, topic, payload) {
   const box = $("log");
-  const cls = dir === "PUB" ? "pub" : dir === "SUB" ? "sub" : "sim";
+  const cls = dir === "PUB" ? "pub" : dir === "SUB" ? "sub" : dir === "ERR" ? "err" : "sim";
   box.insertAdjacentHTML("afterbegin", '<div><span class="t">' + new Date().toLocaleTimeString() + '</span><span class="d ' + cls + '">' + dir + '</span><span class="tp">' + topic + "</span>" + payload + "</div>");
   while (box.children.length > 60) box.removeChild(box.lastChild);
 }
+
+// ---------- 温度处理（坏数据优雅容错 + 报警三动作） ----------
+let currentTemp = null;
+function handleTemp(payloadStr) {
+  let obj;
+  try { obj = JSON.parse(payloadStr); }
+  catch (e) { log("ERR", TOPIC_TEMP, payloadStr.slice(0, 40) + " → 非 JSON，已忽略（管道不崩溃）"); return; }
+  const t = obj && obj.temp;
+  if (typeof t !== "number" || !Number.isFinite(t)) {
+    log("ERR", TOPIC_TEMP, JSON.stringify(obj) + ' → temp 非数字（' + (t === null ? "null" : typeof t) + "），已优雅忽略");
+    return;
+  }
+  if (t < -50 || t > 300) { log("ERR", TOPIC_TEMP, JSON.stringify(obj) + " → 超量程 [-50,300]，已忽略"); return; }
+  currentTemp = t;
+  const num = $("tempNum"), st = $("tempState");
+  num.textContent = t;
+  if (t > 82) {
+    num.className = "num alarm";
+    st.innerHTML = '<span style="color:#f87171;font-weight:700;">°C 🔴 报警（&gt;82）</span>';
+    $("tempActions").innerHTML =
+      '<div>① <b style="color:#f87171;">报警</b>：记录 轴承 ' + t + '°C 超阈值 82°C，推送仪表板变红（→ G5）</div>' +
+      '<div>② <b style="color:#fbbf24;">定位</b>：轴承位置 = 装配区上料点 wp_asm (27,10)</div>' +
+      '<div>③ <b style="color:#34d399;">预案</b>：AGV 减速绕行高温区 + 建议停机点检（预测性维护）</div>';
+    log("SUB", TOPIC_TEMP, '{"temp":' + t + '} → 🔴 报警三动作已执行');
+  } else if (t > 80) {
+    num.className = "num warn";
+    st.innerHTML = '<span style="color:#fbbf24;font-weight:700;">°C 🟡 预警（&gt;80）</span>';
+    $("tempActions").innerHTML = '<div class="muted">🟡 预警：接近阈值，加密采样、观察趋势（AI 可提前 72h 预警）</div>';
+    log("SUB", TOPIC_TEMP, '{"temp":' + t + '} → 🟡 预警');
+  } else {
+    num.className = "num ok";
+    st.innerHTML = '<span style="color:#34d399;">°C ✔ 正常（≤80）</span>';
+    $("tempActions").innerHTML = '<div class="muted">正常。阈值：≤80 正常 · &gt;80 预警 · &gt;82 报警（H56 讨论题：报警/定位/预案）</div>';
+    log("SUB", TOPIC_TEMP, '{"temp":' + t + '} → 正常');
+  }
+}
+
+// ---------- cmd 处理（驱动迷你动画） ----------
+let miniX = 0, miniSpeed = 3, miniPaused = false;
+function handleCmd(payloadStr) {
+  let obj;
+  try { obj = JSON.parse(payloadStr); }
+  catch (e) { log("ERR", TOPIC_CMD, payloadStr.slice(0, 40) + " → 非 JSON，已忽略"); return; }
+  if (!obj || typeof obj !== "object") { log("ERR", TOPIC_CMD, "非对象 → 已忽略"); return; }
+  if (obj.cmd === "pause") { miniPaused = true; $("miniTag").textContent = "⏸ 已暂停"; log("SUB", TOPIC_CMD, '{"cmd":"pause"} → 动画暂停'); }
+  else if (obj.cmd === "resume") { miniPaused = false; $("miniTag").textContent = "▶ 运行中"; log("SUB", TOPIC_CMD, '{"cmd":"resume"} → 动画恢复'); }
+  else if (obj.cmd === "speed") {
+    const v = Number(obj.value);
+    if (Number.isFinite(v) && v >= 1 && v <= 10) { miniSpeed = v; log("SUB", TOPIC_CMD, '{"cmd":"speed","value":' + v + '} → 速度=' + v); }
+    else log("ERR", TOPIC_CMD, "speed 非法 → 已忽略");
+  }
+  else if (obj.cmd === "reset") { miniX = 0; log("SUB", TOPIC_CMD, '{"cmd":"reset"} → 回到起点'); }
+  else log("ERR", TOPIC_CMD, "未知 cmd：" + JSON.stringify(obj) + " → 已忽略");
+}
+
+function routeMessage(topic, payloadStr) {
+  if (topic === TOPIC_TEMP) handleTemp(payloadStr);
+  else if (topic === TOPIC_CMD) handleCmd(payloadStr);
+  else log("SUB", topic, payloadStr);
+}
+
 function connect() {
   if (typeof mqtt === "undefined") { setMode("local"); log("SIM", TOPIC_TEL, "mqtt.js 未加载（离线）→ 本地模拟"); return; }
   setMode("connecting");
@@ -151,10 +284,15 @@ function connect() {
   const to = setTimeout(() => { if (!done) { done = true; setMode("local"); log("SIM", TOPIC_TEL, "连接超时 → 本地模拟"); } }, 4000);
   try {
     client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", { clientId: cid, clean: true, reconnectPeriod: 0 });
-    client.on("connect", () => { done = true; clearTimeout(to); setMode("online"); client.subscribe(TOPIC_CMD); log("SUB", TOPIC_CMD, "(已订阅)"); publish({ hello: "mat1" }); });
+    client.on("connect", () => {
+      done = true; clearTimeout(to); setMode("online");
+      client.subscribe(TOPIC_CMD); client.subscribe(TOPIC_TEMP);
+      log("SUB", TOPIC_CMD + " + " + TOPIC_TEMP, "(已订阅)");
+      publish({ hello: "mat1" }, TOPIC_TEL);
+    });
     client.on("error", () => { if (!done) { done = true; clearTimeout(to); setMode("local"); log("SIM", TOPIC_TEL, "连接错误 → 本地模拟"); } });
     client.on("close", () => { if (mode === "online") setMode("local"); });
-    client.on("message", (t, p) => log("SUB", t, p.toString()));
+    client.on("message", (t, pg) => routeMessage(t, pg.toString()));
   } catch (e) { done = true; clearTimeout(to); setMode("local"); }
 }
 function disconnect() {
@@ -162,29 +300,71 @@ function disconnect() {
   setMode("idle");
   log("SIM", "-", "已断开");
 }
-function publish(obj) {
-  const s = JSON.stringify(obj);
-  log("PUB", $("pubTopic").value || TOPIC_TEL, s);
-  if (mode === "online" && client) client.publish($("pubTopic").value || TOPIC_TEL, s);
+function publish(obj, topic) {
+  const s = typeof obj === "string" ? obj : JSON.stringify(obj);
+  const tp = topic || $("pubTopic").value || TOPIC_TEL;
+  log("PUB", tp, s);
+  if (mode === "online" && client) client.publish(tp, s);
+  else if (mode === "local" || mode === "idle") {
+    setTimeout(() => { log("SIM", tp, "本地回环 → 投递订阅端"); routeMessage(tp, s); }, 200);
+  }
 }
-function simulateCmd() {
-  log("SUB", TOPIC_CMD, '{"cmd":"pause"}  <模拟注入>');
+function sendCmd(obj) {
+  const s = JSON.stringify(obj);
+  if (mode === "online" && client) { log("PUB", TOPIC_CMD, s); client.publish(TOPIC_CMD, s); }
+  else { log("PUB", TOPIC_CMD, s + "（模拟注入）"); setTimeout(() => { log("SIM", TOPIC_CMD, "本地回环 → 投递订阅端"); routeMessage(TOPIC_CMD, s); }, 200); }
 }
 
 $("btnConnect").onclick = connect;
 $("btnDisconnect").onclick = disconnect;
-$("btnHello").onclick = () => { $("pubTopic").value = TOPIC_TEL; $("pubPayload").value = '{"hello":"mat1"}'; publish({ hello: "mat1" }); };
-$("btnTel").onclick = () => { $("pubTopic").value = TOPIC_TEL; $("pubPayload").value = '{"leg":2,"to":"wp_cnc1","steps":18}'; publish({ leg: 2, to: "wp_cnc1", steps: 18 }); };
+$("btnHello").onclick = () => { $("pubTopic").value = TOPIC_TEL; $("pubPayload").value = '{"hello":"mat1"}'; publish({ hello: "mat1" }, TOPIC_TEL); };
+$("btnTel").onclick = () => { $("pubTopic").value = TOPIC_TEL; $("pubPayload").value = '{"leg":2,"to":"wp_cnc1","steps":18}'; publish({ leg: 2, to: "wp_cnc1", steps: 18 }, TOPIC_TEL); };
 $("btnPublish").onclick = () => {
+  const raw = $("pubPayload").value;
   let obj;
-  try { obj = JSON.parse($("pubPayload").value); } catch (e) { obj = $("pubPayload").value; }
+  try { obj = JSON.parse(raw); } catch (e) { obj = raw; }
   publish(obj);
 };
-$("btnSimCmd").onclick = simulateCmd;
+$("tempRange").oninput = () => { $("tempVal").textContent = $("tempRange").value; };
+$("btnTempPub").onclick = () => { publish({ temp: +$("tempRange").value }, TOPIC_TEMP); };
+$("btnTemp82").onclick = () => { $("tempRange").value = 82; $("tempVal").textContent = "82"; publish({ temp: 82 }, TOPIC_TEMP); };
+$("btnBadStr").onclick = () => publish('{"temp":"82"}', TOPIC_TEMP);
+$("btnBadNull").onclick = () => publish('{"temp":null}', TOPIC_TEMP);
+$("btnBadRaw").onclick = () => publish("82度", TOPIC_TEMP);
+$("btnSimCmd").onclick = () => sendCmd({ cmd: "pause" });
 $("btnClear").onclick = () => { $("log").innerHTML = ""; };
+$("btnPause").onclick = () => sendCmd({ cmd: "pause" });
+$("btnResume").onclick = () => sendCmd({ cmd: "resume" });
+$("btnSpeed5").onclick = () => sendCmd({ cmd: "speed", value: 5 });
+$("btnResetMini").onclick = () => sendCmd({ cmd: "reset" });
+
+// ---------- 迷你动画（cmd 驱动） ----------
+const mcv = $("miniCv"), mctx = mcv.getContext("2d");
+function drawMini() {
+  const W = 380, H = 90;
+  mctx.clearRect(0, 0, W, H);
+  mctx.fillStyle = "#0f172a"; mctx.fillRect(0, 0, W, H);
+  mctx.strokeStyle = "#1e293b";
+  mctx.beginPath(); mctx.moveTo(10, H / 2); mctx.lineTo(W - 10, H / 2); mctx.stroke();
+  mctx.fillStyle = "#475569"; mctx.font = "10px Consolas,monospace"; mctx.textAlign = "left";
+  mctx.fillText("AGV → 装配区", 10, 14);
+  mctx.fillText("speed=" + miniSpeed + (miniPaused ? " ⏸" : " ▶"), W - 110, 14);
+  const x = 10 + (miniX / 100) * (W - 20);
+  mctx.fillStyle = miniPaused ? "#fbbf24" : "#f97316";
+  mctx.beginPath(); mctx.arc(x, H / 2, 9, 0, 7); mctx.fill();
+  mctx.fillStyle = "#fff"; mctx.font = "bold 9px sans-serif"; mctx.textAlign = "center";
+  mctx.fillText("AGV", x, H / 2 + 3);
+  mctx.fillStyle = "#8b5cf6";
+  mctx.beginPath(); mctx.arc(W - 20, H / 2, 6, 0, 7); mctx.fill();
+}
+setInterval(() => {
+  if (!miniPaused) { miniX += miniSpeed * 0.4; if (miniX > 100) miniX = 0; }
+  drawMini();
+}, 50);
 
 setMode("idle");
-log("SIM", "-", "页面就绪，点击「连接」开始");
+log("SIM", "-", "页面就绪，点击「连接」开始；离线也可用本地回环演示全部链路");
+drawMini();
 </script>
 </body>
 </html>

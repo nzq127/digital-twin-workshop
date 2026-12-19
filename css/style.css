@@ -15,6 +15,14 @@ header h1 {
   color: transparent;
 }
 header p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+nav a {
+  padding: 5px 12px; border-radius: 8px; background: #111a2e;
+  border: 1px solid #1e293b; color: #94a3b8; font-size: 12px;
+  text-decoration: none; transition: .15s;
+}
+nav a:hover { color: #e2e8f0; border-color: #475569; }
+nav a.on { background: #1d4ed8; border-color: #2563eb; color: #fff; }
 
 main {
   display: grid;
@@ -48,6 +56,13 @@ main {
 .speed { margin-left: auto; font-size: 13px; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
 
 #steps { display: flex; flex-direction: column; gap: 6px; }
+#gantt { width: 100%; height: auto; border-radius: 8px; background: #0f172a; display: block; }
+.card h3 .tag { float: right; font-size: 11px; color: #64748b; font-weight: normal; }
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-top: 8px; }
+.tblwrap { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.tblwrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tblwrap th, .tblwrap td { padding: 5px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+.tblwrap th { color: #94a3b8; background: #0f172a; position: sticky; top: 0; }
 .step {
   padding: 8px 12px; border-radius: 8px; background: #0f172a;
   border: 1px solid #1e293b; font-size: 13px; color: #94a3b8;

@@ -3,14 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数字孪生车间 · 路径规划</title>
+  <title>数字孪生车间—路径规划</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header>
-    <h1>数字孪生车间 — 路径规划</h1>
-    <p>ezdxf 布局 · A* 寻路 · MQTT 上报 · 实时仪表板</p>
+    <h1>数字孪生车间—路径规划</h1>
+    <p>ezdxf 布局 · A* 状态搜索 · MQTT 上报 · 实时仪表板</p>
   </header>
+  <nav id="nav"></nav>
+  <script>
+  (function () {
+    var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+    var file = location.pathname.split("/").pop() || "";
+    var self = /^g\d\.html$/.test(file) ? file : "";
+    var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var f = items[i][1], href;
+      if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+      else href = (!online && !self) ? "../demos/" + f : f;
+      html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
+    }
+    document.getElementById("nav").innerHTML = html;
+  })();
+  </script>
 
   <main>
     <!-- 左：车间画布 + 控制 + 流程步骤 -->
@@ -25,7 +42,17 @@
         </div>
       </div>
       <div class="card">
-        <h3>物流流程</h3>
+        <h3>工艺路径排产 · A* 状态搜索 <span class="tag" id="schedTag"></span></h3>
+        <canvas id="gantt" width="800" height="220"></canvas>
+        <div class="controls">
+          <label class="speed">W <input id="wWeight" type="range" min="1" max="3" value="1"></label>
+          <button id="btnReplan" class="btn">重新搜索</button>
+        </div>
+        <div class="statgrid" id="schedStats"></div>
+        <div class="tblwrap"><table id="schedTable"></table></div>
+      </div>
+      <div class="card">
+        <h3>加工优先级流程</h3>
         <div id="steps"></div>
       </div>
     </section>
@@ -54,6 +81,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="js/astar.js"></script>
+  <script src="js/scheduler.js"></script>
+  <script src="js/layout.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

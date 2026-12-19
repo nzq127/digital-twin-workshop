@@ -7,10 +7,10 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
-header { text-align:center; margin-bottom:16px; }
+header { text-align:center; margin-bottom:8px; }
 header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
 header p { color:#94a3b8; font-size:13px; margin-top:4px; }
-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 16px; }
 nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
 nav a:hover { color:#e2e8f0; border-color:#475569; }
 nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
@@ -20,12 +20,16 @@ main { max-width:1200px; margin:0 auto; }
 .card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
 .card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
 .card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
+canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
 .btn { padding:8px 18px; border:none; border-radius:8px; background:#334155; color:#e2e8f0; font-size:14px; cursor:pointer; }
 .btn:hover { background:#475569; }
 .btn.primary { background:#2563eb; }
 .btn.primary:hover { background:#1d4ed8; }
+.btn.danger { background:#7f1d1d; }
+.btn.danger:hover { background:#991b1b; }
 .ctrls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-.speed { margin-left:auto; font-size:13px; color:#94a3b8; display:flex; align-items:center; gap:8px; }
+.speed { margin-left:auto; font-size:13px; color:#94a3b8; display:flex; gap:8px; }
+input[type=range] { accent-color:#2563eb; width:140px; vertical-align:middle; }
 table { width:100%; border-collapse:collapse; font-size:13px; }
 th,td { padding:7px 10px; text-align:left; border-bottom:1px solid #1e293b; }
 th { color:#94a3b8; font-weight:600; background:#0f172a; }
@@ -42,13 +46,16 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
 .log div { margin-bottom:3px; color:#cbd5e1; }
 .log .n { color:#64748b; margin-right:6px; }
 .ok { color:#34d399; font-weight:700; }
+.bad { color:#f87171; font-weight:700; }
+.warn { color:#fbbf24; font-weight:700; }
 </style>
 </head>
 <body>
 <header>
   <h1>数字孪生车间 — 路径规划</h1>
-  <p>G3 · 排查决策与算法 ｜ A* 状态搜索：节点 = 排产状态，转移 = 工序分配决策，f = g + h 搜索最优加工优先级</p>
+  <p>G3 · 排查决策与算法 ｜ 工艺路径排产 A*：节点 = 排产状态，转移 = 工序-机台分配，f = g + W·h ｜ 甘特图 + 变型重搜索 + 故障排查</p>
 </header>
+<nav id="nav"></nav>
 <main>
   <div class="grid2">
     <div>
@@ -58,56 +65,67 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
           <button class="btn primary" id="btnStep">单步展开</button>
           <button class="btn" id="btnAuto">自动播放</button>
           <button class="btn" id="btnReset">重置</button>
+          <label class="speed">W <input id="wWeight" type="range" min="1" max="3" value="1"></label>
           <label class="speed">速度 <input id="speed" type="range" min="1" max="8" value="4"></label>
         </div>
         <div class="muted" style="margin-top:10px;" id="progress"></div>
       </div>
       <div class="card">
-        <h3>开放列表（Open） <span class="tag" id="openTag"></span></h3>
+        <h3>候选动作前沿（Open 近似） <span class="tag" id="openTag"></span></h3>
         <div id="openList"></div>
       </div>
       <div class="card">
         <h3>当前节点</h3>
         <div class="nodecard" id="curNode"><span class="muted">点击「单步展开」开始</span></div>
       </div>
+      <div class="card">
+        <h3>搜索结果（排程表 + 甘特图）</h3>
+        <div id="result"><span class="muted">搜索完成后显示最优排程</span></div>
+        <canvas id="ganttCv" width="760" height="200" style="margin-top:10px;"></canvas>
+        <div class="muted" style="margin-top:6px;">行 = 机台 · 条 = 工序 · 颜色 = 零件（A 蓝 / B 绿 / C 粉）；机台故障时该行标红。</div>
+      </div>
     </div>
     <div>
       <div class="card">
-        <h3>问题设定 <span class="tag">3 零件 · 2 机台 + 装配</span></h3>
+        <h3>工艺路径设定 <span class="tag">3 零件 · 4 机台</span></h3>
         <table>
-          <thead><tr><th>零件</th><th>加工时间（分）</th></tr></thead>
-          <tbody>
-            <tr><td>J1</td><td>25</td></tr>
-            <tr><td>J2</td><td>15</td></tr>
-            <tr><td>J3</td><td>30</td></tr>
-            <tr><td>J4</td><td>20</td></tr>
-          </tbody>
+          <thead><tr><th>零件</th><th>交期(分)</th><th>工艺路径（工序·能力·加工·换型）</th></tr></thead>
+          <tbody id="partsTable"></tbody>
         </table>
-        <div class="muted" style="margin-top:10px;">换型矩阵（AGV 运输 + 装夹，分）：从「充电桩」或上一零件到下一零件</div>
-        <table style="margin-top:6px;">
-          <thead><tr><th>从 \ 到</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead>
-          <tbody>
-            <tr><td>充电桩</td><td>5</td><td>8</td><td>12</td><td>6</td></tr>
-            <tr><td>J1</td><td>—</td><td>4</td><td>7</td><td>3</td></tr>
-            <tr><td>J2</td><td>4</td><td>—</td><td>5</td><td>6</td></tr>
-            <tr><td>J3</td><td>7</td><td>5</td><td>—</td><td>4</td></tr>
-            <tr><td>J4</td><td>3</td><td>6</td><td>4</td><td>—</td></tr>
-          </tbody>
+        <div class="muted" style="margin-top:10px;">机台能力矩阵（工序能力 → 可加工机台）：</div>
+        <table style="margin-top:6;">
+          <thead><tr><th>机台</th><th>能力 caps</th><th>状态</th></tr></thead>
+          <tbody id="machTable"></tbody>
         </table>
+      </div>
+      <div class="card">
+        <h3>参数变更 → 重搜索 <span class="tag">讨论题2 · 变型传播</span></h3>
+        <div class="ctrls">
+          <label style="font-size:13px;color:#94a3b8;">齿轮齿数 z <input id="zRange" type="range" min="16" max="40" value="20"> <b id="zVal">20</b></label>
+          <button class="btn primary" id="btnApplyZ">应用变更并重搜索</button>
+        </div>
+        <div class="muted" style="margin-top:8px;" id="zInfo">z=20：铣槽加工 72 分。改 z → d/da/df 与加工时间联动 → A* 重排产。</div>
+        <div id="zCompare" style="margin-top:10px;"></div>
+        <div class="muted" style="margin-top:8px;">哪些零件跟着变？→ 配对齿轮 da/df、中心距 a=m(z1+z2)/2、铣齿工时。哪些装配关系要重新检查干涉？→ 齿轮啮合与箱体孔位，回 <a href="g1.html" style="color:#60a5fa;">G1</a> 拖拽复查。</div>
+      </div>
+      <div class="card">
+        <h3>故障排查 <span class="tag">预测性维护 · 重规划</span></h3>
+        <div class="ctrls">
+          <button class="btn danger" id="btnFault">注入故障：CNC-2 停机</button>
+          <button class="btn" id="btnRepair">恢复</button>
+        </div>
+        <div class="muted" style="margin-top:8px;" id="faultInfo">机台故障 → 从候选机台剔除 → A* 重排产 → 对比延误/成本变化（AI 看到趋势可提前 72h 预警，这里是事后排查演示）。</div>
+        <div id="faultCompare" style="margin-top:10px;"></div>
       </div>
       <div class="card">
         <h3>状态定义</h3>
         <div class="nodecard">
-          <div class="row"><span class="k">节点</span><span class="v">排产状态（已排集合 + 上一零件）</span></div>
-          <div class="row"><span class="k">转移</span><span class="v">工序分配决策（选下一个零件）</span></div>
-          <div class="row"><span class="k">g</span><span class="v">累计时间（换型 + 加工）</span></div>
-          <div class="row"><span class="k">h</span><span class="v">剩余加工时间之和（可采纳）</span></div>
-          <div class="row"><span class="k">f</span><span class="v">g + h 综合评价函数</span></div>
+          <div class="row"><span class="k">节点</span><span class="v">排产状态（路线进度 + 机台空闲时间 + 已产生延误）</span></div>
+          <div class="row"><span class="k">转移</span><span class="v">零件下一道工序 → 候选机台</span></div>
+          <div class="row"><span class="k">g</span><span class="v">加工 + 换型 + 运输 + 已产生延误</span></div>
+          <div class="row"><span class="k">h</span><span class="v">max 各零件剩余加工+换型（理想并行，可采纳）</span></div>
+          <div class="row"><span class="k">f</span><span class="v">g + W·h（W=1 最优，W&gt;1 快近优）</span></div>
         </div>
-      </div>
-      <div class="card">
-        <h3>搜索结果</h3>
-        <div id="result"><span class="muted">搜索完成后显示最优加工顺序</span></div>
       </div>
       <div class="card">
         <h3>启发函数对比</h3>
@@ -121,148 +139,247 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
   </div>
 </main>
 <script>
-// ---------- 问题定义 ----------
-const JOBS = [
-  { id: "J1", proc: 25 },
-  { id: "J2", proc: 15 },
-  { id: "J3", proc: 30 },
-  { id: "J4", proc: 20 }
-];
-const N = JOBS.length;
-const FULL = (1 << N) - 1;
-// CO[from][to]：from 0=充电桩(S),1=J1,2=J2,3=J3,4=J4；to 0..3 = J1..J4
-const CO = [
-  [5, 8, 12, 6],
-  [0, 4, 7, 3],
-  [4, 0, 5, 6],
-  [7, 5, 0, 4],
-  [3, 6, 4, 0]
-];
-function hOf(mask) { let s = 0; for (let i = 0; i < N; i++) if (!(mask & (1 << i))) s += JOBS[i].proc; return s; }
-function keyOf(mask, last) { return mask * 5 + (last + 1); }
-function unkey(k) { return { mask: Math.floor(k / 5), last: (k % 5) - 1 }; }
-function seqOf(k, parents) {
-  const seq = [];
-  let cur = k;
-  while (cur !== undefined && unkey(cur).last !== -1) { seq.push(unkey(cur).last); cur = parents.get(cur); }
-  return seq.reverse();
-}
-function seqText(seq) {
-  if (!seq.length) return "充电桩（起点）";
-  return seq.map(i => JOBS[i].id).join(" → ");
-}
-
-// ---------- A* 搜索 ----------
-function runAstar(useH) {
-  const startK = keyOf(0, -1);
-  const g = new Map([[startK, 0]]);
-  const parents = new Map();
-  const closed = new Set();
-  const open = [startK];
-  const steps = [];
-  let expansions = 0, peakOpen = 1, goalK = -1;
-  while (open.length) {
-    peakOpen = Math.max(peakOpen, open.length);
-    let bi = 0;
-    for (let i = 1; i < open.length; i++) {
-      const fi = g.get(open[i]) + (useH ? hOf(unkey(open[i]).mask) : 0);
-      const fb = g.get(open[bi]) + (useH ? hOf(unkey(open[bi]).mask) : 0);
-      if (fi < fb) bi = i;
-    }
-    const ck = open.splice(bi, 1)[0];
-    const { mask, last } = unkey(ck);
-    if (mask === FULL) { goalK = ck; break; }
-    closed.add(ck);
-    const children = [];
-    for (let i = 0; i < N; i++) {
-      if (mask & (1 << i)) continue;
-      const nm = mask | (1 << i);
-      const nk = keyOf(nm, i);
-      if (closed.has(nk)) continue;
-      const cost = CO[last + 1][i] + JOBS[i].proc;
-      const ng = g.get(ck) + cost;
-      if (ng < (g.get(nk) ?? 1e9)) {
-        parents.set(nk, ck);
-        g.set(nk, ng);
-        if (!open.includes(nk)) open.push(nk);
-        children.push({ k: nk, cost });
-      }
-    }
-    expansions++;
-    steps.push({ k: ck, mask, last, g: g.get(ck), h: useH ? hOf(mask) : 0, f: g.get(ck) + (useH ? hOf(mask) : 0), children });
+(function () {
+  var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+  var file = location.pathname.split("/").pop() || "";
+  var self = /^g\d\.html$/.test(file) ? file : "";
+  var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    var f = items[i][1], href;
+    if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+    else href = (!online && !self) ? "../demos/" + f : f;
+    html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
   }
-  const order = [];
-  let cur = goalK;
-  while (cur !== undefined && cur !== startK) { order.push(unkey(cur).last); cur = parents.get(cur); }
-  order.reverse();
-  return { steps, expansions, peakOpen, cost: goalK >= 0 ? g.get(goalK) : null, order, parents, g };
+  document.getElementById("nav").innerHTML = html;
+})();
+</script>
+<script src="js/astar.js"></script>
+<script src="js/scheduler.js"></script>
+<script>
+// ---------- 问题定义（与 web/layout.json 同源：工艺路径 = 静态规格） ----------
+const BASE_PARTS = [
+  { id: "A", name: "零件A(轴类)", due: 240,
+    route: [
+      { op: "车外圆", cap: "turn",  proc: 30, setup: 5 },
+      { op: "铣槽",   cap: "mill",  proc: 72, setup: 8 },
+      { op: "钻孔",   cap: "drill", proc: 18, setup: 6 },
+      { op: "磨削",   cap: "grind", proc: 48, setup: 10 },
+    ] },
+  { id: "B", name: "零件B(壳体)", due: 150,
+    route: [
+      { op: "铣面",   cap: "mill",  proc: 40, setup: 6 },
+      { op: "钻孔",   cap: "drill", proc: 25, setup: 6 },
+      { op: "磨削",   cap: "grind", proc: 30, setup: 8 },
+    ] },
+  { id: "C", name: "零件C(支架)", due: 300,
+    route: [
+      { op: "车端面", "cap": "turn",  proc: 20, setup: 5 },
+      { op: "铣键槽", "cap": "mill",  proc: 50, setup: 8 },
+      { op: "合装",   cap: "asm",   proc: 25, setup: 5 },
+    ] },
+];
+const BASE_OBSTACLES = [
+  { id: "raw_wh", name: "原料库", type: "warehouse", x: 2,  y: 2,  w: 6, h: 4 },
+  { id: "cnc1",   name: "CNC-1",  type: "machine",   x: 12, y: 3,  w: 4, h: 4, caps: ["turn", "mill"] },
+  { id: "cnc2",   name: "CNC-2",  type: "machine",   x: 12, y: 10, w: 4, h: 4, caps: ["mill", "drill"] },
+  { id: "cnc3",   name: "CNC-3",  type: "machine",   x: 20, y: 3,  w: 4, h: 4, caps: ["drill", "grind"] },
+  { id: "asm",    name: "装配区", type: "station",   x: 28, y: 8,  w: 6, h: 6, caps: ["asm"] },
+  { id: "fin_wh", name: "成品库", type: "warehouse", x: 30, y: 18, w: 6, h: 4 },
+  { id: "charge", name: "充电桩", type: "charge",    x: 2,  y: 18, w: 3, h: 3 },
+];
+function buildBlocked(obs) {
+  const b = [];
+  for (const o of obs) for (let gx = o.x; gx < o.x + o.w; gx++) for (let gy = o.y; gy < o.y + o.h; gy++) b.push(gx + "," + gy);
+  return b;
+}
+let PARTS = JSON.parse(JSON.stringify(BASE_PARTS));
+let faulted = false;
+function buildLayout() {
+  const obs = faulted ? BASE_OBSTACLES.filter((o) => o.id !== "cnc2") : JSON.parse(JSON.stringify(BASE_OBSTACLES));
+  return {
+    grid: { cols: 40, rows: 24, cell: 1 },
+    obstacles: obs,
+    waypoints: [{ id: "wp_raw", name: "原料库取料点", x: 9, y: 4 }],
+    parts: PARTS,
+    agv: { cellsPerMin: 10 },
+    blocked: buildBlocked(obs),
+  };
+}
+let LAYOUT = buildLayout();
+const PART_COLOR = { A: "#60a5fa", B: "#34d399", C: "#f472b6" };
+const $ = (id) => document.getElementById(id);
+
+// ---------- 静态面板 ----------
+function renderPartsTable() {
+  $("partsTable").innerHTML = PARTS.map((p) =>
+    "<tr><td>" + p.id + "</td><td>" + p.due + "</td><td>" +
+    p.route.map((r) => r.op + "·" + r.cap + "·" + r.proc + "·" + r.setup).join(" → ") + "</td></tr>").join("");
+}
+function renderMachTable() {
+  $("machTable").innerHTML = BASE_OBSTACLES.filter((o) => o.caps).map((m) => {
+    const down = faulted && m.id === "cnc2";
+    return "<tr><td>" + m.name + "</td><td>" + m.caps.join(", ") + "</td><td>" +
+      (down ? '<span class="bad">✘ 停机</span>' : '<span class="ok">✔ 正常</span>') + "</td></tr>";
+  }).join("");
 }
 
-// ---------- 状态空间大小 ----------
-function popcount(x) { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
-let totalStates = 1;
-for (let mask = 1; mask <= FULL; mask++) totalStates += popcount(mask);
+// ---------- 搜索与动画 ----------
+let W = 1, run = null, steps = [], p = 0, timer = null;
+let baseline = null;
 
-// ---------- 运行 ----------
-let run = null, p = 0, openSet = [], timer = null;
-const $ = id => document.getElementById(id);
+function stateLabel(st) {
+  return st.prog.map((v, i) => PARTS[i].id + "[" + v + "]").join(" ") + " ｜ free[" + st.free.join(",") + "]";
+}
+function freshRun(hFactor) {
+  const trace = [];
+  const res = scheduleAStar(LAYOUT, { W, hFactor, trace });
+  return { res, trace };
+}
+function metricsRow(res) {
+  return { makespan: res.metrics.makespan, tardiness: res.metrics.tardiness, totalCost: res.metrics.totalCost, expansions: res.expansions };
+}
+function renderCompare(box, base, cur, labelBase, labelCur) {
+  if (!base || !cur) { box.innerHTML = ""; return; }
+  const d = (a, b) => (b > a ? '<span class="bad">+' + (b - a) + "</span>" : b < a ? '<span class="ok">' + (b - a) + "</span>" : "—");
+  box.innerHTML =
+    '<table><thead><tr><th>指标</th><th>' + labelBase + '</th><th>' + labelCur + "</th><th>Δ</th></tr></thead><tbody>" +
+    "<tr><td>makespan</td><td>" + base.makespan + "</td><td>" + cur.makespan + "</td><td>" + d(base.makespan, cur.makespan) + "</td></tr>" +
+    "<tr><td>总延误</td><td>" + base.tardiness + "</td><td>" + cur.tardiness + "</td><td>" + d(base.tardiness, cur.tardiness) + "</td></tr>" +
+    "<tr><td>总成本</td><td>" + base.totalCost + "</td><td>" + cur.totalCost + "</td><td>" + d(base.totalCost, cur.totalCost) + "</td></tr>" +
+    "<tr><td>展开节点</td><td>" + base.expansions + "</td><td>" + cur.expansions + "</td><td>" + d(base.expansions, cur.expansions) + "</td></tr>" +
+    "</tbody></table>";
+}
 
 function resetRun() {
   stopTimer();
-  run = runAstar(true);
-  p = 0;
-  openSet = [keyOf(0, -1)];
+  LAYOUT = buildLayout();
+  renderPartsTable();
+  renderMachTable();
+  const r = freshRun(1);
+  run = r.res; steps = r.trace; p = 0;
   $("log").innerHTML = "";
   $("curNode").innerHTML = '<span class="muted">点击「单步展开」开始</span>';
-  $("result").innerHTML = '<span class="muted">搜索完成后显示最优加工顺序</span>';
+  $("result").innerHTML = '<div class="flow">' + (run.greedy ? "贪心兜底排程" : "A* 排程（" + (run.optimal ? "最优" : "近优") + "）") + '</div><span class="muted">甘特图已按最新搜索渲染，单步展开可复盘搜索过程</span>';
   $("logTag").textContent = "";
+  drawGantt(run);
   render();
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null; $("btnAuto").textContent = "自动播放"; } }
 function stepOnce() {
-  if (!run || p >= run.steps.length) return false;
-  const st = run.steps[p];
-  openSet = openSet.filter(k => k !== st.k);
-  st.children.forEach(c => { if (!openSet.includes(c.k)) openSet.push(c.k); });
+  if (!steps.length || p >= steps.length) return false;
+  const st = steps[p];
   p++;
-  logStep(st);
+  const div = document.createElement("div");
+  div.innerHTML = '<span class="n">#' + p + '</span>展开 ' + stateLabel(st.st) +
+    ' ｜ g=' + st.g + ' h=' + st.h + ' f=' + st.f + ' ｜ 候选 ' + st.children.length + ' 个';
+  $("log").insertBefore(div, $("log").firstChild);
   render();
-  if (p >= run.steps.length) { stopTimer(); showResult(); }
+  if (p >= steps.length) { stopTimer(); showResult(); }
   return true;
 }
-function logStep(st) {
-  const seq = seqOf(st.k, run.parents);
-  const label = seq.length ? seqText(seq) : "充电桩（起点）";
-  const div = document.createElement("div");
-  div.innerHTML = '<span class="n">#' + p + '</span>展开 ' + label + ' ｜ g=' + st.g + ' h=' + st.h + ' f=' + st.f + ' ｜ 子节点 ' + st.children.length + ' 个';
-  const log = $("log");
-  log.insertBefore(div, log.firstChild);
-}
-function seqLabel(k) {
-  const seq = seqOf(k, run.parents);
-  return seq.length ? seqText(seq) : "起点";
-}
 function showResult() {
-  if (!run || run.cost === null) return;
-  const flow = ["充电桩"].concat(run.order.map(i => JOBS[i].id)).join(" → ");
+  if (!run) return;
+  const rows = run.schedule.map((r) =>
+    "<tr><td>" + r.part + "</td><td>" + r.op + "</td><td>" + r.machine + "</td><td>" + r.start +
+    "</td><td>" + r.end + "</td><td>" + (r.tardInc || "-") + "</td></tr>").join("");
   $("result").innerHTML =
-    '<div class="flow">' + flow + '</div>' +
-    '<div class="nodecard">' +
-    '<div class="row"><span class="k">最优总时间</span><span class="v ok">' + run.cost + ' 分</span></div>' +
-    '<div class="row"><span class="k">展开节点</span><span class="v">' + run.expansions + '</span></div>' +
-    '<div class="row"><span class="k">Open 峰值</span><span class="v">' + run.peakOpen + '</span></div>' +
-    '<div class="row"><span class="k">状态空间</span><span class="v">' + totalStates + ' 个排产状态</span></div>' +
+    '<div class="flow">' + (run.greedy ? "贪心兜底排程" : "A* 排程（" + (run.optimal ? "最优" : "近优") + "）") + '</div>' +
+    '<table><thead><tr><th>零件</th><th>工序</th><th>机台</th><th>开始</th><th>结束</th><th>延误</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="nodecard" style="margin-top:8px;">' +
+    '<div class="row"><span class="k">makespan</span><span class="v ok">' + run.metrics.makespan + ' 分</span></div>' +
+    '<div class="row"><span class="k">总延误 / 总成本</span><span class="v">' + run.metrics.tardiness + ' / ' + run.metrics.totalCost + ' 分</span></div>' +
+    '<div class="row"><span class="k">展开节点 / Open 峰值</span><span class="v">' + run.expansions + ' / ' + run.peakOpen + '</span></div>' +
+    '<div class="row"><span class="k">状态空间</span><span class="v">连续机台时间，maxExpand 截断</span></div>' +
     '</div>';
+  drawGantt(run);
 }
+
+// ---------- 甘特图 ----------
+function drawGantt(res) {
+  const cv = $("ganttCv"), c = cv.getContext("2d");
+  const machines = LAYOUT.obstacles.filter((o) => Array.isArray(o.caps) && o.caps.length);
+  const left = 76, top = 26, rowH = 32, right = 14;
+  const makespan = Math.max(res.metrics.makespan, 1);
+  const Wd = cv.width - left - right;
+  cv.height = top + machines.length * rowH + 20;
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.strokeStyle = "#1e293b"; c.fillStyle = "#64748b"; c.font = "10px Consolas,monospace"; c.textAlign = "center";
+  const stepT = makespan > 240 ? 60 : 30;
+  for (let t = 0; t <= makespan; t += stepT) {
+    const x = left + (t / makespan) * Wd;
+    c.beginPath(); c.moveTo(x, top); c.lineTo(x, cv.height - 20); c.stroke();
+    c.fillText(t + "分", x, top - 9);
+  }
+  machines.forEach((m, i) => {
+    const y = top + i * rowH;
+    const down = faulted && m.id === "cnc2";
+    c.fillStyle = down ? "#f87171" : "#94a3b8"; c.font = "bold 12px sans-serif"; c.textAlign = "right";
+    c.fillText(m.name + (down ? " ✘" : ""), left - 8, y + rowH / 2 + 4);
+    c.strokeStyle = down ? "#7f1d1d" : "#1e293b";
+    c.strokeRect(left, y + 6, Wd, rowH - 12);
+  });
+  res.schedule.forEach((r) => {
+    const mi = machines.findIndex((m) => m.id === r.machine);
+    if (mi < 0) return;
+    const y = top + mi * rowH;
+    const x0 = left + (r.start / makespan) * Wd;
+    const w = Math.max(2, ((r.end - r.start) / makespan) * Wd);
+    c.fillStyle = PART_COLOR[r.part] || "#64748b";
+    c.fillRect(x0, y + 8, w, rowH - 16);
+    if (w > 52) { c.fillStyle = "#0b1220"; c.font = "10px sans-serif"; c.textAlign = "left"; c.fillText(r.part + " " + r.op, x0 + 4, y + rowH / 2 + 3); }
+  });
+}
+
+// ---------- 参数变更（讨论题2：z 20→24 变型传播） ----------
+function applyZ() {
+  const z = +$("zRange").value;
+  $("zVal").textContent = z;
+  const m = 2;
+  const d = m * z, da = m * (z + 2), df = m * (z - 2.5);
+  const proc = Math.round(72 * z / 20);
+  PARTS = JSON.parse(JSON.stringify(BASE_PARTS));
+  PARTS[0].route[1].proc = proc;
+  $("zInfo").innerHTML = "z=" + z + " → d=" + d + " · da=" + da + " · df=" + df + " · 中心距 a(与z20配对)=" + (m * (z + 20) / 2) + " · 铣槽加工 72→<b>" + proc + "</b> 分";
+  const before = baseline;
+  resetRun();
+  renderCompare($("zCompare"), before, metricsRow(run), "基准 z=20", "当前 z=" + z);
+  $("zCompare").insertAdjacentHTML("afterbegin", '<div class="warn" style="font-size:12px;margin-bottom:6px;">⚠ 变型传播：齿数变 → 几何+工时变 → 排产重搜索（几何干涉回 G1 复查）</div>');
+}
+$("btnApplyZ").onclick = applyZ;
+$("zRange").oninput = () => { $("zVal").textContent = $("zRange").value; };
+
+// ---------- 故障注入 ----------
+$("btnFault").onclick = () => {
+  if (faulted) return;
+  faulted = true;
+  $("faultInfo").innerHTML = '<span class="bad">✘ CNC-2 已停机</span> —— mill/drill 候选机台减少，A* 重排产中…';
+  const before = baseline;
+  resetRun();
+  renderCompare($("faultCompare"), before, metricsRow(run), "正常", "CNC-2 故障");
+  $("faultCompare").insertAdjacentHTML("afterbegin", '<div class="bad" style="font-size:12px;margin-bottom:6px;">⚠ 排查决策：剔除故障机台 → 重规划 → 延误/成本上升即故障代价</div>');
+};
+$("btnRepair").onclick = () => {
+  if (!faulted) return;
+  faulted = false;
+  $("faultInfo").textContent = "机台已恢复。故障 → 从候选机台剔除 → A* 重排产 → 对比延误/成本变化。";
+  const before = baseline;
+  resetRun();
+  renderCompare($("faultCompare"), before, metricsRow(run), "正常", "已恢复");
+};
+
+// ---------- 启发对比 ----------
 function runCompare() {
-  const r0 = runAstar(false);
-  const rh = runAstar(true);
+  const r0 = freshRun(0).res;
+  const r1 = freshRun(1).res;
   $("compare").innerHTML =
-    '<table><thead><tr><th>启发函数</th><th>展开节点</th><th>最优成本</th><th>最优？</th></tr></thead><tbody>' +
-    '<tr><td>h = Σ剩余加工时间</td><td>' + rh.expansions + '</td><td>' + rh.cost + '</td><td class="ok">✔</td></tr>' +
-    '<tr><td>h = 0（等价 Dijkstra）</td><td>' + r0.expansions + '</td><td>' + r0.cost + '</td><td class="ok">✔</td></tr>' +
+    '<table><thead><tr><th>启发函数</th><th>展开节点</th><th>总成本</th><th>最优?</th></tr></thead><tbody>' +
+    '<tr><td>h = max 剩余加工+换型</td><td>' + r1.expansions + '</td><td>' + r1.metrics.totalCost + '</td><td class="ok">✔</td></tr>' +
+    '<tr><td>h = 0（等价 Dijkstra）</td><td>' + r0.expansions + '</td><td>' + r0.metrics.totalCost + '</td><td class="ok">✔</td></tr>' +
     '</tbody></table>' +
-    '<div class="muted" style="margin-top:8px;">可采纳启发函数不改变最优性，但显著减少展开节点：' + r0.expansions + ' → ' + rh.expansions + '（减少 ' + Math.round((1 - rh.expansions / r0.expansions) * 100) + '%）</div>';
+    '<div class="muted" style="margin-top:8px;">可采纳启发函数不改变最优性，但减少展开节点：' +
+    r0.expansions + ' → ' + r1.expansions + '</div>';
 }
 
 $("btnStep").onclick = () => stepOnce();
@@ -273,6 +390,7 @@ $("btnAuto").onclick = () => {
   timer = setInterval(() => { if (!stepOnce()) stopTimer(); }, iv());
 };
 $("btnReset").onclick = resetRun;
+$("wWeight").oninput = (e) => { W = +e.target.value; resetRun(); };
 $("speed").oninput = () => {
   if (timer) {
     clearInterval(timer);
@@ -282,26 +400,27 @@ $("speed").oninput = () => {
 };
 
 function render() {
-  if (!run) return;
-  const withF = openSet.map(k => ({ k, f: run.g.get(k) + hOf(unkey(k).mask) }));
-  withF.sort((a, b) => a.f - b.f);
-  $("openTag").textContent = withF.length + " 个待扩展";
-  $("openList").innerHTML = withF.slice(0, 8).map(o =>
-    '<span class="chip">' + seqLabel(o.k) + '<span class="f">f=' + o.f + '</span></span>'
-  ).join("") || '<span class="muted">（空）</span>';
-  $("progress").textContent = "已展开 " + p + " / " + run.steps.length + " 个节点 ｜ 状态空间共 " + totalStates + " 个排产状态";
-  if (p > 0 && p <= run.steps.length) {
-    const st = run.steps[p - 1];
+  if (!steps.length) return;
+  const frontier = p > 0 ? steps[p - 1].children.slice().sort((a, b) => a.f - b.f) : [];
+  $("openTag").textContent = frontier.length + " 个候选";
+  $("openList").innerHTML = frontier.slice(0, 8).map((c) =>
+    '<span class="chip">' + LAYOUT.obstacles.filter((o) => o.caps)[c.mi].id + "·" + c.op + '<span class="f">f=' + c.f + '</span></span>').join("") ||
+    '<span class="muted">（空）</span>';
+  $("progress").textContent = "已展开 " + p + " / " + steps.length + " 个节点 ｜ W=" + W + (faulted ? " ｜ CNC-2 故障" : "");
+  if (p > 0) {
+    const st = steps[p - 1];
+    const ms = LAYOUT.obstacles.filter((o) => o.caps);
     $("curNode").innerHTML =
-      '<div class="row"><span class="k">状态</span><span class="v">' + seqLabel(st.k) + '</span></div>' +
+      '<div class="row"><span class="k">状态</span><span class="v">' + stateLabel(st.st) + '</span></div>' +
       '<div class="row"><span class="k">g（累计）</span><span class="v">' + st.g + '</span></div>' +
-      '<div class="row"><span class="k">h（启发）</span><span class="v">' + st.h + '</span></div>' +
-      '<div class="row"><span class="k">f = g + h</span><span class="v">' + st.f + '</span></div>' +
-      '<div class="row"><span class="k">子节点</span><span class="v">' + st.children.map(c => seqLabel(c.k) + "(+" + c.cost + ")").join("、") + '</span></div>';
+      '<div class="row"><span class="k">h（下界）</span><span class="v">' + st.h + '</span></div>' +
+      '<div class="row"><span class="k">f = g + W·h</span><span class="v">' + st.f + '</span></div>' +
+      '<div class="row"><span class="k">候选</span><span class="v">' + st.children.map((c) => ms[c.mi].id + "·" + c.op + "(+" + (c.ng - st.g) + ")").join("、") + '</span></div>';
   }
 }
 
 resetRun();
+baseline = metricsRow(run);
 runCompare();
 </script>
 </body>

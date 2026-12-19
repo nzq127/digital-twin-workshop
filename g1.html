@@ -7,10 +7,10 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
-header { text-align:center; margin-bottom:16px; }
+header { text-align:center; margin-bottom:8px; }
 header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
 header p { color:#94a3b8; font-size:13px; margin-top:4px; }
-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 16px; }
 nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
 nav a:hover { color:#e2e8f0; border-color:#475569; }
 nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
@@ -36,19 +36,28 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
 tr.obs { cursor:pointer; }
 tr.obs:hover td { background:#16233d; }
 tr.obs.sel td { background:#1d4ed8; color:#fff; }
+.hint { margin-top:8px; font-size:12px; color:#fbbf24; }
+input[type=range] { accent-color:#2563eb; width:160px; vertical-align:middle; }
+.geargrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+@media (max-width:700px) { .geargrid { grid-template-columns:1fr; } }
+.kv { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #1e293b; font-size:13px; }
+.kv .k { color:#94a3b8; } .kv .v { font-family:Consolas,monospace; font-weight:600; }
+details.dxf { margin-bottom:16px; }
+details.dxf summary { cursor:pointer; color:#60a5fa; font-size:14px; padding:4px 0; }
+pre.code { background:#0f172a; border-radius:8px; padding:12px; font-size:12px; font-family:Consolas,monospace; overflow:auto; max-height:220px; color:#cbd5e1; white-space:pre; margin-top:8px; }
 </style>
 </head>
 <body>
 <header>
   <h1>数字孪生车间 — 路径规划</h1>
-  <p>G1 · 图纸与几何 ｜ ezdxf 解析车间布局 → 提取设备与障碍物 → 几何校验（无重叠 / 边界 / 航点 / 可达性）</p>
-
+  <p>G1 · 图纸与几何 ｜ ezdxf 解析车间布局 → 几何校验（干涉=装配质检的灵魂）→ 齿轮参数化 → 装配爆炸图</p>
 </header>
+<nav id="nav"></nav>
 <main>
   <div class="grid2">
     <div>
       <div class="card">
-        <h3>车间布局图 <span class="tag">workshop.dxf · 网格 40 × 24 · cell = 1</span></h3>
+        <h3>车间布局图 <span class="tag">workshop.dxf · 网格 40 × 24 · 可拖拽</span></h3>
         <canvas id="cv" width="800" height="480"></canvas>
         <div class="legend">
           <span><span class="sw" style="background:#f59e0b"></span>仓库</span>
@@ -56,13 +65,15 @@ tr.obs.sel td { background:#1d4ed8; color:#fff; }
           <span><span class="sw" style="background:#ef4444"></span>工位</span>
           <span><span class="sw" style="background:#8b5cf6"></span>充电桩</span>
           <span><span class="sw" style="background:#64748b;border-radius:50%"></span>航点</span>
+          <span><span class="sw" style="background:#f87171"></span>干涉格</span>
         </div>
+        <div class="hint">🖱 拖动障碍矩形或航点试试：把 CNC-1 拖到原料库上 → 重叠检查实时变红；把航点拖进障碍 → 航点检查失败。松手后自动重新校验。</div>
         <div id="hlInfo" class="muted" style="margin-top:8px;font-size:12px;">点击下方列表中的障碍物，可在图中高亮查看其占用网格。</div>
       </div>
     </div>
     <div>
       <div class="card">
-        <h3>几何校验 <button id="btnVal" class="btn primary" style="float:right;padding:4px 12px;font-size:12px;">重新校验</button></h3>
+        <h3>几何校验 <span class="tag">拖拽后自动复检</span></h3>
         <div id="valSummary" style="margin-bottom:10px;font-size:13px;"></div>
         <table><thead><tr><th>校验项</th><th>结果</th><th>说明</th></tr></thead><tbody id="valBody"></tbody></table>
       </div>
@@ -72,9 +83,60 @@ tr.obs.sel td { background:#1d4ed8; color:#fff; }
       </div>
     </div>
   </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>齿轮参数卡 <span class="tag">项目二融入 · 直齿圆柱齿轮 m2 z24（CL-14）</span></h3>
+      <div class="geargrid">
+        <div>
+          <div class="kv"><span class="k">模数 m</span><span class="v"><input id="gm" type="range" min="1" max="4" step="0.5" value="2"> <b id="gmV">2</b></span></div>
+          <div class="kv"><span class="k">齿数 z</span><span class="v"><input id="gz" type="range" min="10" max="60" value="24"> <b id="gzV">24</b></span></div>
+          <div class="kv"><span class="k">分度圆 d = m·z</span><span class="v" id="vd">48</span></div>
+          <div class="kv"><span class="k">齿顶圆 da = m(z+2)</span><span class="v" id="vda">52</span></div>
+          <div class="kv"><span class="k">齿根圆 df = m(z−2.5)</span><span class="v" id="vdf">43</span></div>
+          <div class="kv"><span class="k">齿宽 / 孔 / 键槽</span><span class="v">20 · ⌀20 · 6×2.8</span></div>
+          <div class="muted" style="margin-top:8px;font-size:12px;">改 z 滑杆：d/da/df 联动重算——这就是「修改齿数自动更新全部齿形」的参数化模型（课前回顾第 1 题）。H56 讨论题：z 20→24 时哪些零件跟着变？</div>
+        </div>
+        <canvas id="gearCv" width="300" height="300"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>装配爆炸图 <span class="tag">INSERT 块引用 · 坐标变换 · 项目二融入</span></h3>
+      <canvas id="expCv" width="460" height="380"></canvas>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+        <button id="btnExplode" class="btn primary">一键爆炸 / 装配</button>
+        <label class="muted" style="font-size:12px;">爆炸程度 <input id="expRange" type="range" min="0" max="100" value="0"></label>
+      </div>
+      <div class="muted" style="margin-top:8px;font-size:12px;">装配本质=坐标变换：零件沿装配轴线平移到 INSERT 插入点（十字标记），再旋转对齐基准。插入点选错，零件就飞出图纸。箱体盖/轴承/齿轮1/齿轮2/传动轴/箱体底 六件，轴心线对齐所有零件。</div>
+    </div>
+  </div>
+
+  <details class="card dxf">
+    <summary>DXF 实体流（与 G2 同源）— 点击展开 · 可重新解析重建布局</summary>
+    <pre class="code" id="dxfText"></pre>
+    <button id="btnReparse" class="btn" style="margin-top:8px;">重新解析 → 重建布局</button>
+    <span id="reparseMsg" class="muted" style="font-size:12px;margin-left:10px;"></span>
+  </details>
 </main>
+
 <script>
-const LAYOUT = {
+(function () {
+  var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+  var file = location.pathname.split("/").pop() || "";
+  var self = /^g\d\.html$/.test(file) ? file : "";
+  var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    var f = items[i][1], href;
+    if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+    else href = (!online && !self) ? "../demos/" + f : f;
+    html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
+  }
+  document.getElementById("nav").innerHTML = html;
+})();
+</script>
+<script>
+const ORIGINAL = {
   grid: { cols: 40, rows: 24, cell: 1 },
   obstacles: [
     { id: "raw_wh", name: "原料库",  type: "warehouse", x: 2,  y: 2,  w: 6, h: 4, color: "#f59e0b" },
@@ -94,10 +156,21 @@ const LAYOUT = {
     { id: "wp_charge", name: "充电桩",      x: 6,  y: 19 }
   ]
 };
+const LAYOUT = JSON.parse(JSON.stringify(ORIGINAL));
 const TYPE_NAME = { warehouse: "仓库", machine: "机床", station: "工位", charge: "充电桩" };
+const TYPE_COLOR = { warehouse: "#f59e0b", machine: "#3b82f6", station: "#ef4444", charge: "#8b5cf6", warehouse2: "#10b981" };
 const CELL = 20;
 let highlightId = null;
+let drag = null;
 
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function toGrid(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (cv.width / r.width) / CELL, y: (e.clientY - r.top) * (cv.height / r.height) / CELL };
+}
 function computeBlocked() {
   const s = new Set();
   LAYOUT.obstacles.forEach(o => {
@@ -106,20 +179,43 @@ function computeBlocked() {
   });
   return s;
 }
+function overlapPairs() {
+  const pairs = [];
+  const obs = LAYOUT.obstacles;
+  for (let i = 0; i < obs.length; i++)
+    for (let j = i + 1; j < obs.length; j++) {
+      const a = obs[i], b = obs[j];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) pairs.push([a, b]);
+    }
+  return pairs;
+}
+function overlapCells() {
+  const s = new Set();
+  overlapPairs().forEach(([a, b]) => {
+    const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w);
+    const y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
+    for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) s.add(x + "," + y);
+  });
+  return s;
+}
 
 function draw() {
-  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   const W = LAYOUT.grid.cols * CELL, H = LAYOUT.grid.rows * CELL;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
   for (let x = 0; x <= LAYOUT.grid.cols; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, H); ctx.stroke(); }
   for (let y = 0; y <= LAYOUT.grid.rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(W, y * CELL); ctx.stroke(); }
+  const cells = overlapCells();
+  if (cells.size) {
+    ctx.fillStyle = "rgba(248,113,113,0.5)";
+    cells.forEach(k => { const [x, y] = k.split(",").map(Number); ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2); });
+  }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   LAYOUT.obstacles.forEach(o => {
     const hl = o.id === highlightId;
     ctx.fillStyle = o.color + (hl ? "77" : "33");
-    ctx.strokeStyle = o.color; ctx.lineWidth = hl ? 3 : 2;
+    ctx.strokeStyle = hl ? "#fbbf24" : o.color; ctx.lineWidth = hl ? 3 : 2;
     ctx.fillRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
     ctx.strokeRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
     ctx.fillStyle = o.color; ctx.font = "bold 13px sans-serif";
@@ -129,30 +225,24 @@ function draw() {
   });
   LAYOUT.waypoints.forEach(w => {
     ctx.fillStyle = "#64748b";
-    ctx.beginPath(); ctx.arc((w.x + 0.5) * CELL, (w.y + 0.5) * CELL, 3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc((w.x + 0.5) * CELL, (w.y + 0.5) * CELL, 4, 0, 7); ctx.fill();
     ctx.fillStyle = "#475569"; ctx.font = "9px sans-serif";
-    ctx.fillText(w.name, (w.x + 0.5) * CELL, (w.y + 0.5) * CELL - 8);
+    ctx.fillText(w.name, (w.x + 0.5) * CELL, (w.y + 0.5) * CELL - 9);
   });
 }
 
 function validate() {
   const { cols, rows } = LAYOUT.grid;
   const res = [];
-  // 1 边界
   let ok = true, det = [];
   LAYOUT.obstacles.forEach(o => {
     if (o.x < 0 || o.y < 0 || o.x + o.w > cols || o.y + o.h > rows) { ok = false; det.push(o.name + " 越界"); }
   });
-  res.push({ name: "边界检查", ok, det: ok ? "7 个障碍物全部位于 40×24 网格内" : det.join("；") });
-  // 2 重叠
+  res.push({ name: "边界检查", ok, det: ok ? LAYOUT.obstacles.length + " 个障碍物全部位于 " + cols + "×" + rows + " 网格内" : det.join("；") });
   ok = true; det = [];
-  for (let i = 0; i < LAYOUT.obstacles.length; i++)
-    for (let j = i + 1; j < LAYOUT.obstacles.length; j++) {
-      const a = LAYOUT.obstacles[i], b = LAYOUT.obstacles[j];
-      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) { ok = false; det.push(a.name + "×" + b.name); }
-    }
-  res.push({ name: "重叠检查", ok, det: ok ? "障碍物两两无重叠" : det.join("；") });
-  // 3 航点
+  const pairs = overlapPairs();
+  if (pairs.length) { ok = false; det = pairs.map(([a, b]) => a.name + "×" + b.name).join("；") + "（干涉格 " + overlapCells().size + " 个，已标红）"; }
+  res.push({ name: "重叠检查（干涉）", ok, det: ok ? "障碍物两两无重叠" : det });
   ok = true; det = [];
   LAYOUT.waypoints.forEach(w => {
     if (w.x < 0 || w.y < 0 || w.x >= cols || w.y >= rows) { ok = false; det.push(w.name + " 越界"); return; }
@@ -160,8 +250,7 @@ function validate() {
       if (w.x >= o.x && w.x < o.x + o.w && w.y >= o.y && w.y < o.y + o.h) { ok = false; det.push(w.name + " 位于 " + o.name + " 内"); }
     });
   });
-  res.push({ name: "航点检查", ok, det: ok ? "6 个航点全部合法（在网格内且不在障碍物中）" : det.join("；") });
-  // 4 可达性（4-邻接 BFS）
+  res.push({ name: "航点检查", ok, det: ok ? LAYOUT.waypoints.length + " 个航点全部合法（在网格内且不在障碍物中）" : det.join("；") });
   const blocked = computeBlocked();
   const pass = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !blocked.has(x + "," + y);
   function bfs(sx, sy) {
@@ -183,9 +272,13 @@ function validate() {
     for (let j = 0; j < wps.length; j++)
       if (i !== j && !dist.has(wps[j].x + "," + wps[j].y)) { ok = false; det.push(wps[i].name + "→" + wps[j].name + " 不可达"); }
   }
-  const d0 = bfs(wps[0].x, wps[0].y);
-  const steps = wps.slice(1).map(w => d0.get(w.x + "," + w.y));
-  res.push({ name: "可达性检查", ok, det: ok ? "航点两两互通（BFS）；取料点到各航点 " + Math.min.apply(null, steps) + "–" + Math.max.apply(null, steps) + " 步" : det.join("；") });
+  let stepsDet = "";
+  if (ok) {
+    const d0 = bfs(wps[0].x, wps[0].y);
+    const steps = wps.slice(1).map(w => d0.get(w.x + "," + w.y)).filter(v => v != null);
+    stepsDet = steps.length ? "；取料点到各航点 " + Math.min.apply(null, steps) + "–" + Math.max.apply(null, steps) + " 步" : "";
+  }
+  res.push({ name: "可达性检查", ok, det: ok ? "航点两两互通（BFS）" + stepsDet : det.join("；") });
   return res;
 }
 
@@ -219,9 +312,202 @@ function renderObstacles() {
     });
   });
 }
+
+cv.addEventListener("mousedown", e => {
+  const p = toGrid(e);
+  for (const w of LAYOUT.waypoints)
+    if (Math.abs(p.x - (w.x + 0.5)) < 0.8 && Math.abs(p.y - (w.y + 0.5)) < 0.8) { drag = { kind: "wp", id: w.id, gx: p.x - (w.x + 0.5), gy: p.y - (w.y + 0.5) }; return; }
+  for (const o of LAYOUT.obstacles)
+    if (p.x >= o.x && p.x < o.x + o.w && p.y >= o.y && p.y < o.y + o.h) { drag = { kind: "obs", id: o.id, gx: p.x - o.x, gy: p.y - o.y }; return; }
+});
+window.addEventListener("mousemove", e => {
+  if (!drag) return;
+  const p = toGrid(e);
+  const { cols, rows } = LAYOUT.grid;
+  if (drag.kind === "obs") {
+    const o = LAYOUT.obstacles.find(x => x.id === drag.id);
+    o.x = clamp(Math.round(p.x - drag.gx), 0, cols - o.w);
+    o.y = clamp(Math.round(p.y - drag.gy), 0, rows - o.h);
+  } else {
+    const w = LAYOUT.waypoints.find(x => x.id === drag.id);
+    w.x = clamp(Math.round(p.x - drag.gx), 0, cols - 1);
+    w.y = clamp(Math.round(p.y - drag.gy), 0, rows - 1);
+  }
+  draw(); renderValidation();
+});
+window.addEventListener("mouseup", () => { if (drag) { drag = null; renderObstacles(); } });
+
+// ---------- 齿轮参数卡 ----------
+function gearParams() {
+  const m = +document.getElementById("gm").value;
+  const z = +document.getElementById("gz").value;
+  return { m, z, d: m * z, da: m * (z + 2), df: m * (z - 2.5) };
+}
+function drawGear() {
+  const { m, z, d, da, df } = gearParams();
+  document.getElementById("gmV").textContent = m;
+  document.getElementById("gzV").textContent = z;
+  document.getElementById("vd").textContent = d;
+  document.getElementById("vda").textContent = da;
+  document.getElementById("vdf").textContent = df;
+  const g = document.getElementById("gearCv"), c = g.getContext("2d");
+  const C = 150, R = 128;
+  c.clearRect(0, 0, 300, 300);
+  c.fillStyle = "#0f172a"; c.fillRect(0, 0, 300, 300);
+  const ppm = R / (da / 2);
+  c.strokeStyle = "#1e293b"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(C - R - 10, C); c.lineTo(C + R + 10, C); c.stroke();
+  c.beginPath(); c.moveTo(C, C - R - 10); c.lineTo(C, C + R + 10); c.stroke();
+  c.strokeStyle = "#64748b"; c.setLineDash([4, 4]);
+  c.beginPath(); c.arc(C, C, (df / 2) * ppm, 0, 7); c.stroke();
+  c.strokeStyle = "#fbbf24";
+  c.beginPath(); c.arc(C, C, (d / 2) * ppm, 0, 7); c.stroke();
+  c.setLineDash([]);
+  c.strokeStyle = "#34d399"; c.lineWidth = 2;
+  c.beginPath(); c.arc(C, C, (da / 2) * ppm, 0, 7); c.stroke();
+  c.strokeStyle = "#34d399"; c.lineWidth = 1.5;
+  for (let i = 0; i < z; i++) {
+    const a = (i / z) * Math.PI * 2;
+    c.beginPath();
+    c.moveTo(C + Math.cos(a) * (df / 2) * ppm, C + Math.sin(a) * (df / 2) * ppm);
+    c.lineTo(C + Math.cos(a) * (da / 2) * ppm, C + Math.sin(a) * (da / 2) * ppm);
+    c.stroke();
+  }
+  const bore = 10 * ppm;
+  c.strokeStyle = "#60a5fa"; c.lineWidth = 2;
+  c.beginPath(); c.arc(C, C, bore, 0, 7); c.stroke();
+  c.strokeRect(C - 3 * ppm, C - bore - 2.8 * ppm, 6 * ppm, 2.8 * ppm + 2);
+  c.fillStyle = "#94a3b8"; c.font = "11px Consolas,monospace"; c.textAlign = "left";
+  c.fillText("da=" + da + "（齿顶圆）", 8, 16);
+  c.fillText("d=" + d + "（分度圆）", 8, 32);
+  c.fillText("df=" + df + "（齿根圆）", 8, 48);
+  c.fillText("m=" + m + " z=" + z + " ⌀20孔+键槽6×2.8", 8, 290);
+}
+document.getElementById("gm").oninput = drawGear;
+document.getElementById("gz").oninput = drawGear;
+
+// ---------- 装配爆炸图 ----------
+const EPARTS = [
+  { id: "cover", name: "箱体盖",   kind: "box",     y0: 96,  w: 300, h: 34, color: "#94a3b8" },
+  { id: "brg",   name: "轴承",     kind: "bearing", y0: 150, color: "#8b5cf6" },
+  { id: "gear1", name: "齿轮1 z24", kind: "gear",   y0: 196, r: 30, color: "#3b82f6" },
+  { id: "gear2", name: "齿轮2 z20", kind: "gear",   y0: 240, r: 26, color: "#60a5fa" },
+  { id: "shaft", name: "传动轴",   kind: "shaft",   y0: 282, color: "#f59e0b" },
+  { id: "base",  name: "箱体底",   kind: "box",     y0: 330, w: 300, h: 34, color: "#64748b" }
+];
+let explode = 0, explodeTarget = 0, expAnim = null;
+function drawExplode() {
+  const g = document.getElementById("expCv"), c = g.getContext("2d");
+  const W = 460, H = 380, CX = 230, CY = 210;
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = "#0f172a"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#334155"; c.setLineDash([6, 6]); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(CX, 10); c.lineTo(CX, H - 10); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = "#475569"; c.font = "10px Consolas,monospace"; c.textAlign = "center";
+  c.fillText("装配轴线（INSERT 插入点 x 对齐）", CX, H - 4);
+  const e = explode;
+  EPARTS.forEach(p => {
+    const y = CY + (p.y0 - CY) * (1 + 1.1 * e);
+    c.strokeStyle = p.color; c.fillStyle = p.color + "33"; c.lineWidth = 2;
+    if (p.kind === "box") {
+      c.fillRect(CX - p.w / 2, y - p.h / 2, p.w, p.h);
+      c.strokeRect(CX - p.w / 2, y - p.h / 2, p.w, p.h);
+    } else if (p.kind === "shaft") {
+      c.fillRect(CX - 170, y - 7, 340, 14);
+      c.strokeRect(CX - 170, y - 7, 340, 14);
+    } else if (p.kind === "gear") {
+      c.beginPath(); c.arc(CX, y, p.r, 0, 7); c.fill(); c.stroke();
+      c.lineWidth = 1;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        c.beginPath();
+        c.moveTo(CX + Math.cos(a) * p.r, y + Math.sin(a) * p.r);
+        c.lineTo(CX + Math.cos(a) * (p.r + 6), y + Math.sin(a) * (p.r + 6));
+        c.stroke();
+      }
+      c.beginPath(); c.arc(CX, y, p.r * 0.3, 0, 7); c.stroke();
+    } else if (p.kind === "bearing") {
+      c.beginPath(); c.arc(CX, y, 24, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.arc(CX, y, 12, 0, 7); c.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        c.beginPath(); c.arc(CX + Math.cos(a) * 18, y + Math.sin(a) * 18, 3, 0, 7); c.stroke();
+      }
+    }
+    c.strokeStyle = "#fbbf24"; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(CX - 6, y); c.lineTo(CX + 6, y); c.stroke();
+    c.beginPath(); c.moveTo(CX, y - 6); c.lineTo(CX, y + 6); c.stroke();
+    c.fillStyle = "#e2e8f0"; c.font = "bold 12px sans-serif"; c.textAlign = "left";
+    c.fillText(p.name, CX + 40, y + 4);
+    c.fillStyle = "#64748b"; c.font = "10px Consolas,monospace";
+    c.fillText("INSERT(" + CX + "," + Math.round(y) + ")", CX + 40, y + 17);
+  });
+  document.getElementById("expRange").value = Math.round(e * 100);
+}
+function animateExplode() {
+  if (expAnim) return;
+  expAnim = setInterval(() => {
+    const diff = explodeTarget - explode;
+    if (Math.abs(diff) < 0.02) { explode = explodeTarget; clearInterval(expAnim); expAnim = null; drawExplode(); return; }
+    explode += diff * 0.15;
+    drawExplode();
+  }, 30);
+}
+document.getElementById("btnExplode").onclick = () => {
+  explodeTarget = explodeTarget > 0.5 ? 0 : 1;
+  animateExplode();
+};
+document.getElementById("expRange").oninput = (ev) => {
+  explode = +ev.target.value / 100; explodeTarget = explode;
+  if (expAnim) { clearInterval(expAnim); expAnim = null; }
+  drawExplode();
+};
+
+// ---------- DXF 实体流 ----------
+const DXF_TEXT = [
+  "# workshop.dxf — 实体子集（简化格式，演示用）",
+  "# RECT = 设备轮廓矩形（x,y 为左上角，w,h 为尺寸）",
+  "# POINT = 航点",
+  "ENT RECT id=raw_wh name=原料库 type=warehouse x=2 y=2 w=6 h=4",
+  "ENT RECT id=cnc1 name=CNC-1 type=machine x=12 y=3 w=4 h=4",
+  "ENT RECT id=cnc2 name=CNC-2 type=machine x=12 y=10 w=4 h=4",
+  "ENT RECT id=cnc3 name=CNC-3 type=machine x=20 y=3 w=4 h=4",
+  "ENT RECT id=asm name=装配区 type=station x=28 y=8 w=6 h=6",
+  "ENT RECT id=fin_wh name=成品库 type=warehouse x=30 y=18 w=6 h=4",
+  "ENT RECT id=charge name=充电桩 type=charge x=2 y=18 w=3 h=3",
+  "ENT POINT id=wp_raw name=原料库取料点 x=9 y=4",
+  "ENT POINT id=wp_cnc1 name=CNC-1上料点 x=11 y=4",
+  "ENT POINT id=wp_cnc2 name=CNC-2上料点 x=11 y=12",
+  "ENT POINT id=wp_asm name=装配区上料点 x=27 y=10",
+  "ENT POINT id=wp_fin name=成品库入库点 x=29 y=20",
+  "ENT POINT id=wp_charge name=充电桩 x=6 y=19"
+].join("\n");
+document.getElementById("dxfText").textContent = DXF_TEXT;
+document.getElementById("btnReparse").onclick = () => {
+  const rects = [], points = [];
+  DXF_TEXT.split("\n").forEach(line => {
+    line = line.trim();
+    if (!line || line.startsWith("#")) return;
+    const m = line.match(/^ENT\s+(RECT|POINT)\s+(.*)$/);
+    if (!m) return;
+    const attrs = {};
+    m[2].split(/\s+/).forEach(kv => { const i = kv.indexOf("="); if (i > 0) attrs[kv.slice(0, i)] = kv.slice(i + 1); });
+    if (m[1] === "RECT") rects.push({ id: attrs.id, name: attrs.name, type: attrs.type, x: +attrs.x, y: +attrs.y, w: +attrs.w, h: +attrs.h, color: (attrs.type === "warehouse" && attrs.id === "fin_wh") ? "#10b981" : (TYPE_COLOR[attrs.type] || "#94a3b8") });
+    else points.push({ id: attrs.id, name: attrs.name, x: +attrs.x, y: +attrs.y });
+  });
+  LAYOUT.obstacles = rects;
+  LAYOUT.waypoints = points;
+  highlightId = null;
+  renderObstacles(); renderValidation(); draw();
+  document.getElementById("reparseMsg").innerHTML = '<span class="ok">✔ 解析完成：RECT×' + rects.length + "，POINT×" + points.length + "，布局已重建</span>";
+};
+
 renderValidation();
 renderObstacles();
 draw();
+drawGear();
+drawExplode();
 </script>
 </body>
 </html>

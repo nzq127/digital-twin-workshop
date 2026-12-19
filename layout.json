@@ -23,7 +23,11 @@
       "y": 3,
       "w": 4,
       "h": 4,
-      "color": "#3b82f6"
+      "color": "#3b82f6",
+      "caps": [
+        "turn",
+        "mill"
+      ]
     },
     {
       "id": "cnc2",
@@ -33,7 +37,11 @@
       "y": 10,
       "w": 4,
       "h": 4,
-      "color": "#3b82f6"
+      "color": "#3b82f6",
+      "caps": [
+        "mill",
+        "drill"
+      ]
     },
     {
       "id": "cnc3",
@@ -43,7 +51,11 @@
       "y": 3,
       "w": 4,
       "h": 4,
-      "color": "#3b82f6"
+      "color": "#3b82f6",
+      "caps": [
+        "drill",
+        "grind"
+      ]
     },
     {
       "id": "asm",
@@ -53,7 +65,10 @@
       "y": 8,
       "w": 6,
       "h": 6,
-      "color": "#ef4444"
+      "color": "#ef4444",
+      "caps": [
+        "asm"
+      ]
     },
     {
       "id": "fin_wh",
@@ -146,6 +161,92 @@
       "label": "回桩充电"
     }
   ],
+  "parts": [
+    {
+      "id": "A",
+      "name": "零件A(轴类)",
+      "due": 240,
+      "route": [
+        {
+          "op": "车外圆",
+          "cap": "turn",
+          "proc": 30,
+          "setup": 5
+        },
+        {
+          "op": "铣槽",
+          "cap": "mill",
+          "proc": 72,
+          "setup": 8
+        },
+        {
+          "op": "钻孔",
+          "cap": "drill",
+          "proc": 18,
+          "setup": 6
+        },
+        {
+          "op": "磨削",
+          "cap": "grind",
+          "proc": 48,
+          "setup": 10
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "零件B(壳体)",
+      "due": 150,
+      "route": [
+        {
+          "op": "铣面",
+          "cap": "mill",
+          "proc": 40,
+          "setup": 6
+        },
+        {
+          "op": "钻孔",
+          "cap": "drill",
+          "proc": 25,
+          "setup": 6
+        },
+        {
+          "op": "磨削",
+          "cap": "grind",
+          "proc": 30,
+          "setup": 8
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "零件C(支架)",
+      "due": 300,
+      "route": [
+        {
+          "op": "车端面",
+          "cap": "turn",
+          "proc": 20,
+          "setup": 5
+        },
+        {
+          "op": "铣键槽",
+          "cap": "mill",
+          "proc": 50,
+          "setup": 8
+        },
+        {
+          "op": "合装",
+          "cap": "asm",
+          "proc": 25,
+          "setup": 5
+        }
+      ]
+    }
+  ],
+  "agv": {
+    "cellsPerMin": 10
+  },
   "blocked": [
     "12,10",
     "12,11",

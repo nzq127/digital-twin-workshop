@@ -7,14 +7,19 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
-header { text-align:center; margin-bottom:16px; }
+header { text-align:center; margin-bottom:8px; }
 header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
 header p { color:#94a3b8; font-size:13px; margin-top:4px; }
-nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 16px; }
 nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
 nav a:hover { color:#e2e8f0; border-color:#475569; }
 nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
 main { max-width:1200px; margin:0 auto; }
+.pipebar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; }
+.pnode { padding:7px 14px; border-radius:999px; background:#111a2e; border:1px solid #1e293b; font-size:12px; color:#94a3b8; }
+.pnode.on { background:#1d4ed8; border-color:#2563eb; color:#fff; font-weight:700; }
+.pnode.done { border-color:#065f46; color:#6ee7b7; }
+.parrow { color:#475569; font-size:13px; }
 .grid2 { display:grid; grid-template-columns:1fr 400px; gap:16px; }
 @media (max-width:950px) { .grid2 { grid-template-columns:1fr; } }
 .card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-bottom:16px; }
@@ -44,17 +49,24 @@ pre.code { background:#0f172a; border-radius:8px; padding:12px; font-size:12px; 
 .stat .k { color:#94a3b8; }
 .stat .val { color:#e2e8f0; font-weight:600; }
 .ok { color:#34d399; font-weight:700; }
+.bad { color:#f87171; font-weight:700; }
 .badge { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px; font-size:12px; }
 .badge.ok { background:#064e3b; color:#6ee7b7; }
+.badge.bad { background:#7f1d1d; color:#fca5a5; }
+table { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+th,td { padding:5px 8px; text-align:left; border-bottom:1px solid #1e293b; }
+th { color:#94a3b8; font-weight:600; background:#0f172a; }
+.sub { font-size:12px; color:#64748b; margin-top:10px; }
 </style>
 </head>
 <body>
 <header>
   <h1>数字孪生车间 — 路径规划</h1>
-  <p>G2 · 数据与网格 ｜ DXF → CSV → 网格 → layout.json 两级管道，每级可独立校验</p>
-
+  <p>G2 · 数据与网格 ｜ DXF → CSV → JSON → MQTT → Dashboard 四层闭环管道，每级可独立校验（项目一/二融入：齿轮参数 + BOM）</p>
 </header>
+<nav id="nav"></nav>
 <main>
+  <div class="pipebar" id="pipebar"></div>
   <div class="grid2">
     <div>
       <div class="steps" id="steps"></div>
@@ -84,6 +96,22 @@ pre.code { background:#0f172a; border-radius:8px; padding:12px; font-size:12px; 
   </div>
 </main>
 <script>
+(function () {
+  var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+  var file = location.pathname.split("/").pop() || "";
+  var self = /^g\d\.html$/.test(file) ? file : "";
+  var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    var f = items[i][1], href;
+    if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+    else href = (!online && !self) ? "../demos/" + f : f;
+    html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
+  }
+  document.getElementById("nav").innerHTML = html;
+})();
+</script>
+<script>
 // ---------- 数据 ----------
 const DXF_TEXT = [
   "# workshop.dxf — 实体子集（简化格式，演示用）",
@@ -112,6 +140,23 @@ const JOURNEY = [
   { wp: "wp_fin", action: "deliver", label: "成品库入库" },
   { wp: "wp_charge", action: "charge", label: "回桩充电" }
 ];
+
+// 项目二融入：齿轮箱 BOM（装配体物料清单，互动验证任务产出）
+const BOM = [
+  { item: "齿轮 m2 z24（da52）", qty: 2, mat: "45钢" },
+  { item: "齿轮 m2 z20（da44）", qty: 2, mat: "45钢" },
+  { item: "传动轴 ⌀20", qty: 1, mat: "40Cr" },
+  { item: "轴承 6204", qty: 4, mat: "GCr15" },
+  { item: "箱体 200×160×120", qty: 1, mat: "HT200" },
+  { item: "螺栓 M8", qty: 12, mat: "8.8级" }
+];
+
+// MES 订单 + 传感器记录（含故意混入的坏数据，对应 H56 同桌互检）
+const ORDERS = [
+  { id: "O1", part: "齿轮 m2 z24", quantity: 20 },
+  { id: "O2", part: "齿轮 m2 z20", quantity: "20" }
+];
+const SENSOR = [{ id: "T1", temp: 82, unit: "°C" }, { id: "T2", temp: 89.6, unit: "°F" }];
 
 // ---------- 解析 ----------
 function parseDXF(text) {
@@ -161,8 +206,25 @@ function buildJSON(parsed, blocked) {
     waypoints: parsed.points,
     journey: JOURNEY,
     blocked: Array.from(blocked),
+    bom: BOM,
     start: "wp_charge"
   };
+}
+
+// ---------- 数据健康检查（类型/单位校验） ----------
+function healthChecks() {
+  const checks = [];
+  ORDERS.forEach(o => {
+    const okT = typeof o.quantity === "number" && Number.isFinite(o.quantity) && o.quantity > 0;
+    checks.push({ what: o.id + ".quantity", got: JSON.stringify(o.quantity), ok: okT,
+      why: okT ? "number 类型 ✔" : '字符串 "20" → 数据管道断裂（课前回顾第 3 题），已拒收' });
+  });
+  SENSOR.forEach(s => {
+    const okU = s.unit === "°C";
+    checks.push({ what: s.id + ".unit", got: JSON.stringify(s.unit), ok: okU,
+      why: okU ? "单位 °C ✔" : "单位 °F → 未换算即入库会污染孪生数据，已拒收" });
+  });
+  return checks;
 }
 
 // ---------- A*（用于第 4 步路径可视化） ----------
@@ -210,11 +272,24 @@ const COLS = 40, ROWS = 24, CELL = 20;
 const parsed = { rects: [], points: [] };
 let stage = 0;
 
+const PIPE_NODES = ["DXF 实体流", "CSV", "JSON·网格", "MQTT", "仪表板"];
+const PIPE_STAGE = [0, 1, 2, 3];
+
+function renderPipebar() {
+  const box = document.getElementById("pipebar");
+  const active = PIPE_STAGE[stage];
+  box.innerHTML = PIPE_NODES.map((n, i) => {
+    const cls = i === active ? " on" : i < active ? " done" : "";
+    const arrow = i > 0 ? '<span class="parrow">→</span>' : "";
+    return arrow + '<span class="pnode' + cls + '">' + n + "</span>";
+  }).join("");
+}
+
 const STAGES = [
   { title: "第 1 步 · DXF 实体流", desc: "输入 workshop.dxf 的实体子集文本。每一行是一个实体：RECT 描述设备轮廓（id / name / type / x / y / w / h），POINT 描述航点。右侧画布按文本坐标绘制线框，证明这不是假数据。", tag: "实体流 → 线框预览" },
   { title: "第 2 步 · 解析 → CSV", desc: "用正则逐行解析 key=value 属性，输出规整的 CSV：设备行带 w/h，航点行 w/h 留空。CSV 是人与脚本都能读的中间格式，便于抽查与 diff。", tag: "实体流 → CSV（13 行）" },
   { title: "第 3 步 · CSV → 网格", desc: "把每个矩形光栅化进 40×24 网格：矩形覆盖的格标记为 blocked。画布显示障碍物填色 + blocked 格深色标记。这是路径规划直接消费的地图。", tag: "CSV → 网格（blocked 集合）" },
-  { title: "第 4 步 · layout.json（接口契约）", desc: "组装最终 layout.json：grid / obstacles / waypoints / journey / blocked / start。契约第 1 天冻结，寻路、仪表板、MQTT 各模块各做各的、不互相等。右侧画布用 A* 画出完整决策路径（充电→取料→上料×2→合装→入库→回桩）。", tag: "最终契约 + A* 决策路径" }
+  { title: "第 4 步 · layout.json → MQTT → 仪表板", desc: "组装最终 layout.json：grid / obstacles / waypoints / journey / bom / blocked / start。契约第 1 天冻结，寻路、仪表板、MQTT 各做各的、不互相等。下方附 BOM（项目二融入）、数据健康检查（quantity 类型 / 单位）与将上报的 telemetry 样例——闭环的最后一环交给 G4/G5。", tag: "契约 + BOM + 健康检查 + telemetry" }
 ];
 
 function drawBase(ctx, opts) {
@@ -270,7 +345,7 @@ function render() {
   document.getElementById("stageTitle").textContent = s.title;
   document.getElementById("stageDesc").textContent = s.desc;
   document.getElementById("vizTag").textContent = s.tag;
-  // steps chips
+  renderPipebar();
   const stepsBox = document.getElementById("steps");
   stepsBox.innerHTML = STAGES.map((st, i) =>
     '<div class="step' + (i === stage ? " on" : "") + '" data-i="' + i + '"><div class="n">STEP ' + (i + 1) + '</div><div class="t">' + st.title.split("·")[1].trim() + "</div></div>"
@@ -300,13 +375,27 @@ function render() {
     drawBase(ctx, { wire: false, fill: true, labels: true, blocked: true, waypoints: false, path: false });
   } else {
     const json = buildJSON(parsed, parsed.blockedSet);
-    ioIn.textContent = "网格 + 航点 + journey + blocked";
+    ioIn.textContent = "网格 + 航点 + journey + bom + blocked";
     ioOut.textContent = JSON.stringify(json, null, 1);
-    extra.innerHTML = '<div class="badge ok">往返校验：CSV → 网格重建 与 原始 blocked 集合一致 — PASS ✔</div>';
+    const checks = healthChecks();
+    const passN = checks.filter(c => c.ok).length;
+    const bomRows = BOM.map(b => "<tr><td>" + b.item + "</td><td>" + b.qty + "</td><td>" + b.mat + "</td></tr>").join("");
+    const chkRows = checks.map(c =>
+      "<tr><td>" + c.what + "</td><td>" + c.got + "</td><td>" + (c.ok ? '<span class="ok">✔</span>' : '<span class="bad">✘ 拒收</span>') + "</td><td>" + c.why + "</td></tr>"
+    ).join("");
+    extra.innerHTML =
+      '<div class="badge ok">往返校验：CSV → 网格重建 与 原始 blocked 集合一致 — PASS ✔</div>' +
+      '<h3 style="margin-top:14px;">BOM · 装配体物料清单 <span class="tag">项目二融入 · 互动验证产出</span></h3>' +
+      '<table><thead><tr><th>物料</th><th>数量</th><th>材料</th></tr></thead><tbody>' + bomRows + "</tbody></table>" +
+      '<h3 style="margin-top:14px;">数据健康检查 <span class="tag">同桌互检同款规则</span></h3>' +
+      '<table><thead><tr><th>字段</th><th>实际值</th><th>判定</th><th>说明</th></tr></thead><tbody>' + chkRows + "</tbody></table>" +
+      '<div class="badge ' + (passN === checks.length ? "ok" : "bad") + '">健康检查 ' + passN + "/" + checks.length + " 通过 · 坏记录已拒收，不污染 layout.json</div>" +
+      '<h3 style="margin-top:14px;">下一环 · telemetry（→ G4 主题 / G5 仪表板）</h3>' +
+      '<pre class="code">{\"leg\":2,\"to\":\"wp_cnc1\",\"steps\":18}\n主题：dt24/ws/mat1/telemetry（见 G4 页）</pre>' +
+      '<div class="sub">用顶部导航跳 G4 看 MQTT 发布，跳 G5 看仪表板消费——四层管道闭合。</div>';
     drawBase(ctx, { wire: false, fill: true, labels: true, blocked: false, waypoints: true, path: true });
   }
 
-  // stats
   const stats = document.getElementById("stats");
   const rows = [
     ["网格", COLS + " × " + ROWS + "（cell = 1）"],
@@ -315,7 +404,8 @@ function render() {
     ["blocked 格", parsed.blockedSet.size],
     ["可通行格", COLS * ROWS - parsed.blockedSet.size],
     ["航点", parsed.points.length + " 个"],
-    ["journey 步骤", JOURNEY.length]
+    ["journey 步骤", JOURNEY.length],
+    ["BOM 物料", BOM.length + " 种 / " + BOM.reduce((s, b) => s + b.qty, 0) + " 件"]
   ];
   stats.innerHTML = rows.map(r => '<div class="stat"><span class="k">' + r[0] + '</span><span class="val">' + r[1] + "</span></div>").join("");
 }
@@ -326,9 +416,8 @@ function render() {
   parsed.rects = p.rects;
   parsed.points = p.points;
   parsed.blockedSet = rasterize(parsed.rects, COLS, ROWS);
-  // 颜色
   const colors = { warehouse: "#f59e0b", machine: "#3b82f6", station: "#ef4444", charge: "#8b5cf6" };
-  parsed.rects.forEach(r => { r.color = colors[r.type] || "#94a3b8"; });
+  parsed.rects.forEach(r => { r.color = r.id === "fin_wh" ? "#10b981" : (colors[r.type] || "#94a3b8"); });
   document.getElementById("btnPrev").onclick = () => { if (stage > 0) { stage--; render(); } };
   document.getElementById("btnNext").onclick = () => { if (stage < STAGES.length - 1) { stage++; render(); } };
   document.getElementById("btnReplay").onclick = () => { stage = 0; render(); };
