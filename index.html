@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字孪生车间 · 路径规划仪表板</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>数字孪生车间 — 路径规划仪表板</h1>
+  <div class="status">
+    <span id="mqttBadge" class="badge badge-warn">MQTT：未连接</span>
+    <span id="modeBadge" class="badge">模式：本地模拟</span>
+  </div>
+</header>
+<main>
+  <section class="panel panel-map">
+    <h2>车间布局与 AGV 路径（A* 网格路径规划）</h2>
+    <canvas id="mapCanvas" width="900" height="600"></canvas>
+    <div class="controls">
+      <button id="btnStart">开始</button>
+      <button id="btnPause">暂停</button>
+      <button id="btnReset">重置</button>
+      <label>速度 <input id="speedRange" type="range" min="0.5" max="4" step="0.5" value="1"></label>
+      <span id="phaseLabel" class="phase">待机</span>
+    </div>
+  </section>
+  <aside class="panel-col">
+    <section class="panel">
+      <h2>MES 订单与齿轮箱参数（项目二）</h2>
+      <div id="orderCard" class="card">加载中…</div>
+      <canvas id="gearboxCanvas" width="420" height="250"></canvas>
+    </section>
+    <section class="panel">
+      <h2>A* 排产决策（决策路径）</h2>
+      <div id="schedSummary" class="card"></div>
+      <ol id="schedList" class="sched-list"></ol>
+    </section>
+    <section class="panel">
+      <h2>遥测与报警</h2>
+      <div id="tempCard" class="card"></div>
+      <ul id="alarmList" class="alarm-list"></ul>
+      <ul id="telemetryList" class="log-list"></ul>
+    </section>
+  </aside>
+</main>
+<footer>项目三 · 数字孪生车间（整合项目一紧固件库 + 项目二齿轮箱参数化）· W14 Capstone</footer>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="js/astar.js"></script>
+<script src="js/mqtt.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

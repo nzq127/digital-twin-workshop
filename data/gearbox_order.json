@@ -1,0 +1,22 @@
+{
+  "orderId": "GB-2026-001",
+  "customer": "数字孪生演示车间",
+  "module": 2.0,
+  "z1": 24,
+  "z2": 72,
+  "faceWidth": 20,
+  "bore": 20,
+  "keyway": { "width": 6, "depth": 2.8 },
+  "housing": {
+    "L": 200, "W": 160, "H": 120, "wall": 8,
+    "centerHole": 40,
+    "boltHoles": { "count": 4, "diameter": 16 },
+    "cornerR": 10
+  },
+  "bearing": { "innerD": 20, "outerD": 40, "width": 14, "count": 4 },
+  "fasteners": {
+    "bolt": "M8x30", "nut": "M8", "washer": "8",
+    "qty": { "bolt": 4, "nut": 4, "washer": 8 }
+  },
+  "quantity": 1
+}

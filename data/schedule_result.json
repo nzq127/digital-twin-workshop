@@ -1,0 +1,169 @@
+{
+  "generator": "scripts/schedule_astar.py",
+  "heuristic": "剩余工序时间之和（可容许）",
+  "switchCost": 2,
+  "makespan": 95,
+  "statesExplored": 5707,
+  "steps": [
+    {
+      "seq": 1,
+      "cumulative": 6,
+      "partId": "gear_large",
+      "partName": "大齿轮",
+      "op": "粗车毛坯",
+      "machine": "CNC-车床",
+      "time": 6,
+      "switch": 0
+    },
+    {
+      "seq": 2,
+      "cumulative": 11,
+      "partId": "pinion",
+      "partName": "小齿轮轴",
+      "op": "车削",
+      "machine": "CNC-车床",
+      "time": 5,
+      "switch": 0
+    },
+    {
+      "seq": 3,
+      "cumulative": 16,
+      "partId": "shaft",
+      "partName": "传动轴",
+      "op": "车削",
+      "machine": "CNC-车床",
+      "time": 5,
+      "switch": 0
+    },
+    {
+      "seq": 4,
+      "cumulative": 22,
+      "partId": "shaft",
+      "partName": "传动轴",
+      "op": "铣键槽",
+      "machine": "CNC-铣床",
+      "time": 4,
+      "switch": 2
+    },
+    {
+      "seq": 5,
+      "cumulative": 30,
+      "partId": "housing_top",
+      "partName": "箱体盖",
+      "op": "铣削",
+      "machine": "CNC-铣床",
+      "time": 8,
+      "switch": 0
+    },
+    {
+      "seq": 6,
+      "cumulative": 38,
+      "partId": "housing_bottom",
+      "partName": "箱体座",
+      "op": "铣削",
+      "machine": "CNC-铣床",
+      "time": 8,
+      "switch": 0
+    },
+    {
+      "seq": 7,
+      "cumulative": 50,
+      "partId": "gear_large",
+      "partName": "大齿轮",
+      "op": "滚齿",
+      "machine": "CNC-滚齿",
+      "time": 10,
+      "switch": 2
+    },
+    {
+      "seq": 8,
+      "cumulative": 60,
+      "partId": "pinion",
+      "partName": "小齿轮轴",
+      "op": "滚齿",
+      "machine": "CNC-滚齿",
+      "time": 10,
+      "switch": 0
+    },
+    {
+      "seq": 9,
+      "cumulative": 68,
+      "partId": "housing_top",
+      "partName": "箱体盖",
+      "op": "镗孔",
+      "machine": "CNC-镗床",
+      "time": 6,
+      "switch": 2
+    },
+    {
+      "seq": 10,
+      "cumulative": 74,
+      "partId": "housing_bottom",
+      "partName": "箱体座",
+      "op": "镗孔",
+      "machine": "CNC-镗床",
+      "time": 6,
+      "switch": 0
+    },
+    {
+      "seq": 11,
+      "cumulative": 79,
+      "partId": "gear_large",
+      "partName": "大齿轮",
+      "op": "质检",
+      "machine": "质检台",
+      "time": 3,
+      "switch": 2
+    },
+    {
+      "seq": 12,
+      "cumulative": 82,
+      "partId": "pinion",
+      "partName": "小齿轮轴",
+      "op": "质检",
+      "machine": "质检台",
+      "time": 3,
+      "switch": 0
+    },
+    {
+      "seq": 13,
+      "cumulative": 85,
+      "partId": "shaft",
+      "partName": "传动轴",
+      "op": "质检",
+      "machine": "质检台",
+      "time": 3,
+      "switch": 0
+    },
+    {
+      "seq": 14,
+      "cumulative": 88,
+      "partId": "housing_top",
+      "partName": "箱体盖",
+      "op": "质检",
+      "machine": "质检台",
+      "time": 3,
+      "switch": 0
+    },
+    {
+      "seq": 15,
+      "cumulative": 91,
+      "partId": "housing_bottom",
+      "partName": "箱体座",
+      "op": "质检",
+      "machine": "质检台",
+      "time": 3,
+      "switch": 0
+    },
+    {
+      "seq": 16,
+      "cumulative": 95,
+      "partId": "fasteners",
+      "partName": "紧固件组",
+      "op": "标准件领料",
+      "machine": "原料库",
+      "time": 2,
+      "switch": 2
+    }
+  ]
+}
