@@ -76,6 +76,14 @@ canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display
 </header>
 <nav id="nav"></nav>
 <main>
+  <div class="card" style="margin-bottom:16px;">
+    <h3>MQTT 拓扑图 <span class="tag">发布端 → Broker（主题树）→ 订阅端</span></h3>
+    <canvas id="topoCv" width="760" height="250"></canvas>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <h3>消息流时序图 <span class="tag">H56「轴承变红」链路 · 传感器→MQTT→Python→CAD</span></h3>
+    <canvas id="seqCv" width="760" height="230"></canvas>
+  </div>
   <div class="grid2">
     <div>
       <div class="card">
@@ -361,6 +369,87 @@ setInterval(() => {
   if (!miniPaused) { miniX += miniSpeed * 0.4; if (miniX > 100) miniX = 0; }
   drawMini();
 }, 50);
+
+// ===== 深入示意图：MQTT 拓扑 + 消息流时序 =====
+function diaRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function diaBox(c, cx, cy, w, h, color, title, sub) {
+  c.fillStyle = color + "22"; c.strokeStyle = color; c.lineWidth = 2;
+  diaRR(c, cx - w / 2, cy - h / 2, w, h, 9); c.fill(); c.stroke();
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = color; c.font = "bold 12.5px sans-serif"; c.fillText(title, cx, cy - 8);
+  c.fillStyle = "#cbd5e1"; c.font = "10px sans-serif"; c.fillText(sub, cx, cy + 10);
+}
+function diaArrowH(c, x1, x2, y, color) {
+  const dir = x2 > x1 ? 1 : -1;
+  c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 7 * dir, y); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 8 * dir, y - 4.5); c.lineTo(x2 - 8 * dir, y + 4.5); c.closePath(); c.fill();
+}
+function diaArrowV(c, x, y1, y2, color) {
+  const dir = y2 > y1 ? 1 : -1;
+  c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y1); c.lineTo(x, y2 - 7 * dir); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.moveTo(x, y2); c.lineTo(x - 4.5, y2 - 8 * dir); c.lineTo(x + 4.5, y2 - 8 * dir); c.closePath(); c.fill();
+}
+function drawTopo() {
+  const cv = $("topoCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("发布/订阅拓扑：发布端连 broker，订阅端按主题订阅（通配 dt24/ws/mat1/#）", 20, 22);
+  const pubs = [
+    { t: "温度传感器", s: "publish temp", y: 60, col: "#f87171" },
+    { t: "AGV 遥测", s: "publish telemetry", y: 120, col: "#fbbf24" },
+    { t: "MES 订单", s: "publish order", y: 180, col: "#60a5fa" },
+  ];
+  pubs.forEach(p => { diaBox(c, 90, p.y, 130, 44, p.col, p.t, p.s); diaArrowH(c, 155, 288, p.y, "#475569"); });
+  c.fillStyle = "#34d39922"; c.strokeStyle = "#34d399"; c.lineWidth = 2;
+  diaRR(c, 290, 50, 180, 160, 12); c.fill(); c.stroke();
+  c.textAlign = "center";
+  c.fillStyle = "#34d399"; c.font = "bold 14px sans-serif"; c.fillText("MQTT Broker", 380, 74);
+  c.fillStyle = "#cbd5e1"; c.font = "11px Consolas,monospace"; c.fillText("dt24/ws/mat1/#", 380, 94);
+  c.strokeStyle = "#1e293b"; c.beginPath(); c.moveTo(300, 108); c.lineTo(460, 108); c.stroke();
+  c.fillStyle = "#94a3b8"; c.font = "11.5px Consolas,monospace"; c.textAlign = "left";
+  c.fillText("├ telemetry", 312, 130);
+  c.fillText("├ cmd", 312, 152);
+  c.fillText("└ temp", 312, 174);
+  const subs = [
+    { t: "仪表板 G5", s: "订阅 cmd/temp", y: 60, col: "#f472b6" },
+    { t: "Python → CAD", s: "订阅 temp→变红", y: 120, col: "#a78bfa" },
+    { t: "报警日志", s: "订阅 #", y: 180, col: "#22d3ee" },
+  ];
+  subs.forEach(s2 => { diaBox(c, 670, s2.y, 130, 44, s2.col, s2.t, s2.s); diaArrowH(c, 472, 604, s2.y, "#475569"); });
+  c.fillStyle = "#64748b"; c.font = "10.5px sans-serif"; c.textAlign = "center";
+  c.fillText("publish →", 220, 40);
+  c.fillText("→ subscribe", 538, 40);
+}
+function drawSeq() {
+  const cv = $("seqCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("消息流时序：轴承超温 → publish → broker → subscribe → Python → ezdxf 改图层 → CAD 变红+报警（L2 数字影子）", 20, 22);
+  const bw = 150, bh = 50;
+  const row1 = [
+    { x: 30, col: "#f87171", t: "① 温度传感器", s: "轴承 82°C" },
+    { x: 210, col: "#fbbf24", t: "② publish", s: '{"temp":82}' },
+    { x: 390, col: "#34d399", t: "③ Broker", s: "temp 主题" },
+    { x: 570, col: "#a78bfa", t: "④ subscribe", s: "仪表板/Python" },
+  ];
+  row1.forEach(b => diaBox(c, b.x + bw / 2, 75, bw, bh, b.col, b.t, b.s));
+  diaArrowH(c, 30 + bw + 3, 210 - 3, 75, "#475569");
+  diaArrowH(c, 210 + bw + 3, 390 - 3, 75, "#475569");
+  diaArrowH(c, 390 + bw + 3, 570 - 3, 75, "#475569");
+  diaArrowV(c, 645, 100, 158, "#475569");
+  const row2 = [
+    { x: 570, col: "#60a5fa", t: "⑤ Python", s: "on_message" },
+    { x: 390, col: "#22d3ee", t: "⑥ ezdxf", s: "layer.color=red" },
+    { x: 210, col: "#f472b6", t: "⑦ CAD 变红", s: "+报警三动作" },
+  ];
+  row2.forEach(b => diaBox(c, b.x + bw / 2, 185, bw, bh, b.col, b.t, b.s));
+  diaArrowH(c, 570, 543, 185, "#475569");
+  diaArrowH(c, 390, 363, 185, "#475569");
+}
+drawTopo();
+drawSeq();
 
 setMode("idle");
 log("SIM", "-", "页面就绪，点击「连接」开始；离线也可用本地回环演示全部链路");

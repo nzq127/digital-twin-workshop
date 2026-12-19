@@ -111,6 +111,39 @@ pre.code { background:#0f172a; border-radius:8px; padding:12px; font-size:12px; 
     </div>
   </div>
 
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="card">
+      <h3>齿轮啮合剖视 <span class="tag">节点P · 中心距a · 压力角α · 基圆/节圆/齿顶圆</span></h3>
+      <canvas id="meshCv" width="560" height="380"></canvas>
+      <div class="legend" style="margin-top:8px;">
+        <span><span class="sw" style="background:#fbbf24"></span>节圆 d</span>
+        <span><span class="sw" style="background:#34d399"></span>齿顶圆 da</span>
+        <span><span class="sw" style="background:#64748b"></span>齿根圆 df</span>
+        <span><span class="sw" style="background:#3b82f6"></span>基圆 db</span>
+        <span><span class="sw" style="background:#a78bfa"></span>啮合线</span>
+        <span><span class="sw" style="background:#f87171;border-radius:50%"></span>节点 P</span>
+      </div>
+      <div class="muted" style="margin-top:8px;font-size:12px;">节圆相切于节点 P，中心距 a=m(z₁+z₂)/2；啮合线与公切线夹角=压力角 α=20°；z≥12 避免根切。</div>
+    </div>
+    <div class="card">
+      <h3>箱体装配剖视 <span class="tag">轴-齿轮-轴承-箱体 · 剖面线</span></h3>
+      <canvas id="sectionCv" width="560" height="380"></canvas>
+      <div class="legend" style="margin-top:8px;">
+        <span><span class="sw" style="background:#94a3b8"></span>箱体壁(剖面线)</span>
+        <span><span class="sw" style="background:#f59e0b"></span>传动轴</span>
+        <span><span class="sw" style="background:#3b82f6"></span>齿轮</span>
+        <span><span class="sw" style="background:#8b5cf6"></span>轴承</span>
+        <span><span class="sw" style="background:#f87171"></span>螺栓</span>
+      </div>
+      <div class="muted" style="margin-top:8px;font-size:12px;">剖视：壁/轴剖面线、齿轮啮合、轴承定位、法兰螺栓预紧。装配=轴心线对齐+轴承定位+螺栓预紧。</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>紧固件三视图 · 尺寸标注 <span class="tag">项目一 · GB/T 5783 / 6170 / 97.1</span></h3>
+    <canvas id="fastenerCv" width="1160" height="320"></canvas>
+    <div class="muted" style="margin-top:8px;font-size:12px;">螺栓 M8×30、螺母 M8、垫圈 8 的主视+俯视与关键尺寸（螺纹/长度/对边/头高/内外径），对应 data/fasteners.json 规格表。</div>
+  </div>
+
   <details class="card dxf">
     <summary>DXF 实体流（与 G2 同源）— 点击展开 · 可重新解析重建布局</summary>
     <pre class="code" id="dxfText"></pre>
@@ -502,6 +535,234 @@ document.getElementById("btnReparse").onclick = () => {
   renderObstacles(); renderValidation(); draw();
   document.getElementById("reparseMsg").innerHTML = '<span class="ok">✔ 解析完成：RECT×' + rects.length + "，POINT×" + points.length + "，布局已重建</span>";
 };
+
+// ===== 深入示意图：齿轮啮合剖视 + 箱体装配剖视 + 紧固件三视图 =====
+function gearTeeth(c, cx, cy, rRoot, rTip, z, off, fill, stroke) {
+  c.fillStyle = fill; c.strokeStyle = stroke; c.lineWidth = 1;
+  const w1 = Math.PI / (2 * z) * 0.92, w2 = Math.PI / (2 * z) * 0.55;
+  for (let i = 0; i < z; i++) {
+    const a = off + i * 2 * Math.PI / z;
+    c.beginPath();
+    c.moveTo(cx + rRoot * Math.cos(a - w1), cy + rRoot * Math.sin(a - w1));
+    c.lineTo(cx + rTip * Math.cos(a - w2), cy + rTip * Math.sin(a - w2));
+    c.lineTo(cx + rTip * Math.cos(a + w2), cy + rTip * Math.sin(a + w2));
+    c.lineTo(cx + rRoot * Math.cos(a + w1), cy + rRoot * Math.sin(a + w1));
+    c.closePath(); c.fill(); c.stroke();
+  }
+}
+function dimH(c, x1, x2, y, text) {
+  c.strokeStyle = "#94a3b8"; c.fillStyle = "#94a3b8"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke();
+  c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 + 7, y - 3.5); c.lineTo(x1 + 7, y + 3.5); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 7, y - 3.5); c.lineTo(x2 - 7, y + 3.5); c.closePath(); c.fill();
+  c.font = "11px Consolas,monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(text, (x1 + x2) / 2, y - 9);
+}
+function dimV(c, x, y1, y2, text) {
+  c.strokeStyle = "#94a3b8"; c.fillStyle = "#94a3b8"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x, y1); c.lineTo(x, y2); c.stroke();
+  c.beginPath(); c.moveTo(x, y1); c.lineTo(x - 3.5, y1 + 7); c.lineTo(x + 3.5, y1 + 7); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(x, y2); c.lineTo(x - 3.5, y2 - 7); c.lineTo(x + 3.5, y2 - 7); c.closePath(); c.fill();
+  c.font = "11px Consolas,monospace"; c.textAlign = "left"; c.textBaseline = "middle";
+  c.fillText(text, x + 6, (y1 + y2) / 2);
+}
+function hatchRect(c, x, y, w, h, color) {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.strokeStyle = color; c.lineWidth = 1;
+  for (let i = -h; i < w + h; i += 8) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i + h, y + h); c.stroke(); }
+  c.restore();
+}
+function hexPath(c, cx, cy, acrossFlats, rot) {
+  const R = acrossFlats / Math.sqrt(3);
+  c.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = rot + i * Math.PI / 3;
+    const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  c.closePath();
+}
+function drawMesh() {
+  const cv = document.getElementById("meshCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  const m = 2, z1 = 18, z2 = 36;
+  const r1 = m * z1 / 2, r2 = m * z2 / 2;
+  const ra1 = m * (z1 + 2) / 2, ra2 = m * (z2 + 2) / 2;
+  const rf1 = m * (z1 - 2.5) / 2, rf2 = m * (z2 - 2.5) / 2;
+  const alpha = 20 * Math.PI / 180;
+  const rb1 = r1 * Math.cos(alpha), rb2 = r2 * Math.cos(alpha);
+  const s = 3.2;
+  const C1 = { x: 150, y: 185 }, C2 = { x: 150 + (r1 + r2) * s, y: 185 };
+  c.strokeStyle = "#334155"; c.lineWidth = 1;
+  [C1, C2].forEach(C => { c.beginPath(); c.moveTo(C.x - 130, C.y); c.lineTo(C.x + 130, C.y); c.stroke(); c.beginPath(); c.moveTo(C.x, C.y - 130); c.lineTo(C.x, C.y + 130); c.stroke(); });
+  c.strokeStyle = "#64748b"; c.setLineDash([3, 3]); c.lineWidth = 1;
+  c.beginPath(); c.arc(C1.x, C1.y, rf1 * s, 0, 7); c.stroke();
+  c.beginPath(); c.arc(C2.x, C2.y, rf2 * s, 0, 7); c.stroke();
+  c.strokeStyle = "#3b82f6"; c.setLineDash([2, 4]);
+  c.beginPath(); c.arc(C1.x, C1.y, rb1 * s, 0, 7); c.stroke();
+  c.beginPath(); c.arc(C2.x, C2.y, rb2 * s, 0, 7); c.stroke();
+  c.setLineDash([]);
+  gearTeeth(c, C1.x, C1.y, rf1 * s, ra1 * s, z1, 0, "#3b82f655", "#60a5fa");
+  gearTeeth(c, C2.x, C2.y, rf2 * s, ra2 * s, z2, Math.PI + Math.PI / z2, "#34d39955", "#34d399");
+  c.strokeStyle = "#fbbf24"; c.setLineDash([5, 4]); c.lineWidth = 1.5;
+  c.beginPath(); c.arc(C1.x, C1.y, r1 * s, 0, 7); c.stroke();
+  c.beginPath(); c.arc(C2.x, C2.y, r2 * s, 0, 7); c.stroke();
+  c.setLineDash([]);
+  c.strokeStyle = "#34d399"; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(C1.x, C1.y, ra1 * s, 0, 7); c.stroke();
+  c.beginPath(); c.arc(C2.x, C2.y, ra2 * s, 0, 7); c.stroke();
+  const P = { x: C1.x + r1 * s, y: C1.y };
+  c.fillStyle = "#f87171"; c.beginPath(); c.arc(P.x, P.y, 4, 0, 7); c.fill();
+  c.font = "bold 12px sans-serif"; c.textAlign = "left";
+  c.fillText("P 节点", P.x + 7, P.y - 11);
+  const L = 120, dx = Math.sin(alpha) * L, dy = -Math.cos(alpha) * L;
+  c.strokeStyle = "#a78bfa"; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(P.x - dx, P.y - dy); c.lineTo(P.x + dx, P.y + dy); c.stroke();
+  c.fillStyle = "#a78bfa"; c.font = "11px sans-serif";
+  c.fillText("啮合线 α=20°", P.x + dx + 4, P.y + dy);
+  const dy0 = 345;
+  c.strokeStyle = "#94a3b8"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(C1.x, 308); c.lineTo(C1.x, dy0); c.stroke();
+  c.beginPath(); c.moveTo(C2.x, 308); c.lineTo(C2.x, dy0); c.stroke();
+  dimH(c, C1.x, C2.x, dy0, "a = m(z₁+z₂)/2 = 54");
+  c.textAlign = "center";
+  c.fillStyle = "#60a5fa"; c.font = "bold 13px sans-serif";
+  c.fillText("小齿轮 z₁=18", C1.x, C1.y - ra1 * s - 14);
+  c.fillStyle = "#34d399";
+  c.fillText("大齿轮 z₂=36", C2.x, C2.y - ra2 * s - 14);
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("节圆相切于节点P · d₁=36 d₂=72 · 啮合线切于两基圆 · α=20°", 16, 20);
+}
+function drawSection() {
+  const cv = document.getElementById("sectionCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  const hx = 100, hy = 80, hw = 360, hh = 220, wall = 16;
+  c.strokeStyle = "#94a3b8"; c.lineWidth = 2;
+  c.strokeRect(hx, hy, hw, hh);
+  c.strokeRect(hx + wall, hy + wall, hw - 2 * wall, hh - 2 * wall);
+  hatchRect(c, hx, hy, hw, wall, "#64748b");
+  hatchRect(c, hx, hy + hh - wall, hw, wall, "#64748b");
+  hatchRect(c, hx, hy, wall, hh, "#64748b");
+  hatchRect(c, hx + hw - wall, hy, wall, hh, "#64748b");
+  function boltSec(bx) {
+    c.fillStyle = "#f8717133"; c.strokeStyle = "#f87171"; c.lineWidth = 2;
+    c.fillRect(bx - 3.5, 66, 7, 248); c.strokeRect(bx - 3.5, 66, 7, 248);
+    c.fillRect(bx - 8, 60, 16, 7); c.strokeRect(bx - 8, 60, 16, 7);
+    c.fillRect(bx - 8, 313, 16, 7); c.strokeRect(bx - 8, 313, 16, 7);
+  }
+  boltSec(130); boltSec(430);
+  const sy1 = 150, sy2 = 250, sh = 20;
+  [sy1, sy2].forEach(sy => {
+    c.fillStyle = "#f59e0b33"; c.strokeStyle = "#f59e0b"; c.lineWidth = 2;
+    c.fillRect(76, sy - sh / 2, 408, sh); c.strokeRect(76, sy - sh / 2, 408, sh);
+    hatchRect(c, 76, sy - sh / 2, 408, sh, "#f59e0b99");
+  });
+  function gearSec(cy, col) {
+    const cx = 280, gw = 76, gh = 96;
+    c.fillStyle = col + "33"; c.strokeStyle = col; c.lineWidth = 2;
+    c.fillRect(cx - gw / 2, cy - gh / 2, gw, gh); c.strokeRect(cx - gw / 2, cy - gh / 2, gw, gh);
+    c.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const tx = cx - gw / 2 + 10 + i * 14;
+      c.beginPath(); c.moveTo(tx, cy - gh / 2); c.lineTo(tx, cy - gh / 2 + 6); c.stroke();
+      c.beginPath(); c.moveTo(tx, cy + gh / 2); c.lineTo(tx, cy + gh / 2 - 6); c.stroke();
+    }
+  }
+  gearSec(sy1, "#3b82f6"); gearSec(sy2, "#34d399");
+  c.strokeStyle = "#f87171"; c.setLineDash([4, 3]); c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(242, 200); c.lineTo(318, 200); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#f87171"; c.font = "10px sans-serif"; c.textAlign = "center";
+  c.fillText("啮合区", 280, 190);
+  function bearingSec(bx, by) {
+    c.fillStyle = "#8b5cf633"; c.strokeStyle = "#8b5cf6"; c.lineWidth = 2;
+    c.fillRect(bx - 8, by - 24, 16, 48); c.strokeRect(bx - 8, by - 24, 16, 48);
+    c.beginPath(); c.arc(bx, by - 14, 3.5, 0, 7); c.stroke();
+    c.beginPath(); c.arc(bx, by + 14, 3.5, 0, 7); c.stroke();
+  }
+  bearingSec(108, sy1); bearingSec(452, sy1); bearingSec(108, sy2); bearingSec(452, sy2);
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("装配剖视 · 壁/轴剖面线 · 轴心线对齐 · 轴承定位 · 螺栓预紧", 16, 24);
+}
+function drawFasteners() {
+  const cv = document.getElementById("fastenerCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  const s = 4;
+  function groupTitle(x, t, sub, col) {
+    c.fillStyle = col; c.font = "bold 13px sans-serif"; c.textAlign = "center";
+    c.fillText(t, x, 26);
+    c.fillStyle = "#64748b"; c.font = "11px Consolas,monospace";
+    c.fillText(sub, x, 44);
+  }
+  // ===== 螺栓 =====
+  const bx = 120;
+  groupTitle(bx + 90, "六角螺栓 M8×30", "GB/T 5783", "#60a5fa");
+  const headW = 13 * s, headH = 5.3 * s, shankW = 8 * s, shankL = 30 * s, topY = 70;
+  c.fillStyle = "#60a5fa33"; c.strokeStyle = "#60a5fa"; c.lineWidth = 2;
+  c.fillRect(bx - headW / 2, topY, headW, headH); c.strokeRect(bx - headW / 2, topY, headW, headH);
+  const shankTop = topY + headH;
+  c.fillRect(bx - shankW / 2, shankTop, shankW, shankL); c.strokeRect(bx - shankW / 2, shankTop, shankW, shankL);
+  c.beginPath(); c.moveTo(bx - shankW / 2, shankTop + shankL); c.lineTo(bx, shankTop + shankL + 6); c.lineTo(bx + shankW / 2, shankTop + shankL); c.stroke();
+  c.lineWidth = 1;
+  for (let i = 1; i < 8; i++) { const y = shankTop + i * shankL / 8; c.beginPath(); c.moveTo(bx - shankW / 2, y); c.lineTo(bx + shankW / 2, y); c.stroke(); }
+  dimV(c, bx + shankW / 2 + 18, shankTop, shankTop + shankL, "30");
+  dimH(c, bx - headW / 2, bx + headW / 2, topY - 12, "13");
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "left";
+  c.fillText("M8", bx + shankW / 2 + 6, shankTop + shankL / 2);
+  c.fillText("头高5.3", bx - headW / 2 - 48, topY + headH / 2);
+  const btx = bx + 210, bty = 150;
+  c.strokeStyle = "#60a5fa"; c.lineWidth = 2;
+  hexPath(c, btx, bty, 13 * s, Math.PI / 6); c.stroke();
+  c.beginPath(); c.arc(btx, bty, 4 * s, 0, 7); c.stroke();
+  c.fillStyle = "#64748b"; c.font = "10px sans-serif"; c.textAlign = "center";
+  c.fillText("俯视", btx, bty + 52);
+  dimH(c, btx - 13 * s / 2, btx + 13 * s / 2, bty + 36, "对边13");
+  // ===== 螺母 =====
+  const nx = 500;
+  groupTitle(nx + 90, "六角螺母 M8", "GB/T 6170", "#34d399");
+  const nW = 13 * s, nH = 6.8 * s, ny0 = 95;
+  c.fillStyle = "#34d39933"; c.strokeStyle = "#34d399"; c.lineWidth = 2;
+  c.fillRect(nx - nW / 2, ny0, nW, nH); c.strokeRect(nx - nW / 2, ny0, nW, nH);
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(nx - nW / 2, ny0 + nH * 0.3); c.lineTo(nx + nW / 2, ny0 + nH * 0.3); c.stroke();
+  c.beginPath(); c.moveTo(nx - nW / 2, ny0 + nH * 0.7); c.lineTo(nx + nW / 2, ny0 + nH * 0.7); c.stroke();
+  dimV(c, nx + nW / 2 + 18, ny0, ny0 + nH, "6.8");
+  dimH(c, nx - nW / 2, nx + nW / 2, ny0 - 12, "对边13");
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "left";
+  c.fillText("M8", nx + nW / 2 + 6, ny0 + nH / 2);
+  const ntx = nx + 210, nty = 150;
+  c.strokeStyle = "#34d399"; c.lineWidth = 2;
+  hexPath(c, ntx, nty, 13 * s, Math.PI / 6); c.stroke();
+  c.beginPath(); c.arc(ntx, nty, 4 * s, 0, 7); c.stroke();
+  c.fillStyle = "#64748b"; c.font = "10px sans-serif"; c.textAlign = "center";
+  c.fillText("俯视", ntx, nty + 52);
+  // ===== 垫圈 =====
+  const wx = 848;
+  groupTitle(wx + 90, "平垫圈 8", "GB/T 97.1", "#fbbf24");
+  const wO = 16 * s, wT = 1.6 * s, wy0 = 100;
+  c.fillStyle = "#fbbf2433"; c.strokeStyle = "#fbbf24"; c.lineWidth = 2;
+  c.fillRect(wx - wO / 2, wy0, wO, wT); c.strokeRect(wx - wO / 2, wy0, wO, wT);
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(wx - 8.4 * s / 2, wy0); c.lineTo(wx - 8.4 * s / 2, wy0 + wT); c.stroke();
+  c.beginPath(); c.moveTo(wx + 8.4 * s / 2, wy0); c.lineTo(wx + 8.4 * s / 2, wy0 + wT); c.stroke();
+  dimH(c, wx - wO / 2, wx + wO / 2, wy0 + wT + 16, "外径16");
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "left";
+  c.fillText("厚1.6", wx + wO / 2 + 8, wy0 + wT / 2);
+  const wtx = wx + 210, wty = 150;
+  c.strokeStyle = "#fbbf24"; c.lineWidth = 2;
+  c.beginPath(); c.arc(wtx, wty, 8.4 * s / 2, 0, 7); c.stroke();
+  c.beginPath(); c.arc(wtx, wty, 16 * s / 2, 0, 7); c.stroke();
+  c.fillStyle = "#64748b"; c.font = "10px sans-serif"; c.textAlign = "center";
+  c.fillText("俯视", wtx, wty + 52);
+  dimH(c, wtx - 16 * s / 2, wtx + 16 * s / 2, wty + 36, "外径16");
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "left";
+  c.fillText("内径8.4", wtx + 16 * s / 2 + 8, wty);
+}
+drawMesh();
+drawSection();
+drawFasteners();
 
 renderValidation();
 renderObstacles();
