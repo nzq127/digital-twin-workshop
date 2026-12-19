@@ -116,6 +116,8 @@ footer {
   color: var(--muted);
   text-align: center;
 }
+footer a { color: var(--accent); text-decoration: none; margin: 0 2px; }
+footer a:hover { text-decoration: underline; }
 @media (max-width: 1100px) {
   main { flex-direction: column; }
   .panel-col { width: 100%; }

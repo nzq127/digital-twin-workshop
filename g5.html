@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G5 · 集成与呈现 — 数字孪生车间</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:#0b1220; color:#e2e8f0; line-height:1.6; padding:20px; }
+header { text-align:center; margin-bottom:8px; }
+header h1 { font-size:24px; background:linear-gradient(90deg,#60a5fa,#34d399); -webkit-background-clip:text; background-clip:text; color:transparent; }
+header p { color:#94a3b8; font-size:13px; margin-top:4px; }
+nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 16px; }
+nav a { padding:5px 12px; border-radius:8px; background:#111a2e; border:1px solid #1e293b; color:#94a3b8; font-size:12px; text-decoration:none; transition:.15s; }
+nav a:hover { color:#e2e8f0; border-color:#475569; }
+nav a.on { background:#1d4ed8; border-color:#2563eb; color:#fff; }
+.levels { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
+.lv { padding:6px 14px; border-radius:999px; background:#111a2e; border:1px solid #1e293b; font-size:12px; color:#94a3b8; }
+.lv.cur { background:#1d4ed8; border-color:#2563eb; color:#fff; font-weight:700; }
+.lv.done { border-color:#065f46; color:#6ee7b7; }
+.lv-note { width:100%; text-align:center; font-size:11px; color:#64748b; margin-top:4px; }
+.layout { display:grid; grid-template-columns:1fr 360px; gap:16px; max-width:1280px; margin:0 auto; }
+@media (max-width:1000px) { .layout { grid-template-columns:1fr; } }
+.col { display:flex; flex-direction:column; gap:16px; }
+.card { background:#111a2e; border:1px solid #1e293b; border-radius:12px; padding:16px; }
+.card h3 { font-size:14px; color:#60a5fa; margin-bottom:12px; }
+.card h3 .tag { float:right; font-size:11px; color:#64748b; font-weight:normal; }
+canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
+.controls { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+.btn { padding:8px 18px; border:none; border-radius:8px; background:#334155; color:#e2e8f0; font-size:14px; cursor:pointer; }
+.btn:hover { background:#475569; }
+.btn.primary { background:#2563eb; }
+.btn.primary:hover { background:#1d4ed8; }
+.btn.ghost { background:transparent; border:1px solid #334155; }
+.btn.danger { background:#7f1d1d; }
+.btn.danger:hover { background:#991b1b; }
+.speed { margin-left:auto; font-size:13px; color:#94a3b8; display:flex; align-items:center; gap:8px; }
+input[type=range] { accent-color:#2563eb; }
+.pipe { display:flex; align-items:stretch; gap:4px; flex-wrap:wrap; }
+.stage { flex:1; min-width:104px; display:flex; gap:8px; align-items:center; padding:10px; border-radius:10px; background:#0f172a; border:1px solid #1e293b; text-decoration:none; color:inherit; transition:.15s; }
+.stage:hover { border-color:#475569; }
+.stage .dot { width:10px; height:10px; border-radius:50%; background:#475569; flex-shrink:0; }
+.stage.done .dot { background:#34d399; }
+.stage.active { border-color:#2563eb; background:#172554; }
+.stage.active .dot { background:#60a5fa; animation:pulse 1s infinite; }
+@keyframes pulse { 50% { opacity:.3; } }
+.stage .st-text b { display:block; font-size:12px; }
+.stage .st-text i { display:block; font-style:normal; font-size:10px; color:#64748b; font-family:Consolas,monospace; }
+.stage.done .st-text b { color:#a7f3d0; }
+.stage.active .st-text b { color:#bfdbfe; }
+.parrow { align-self:center; color:#475569; font-size:14px; }
+.pipe-note { margin-top:10px; font-size:11px; color:#64748b; font-family:Consolas,monospace; }
+.timeline { display:flex; gap:6px; }
+.tl-step { flex:1; text-align:center; padding:8px 4px; border-radius:10px; background:#0f172a; border:1px solid #1e293b; }
+.tl-step.cur { border-color:#2563eb; background:#172554; }
+.tl-step.done { border-color:#065f46; background:#064e3b; }
+.tl-top { display:flex; align-items:center; justify-content:center; gap:5px; margin-bottom:4px; }
+.tl-dot { width:8px; height:8px; border-radius:50%; background:#475569; }
+.tl-step.cur .tl-dot { background:#60a5fa; animation:pulse 1s infinite; }
+.tl-step.done .tl-dot { background:#34d399; }
+.tl-num { font-size:11px; color:#64748b; font-family:Consolas,monospace; }
+.tl-label { font-size:11px; font-weight:600; }
+.tl-step.cur .tl-label { color:#bfdbfe; }
+.tl-step.done .tl-label { color:#6ee7b7; }
+.tl-wp { font-size:10px; color:#64748b; margin-top:2px; }
+.stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #1e293b; font-size:13px; }
+.stat:last-child { border-bottom:none; }
+.stat .k { color:#94a3b8; }
+.stat .val { color:#e2e8f0; font-weight:600; font-family:Consolas,monospace; }
+.stat .val.ok { color:#34d399; }
+.stat .val.warn { color:#fbbf24; }
+.stat .val.bad { color:#f87171; }
+.bar-row { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed #1e293b; font-size:13px; }
+.bar-row .k { color:#94a3b8; width:64px; flex-shrink:0; }
+.bar-track { flex:1; height:8px; background:#1e293b; border-radius:4px; overflow:hidden; }
+.bar-fill { height:100%; width:0%; background:#60a5fa; border-radius:4px; transition:width .2s; }
+.bar-row .pct { width:42px; text-align:right; font-family:Consolas,monospace; color:#e2e8f0; }
+.log { max-height:150px; overflow-y:auto; font-size:12px; font-family:Consolas,monospace; background:#0f172a; border-radius:8px; padding:10px; }
+.log div { margin-bottom:4px; color:#cbd5e1; }
+.log .t { color:#64748b; margin-right:6px; }
+.mqtt-last { margin-top:8px; background:#0f172a; border-radius:8px; padding:8px 10px; font-size:12px; font-family:Consolas,monospace; color:#fbbf24; word-break:break-all; }
+.deploy a { color:#60a5fa; font-family:Consolas,monospace; font-size:13px; word-break:break-all; }
+.deploy ol { margin:10px 0 0 18px; font-size:12px; color:#94a3b8; }
+.deploy ol li { margin-bottom:4px; }
+.alarm-box { margin-top:8px; background:#450a0a; border:1px solid #7f1d1d; border-radius:8px; padding:8px 10px; font-size:12px; color:#fca5a5; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数字孪生车间 — 路径规划</h1>
+  <p>G5 · 集成与呈现 ｜ 端到端管道编排 · MQTT 真实连接+回退 · 轴承超温变红（L2 数字影子）· 临时障碍重规划</p>
+</header>
+<nav id="nav"></nav>
+<div class="levels" id="levels"></div>
+<main>
+  <div class="layout">
+    <div class="col">
+      <div class="card">
+        <h3>车间画布 <span class="tag">A* 决策路径 · 物料平滑移动 · 轴承超温变红</span></h3>
+        <canvas id="cv" width="800" height="480"></canvas>
+        <div class="controls">
+          <button class="btn primary" id="btnStart">开始演示</button>
+          <button class="btn" id="btnStep">单步</button>
+          <button class="btn ghost" id="btnReset">重置</button>
+          <button class="btn danger" id="btnTempObs">注入临时障碍</button>
+          <label class="speed">速度 <input id="speed" type="range" min="1" max="8" value="3"></label>
+        </div>
+        <div class="alarm-box" id="alarmBox"></div>
+      </div>
+      <div class="card">
+        <h3>端到端管道编排 <span class="tag">点击色块跳转各 demo · G1 → G5 实时流转</span></h3>
+        <div class="pipe" id="pipe"></div>
+        <div class="pipe-note">数据流：workshop.dxf → layout.json → 决策路径 → telemetry → 仪表板（四层管道闭环）</div>
+      </div>
+      <div class="card">
+        <h3>加工优先级行程 <span class="tag" id="journeyTag">0 / 6</span></h3>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>物料状态</h3>
+        <div class="stat"><span class="k">当前任务</span><span class="val" id="stTask">-</span></div>
+        <div class="stat"><span class="k">阶段</span><span class="val" id="stPhase">待命</span></div>
+        <div class="stat"><span class="k">位置</span><span class="val" id="stPos">-</span></div>
+        <div class="bar-row"><span class="k">本段进度</span><div class="bar-track"><div class="bar-fill" id="barProgress"></div></div><span class="pct" id="stProgress">0%</span></div>
+        <div class="bar-row"><span class="k">电量</span><div class="bar-track"><div class="bar-fill" id="barBattery" style="width:100%;background:#34d399"></div></div><span class="pct" id="stBattery">100%</span></div>
+        <div class="stat"><span class="k">载荷</span><span class="val" id="stLoad">空载</span></div>
+        <div class="stat"><span class="k">速度</span><span class="val" id="stSpeed">2.5 格/秒</span></div>
+        <div class="stat"><span class="k">已用时</span><span class="val" id="stTime">0.0 秒</span></div>
+        <div class="stat"><span class="k">已行驶</span><span class="val" id="stDist">0.0 格</span></div>
+      </div>
+      <div class="card">
+        <h3>轴承温度 <span class="tag">传感器 → MQTT → 变红</span></h3>
+        <div class="stat"><span class="k">温度</span><span class="val ok" id="stTemp">--</span></div>
+        <div class="stat"><span class="k">状态</span><span class="val" id="stTempState">等待数据</span></div>
+        <div class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+          <input id="tempRange" type="range" min="50" max="100" value="65" style="flex:1;">
+          <b id="tempVal" style="font-family:Consolas,monospace;">65</b>
+        </div>
+        <div class="controls" style="margin-top:8px;">
+          <button class="btn primary" id="btnTempPub">发布温度</button>
+          <button class="btn" id="btnTemp82">模拟 82°C</button>
+        </div>
+        <div class="muted" style="font-size:11px;color:#64748b;margin-top:6px;">本地滑杆 = 传感器信号源；在线时同时发布到 dt24/ws/mat1/temp 并接收真实消息。&gt;82°C 报警三动作：报警/定位/预案。</div>
+      </div>
+      <div class="card">
+        <h3>MQTT <span class="tag" id="mqttTag">⚪ 连接中…</span></h3>
+        <div class="stat"><span class="k">模式</span><span class="val" id="stMqtt">⚪ 连接中…</span></div>
+        <div class="stat"><span class="k">主题</span><span class="val">dt24/ws/mat1/*</span></div>
+        <div class="stat"><span class="k">已发送</span><span class="val" id="mqttCount">0</span></div>
+        <div class="mqtt-last" id="mqttLast">-</div>
+      </div>
+      <div class="card">
+        <h3>统计</h3>
+        <div class="stat"><span class="k">完成段数</span><span class="val" id="statLegs">0 / 6</span></div>
+        <div class="stat"><span class="k">总行驶</span><span class="val" id="statDist">0.0 格</span></div>
+        <div class="stat"><span class="k">总用时</span><span class="val" id="statTime">0.0 秒</span></div>
+        <div class="stat"><span class="k">总步数</span><span class="val" id="statSteps">0</span></div>
+      </div>
+      <div class="card">
+        <h3>事件日志</h3>
+        <div class="log" id="elog"></div>
+      </div>
+      <div class="card deploy">
+        <h3>部署</h3>
+        <a href="https://nzq127.github.io/digital-twin-workshop/" target="_blank" rel="noopener">https://nzq127.github.io/digital-twin-workshop/</a>
+        <ol>
+          <li>运行 layout/deploy_online.py &lt;PAT&gt;（GitHub REST 推送全部文件）</li>
+          <li>index + g1–g5 六个页面均在仓库根目录，Pages 自动生效</li>
+          <li>老师打开链接即用：首页=仪表板，导航栏切换五个 demo</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var online = !/(\/|^)(demos|web)\//.test(location.pathname);
+  var file = location.pathname.split("/").pop() || "";
+  var self = /^g\d\.html$/.test(file) ? file : "";
+  var items = [["G1", "g1.html"], ["G2", "g2.html"], ["G3", "g3.html"], ["G4", "g4.html"], ["G5", "g5.html"], ["仪表板", "index.html"]];
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    var f = items[i][1], href;
+    if (f === "index.html") href = (!online && self) ? "../web/index.html" : "index.html";
+    else href = (!online && !self) ? "../demos/" + f : f;
+    html += '<a href="' + href + '"' + (f === self ? ' class="on"' : "") + ">" + items[i][0] + "</a>";
+  }
+  document.getElementById("nav").innerHTML = html;
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+// ===== 布局数据（来自 G1/G2 产出 layout.json）=====
+const BASE_OBSTACLES = [
+  { id: "raw_wh", name: "原料库", type: "warehouse", x: 2, y: 2, w: 6, h: 4, color: "#f59e0b" },
+  { id: "cnc1", name: "CNC-1", type: "machine", x: 12, y: 3, w: 4, h: 4, color: "#3b82f6" },
+  { id: "cnc2", name: "CNC-2", type: "machine", x: 12, y: 10, w: 4, h: 4, color: "#3b82f6" },
+  { id: "cnc3", name: "CNC-3", type: "machine", x: 20, y: 3, w: 4, h: 4, color: "#3b82f6" },
+  { id: "asm", name: "装配区", type: "station", x: 28, y: 8, w: 6, h: 6, color: "#ef4444" },
+  { id: "fin_wh", name: "成品库", type: "warehouse", x: 30, y: 18, w: 6, h: 4, color: "#10b981" },
+  { id: "charge", name: "充电桩", type: "charge", x: 2, y: 18, w: 3, h: 3, color: "#8b5cf6" }
+];
+const TEMP_OBS = { id: "tmp_block", name: "临时故障区", type: "fault", x: 17, y: 9, w: 2, h: 2, color: "#f87171" };
+const LAYOUT = {
+  grid: { cols: 40, rows: 24, cell: 1 },
+  obstacles: BASE_OBSTACLES.slice(),
+  waypoints: [
+    { id: "wp_raw", name: "原料库取料点", x: 9, y: 4 },
+    { id: "wp_cnc1", name: "CNC-1 上料点", x: 11, y: 4 },
+    { id: "wp_cnc2", name: "CNC-2 上料点", x: 11, y: 12 },
+    { id: "wp_asm", name: "装配区上料点", x: 27, y: 10 },
+    { id: "wp_fin", name: "成品库入库点", x: 29, y: 20 },
+    { id: "wp_charge", name: "充电桩", x: 6, y: 19 }
+  ],
+  journey: [
+    { wp: "wp_raw", action: "pickup", label: "原料库取料" },
+    { wp: "wp_cnc1", action: "deliver", label: "CNC-1 上料" },
+    { wp: "wp_cnc2", action: "deliver", label: "CNC-2 上料" },
+    { wp: "wp_asm", action: "deliver", label: "装配区合装" },
+    { wp: "wp_fin", action: "deliver", label: "成品库入库" },
+    { wp: "wp_charge", action: "charge", label: "回桩充电" }
+  ],
+  start: "wp_charge"
+};
+let tempObsOn = false;
+let BLOCKED = new Set();
+function rebuildBlocked() {
+  BLOCKED = new Set();
+  LAYOUT.obstacles.forEach(o => { for (let x = o.x; x < o.x + o.w; x++) for (let y = o.y; y < o.y + o.h; y++) BLOCKED.add(x + "," + y); });
+}
+rebuildBlocked();
+const WP = {};
+LAYOUT.waypoints.forEach(w => WP[w.id] = { x: w.x, y: w.y, name: w.name });
+const BEARING = { x: 31, y: 11 };
+
+// ===== A* =====
+function astar(start, goal) {
+  const key = (x, y) => x + "," + y;
+  const H = (x, y) => Math.abs(x - goal.x) + Math.abs(y - goal.y);
+  const g = new Map([[key(start.x, start.y), 0]]);
+  const f = new Map([[key(start.x, start.y), H(start.x, start.y)]]);
+  const parent = new Map();
+  const closed = new Set();
+  const open = [start];
+  const DIRS = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+  while (open.length) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) if ((f.get(key(open[i].x, open[i].y)) ?? 1e9) < (f.get(key(open[bi].x, open[bi].y)) ?? 1e9)) bi = i;
+    const cur = open.splice(bi, 1)[0];
+    const ck = key(cur.x, cur.y);
+    if (cur.x === goal.x && cur.y === goal.y) {
+      const path = []; let k = ck;
+      while (k) { const [x, y] = k.split(",").map(Number); path.push({ x, y }); k = parent.get(k); }
+      return path.reverse();
+    }
+    closed.add(ck);
+    for (const [dx, dy, cost] of DIRS) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= LAYOUT.grid.cols || ny >= LAYOUT.grid.rows) continue;
+      if (BLOCKED.has(key(nx, ny))) continue;
+      if (dx !== 0 && dy !== 0 && BLOCKED.has(key(cur.x + dx, cur.y)) && BLOCKED.has(key(cur.x, cur.y + dy))) continue;
+      const nk = key(nx, ny);
+      if (closed.has(nk)) continue;
+      const ng = (g.get(ck) ?? 1e9) + cost;
+      if (ng < (g.get(nk) ?? 1e9)) {
+        parent.set(nk, ck); g.set(nk, ng); f.set(nk, ng + H(nx, ny));
+        if (!open.some(o => o.x === nx && o.y === ny)) open.push({ x: nx, y: ny });
+      }
+    }
+  }
+  return null;
+}
+
+// ===== 状态 =====
+const CELL = 20;
+let legs = [], legIndex = 0, dist = 0, phase = "idle", timer = 0, running = false, speed = 2.5;
+let mat = { x: 0, y: 0 }, battery = 100, load = false;
+let startTime = null, totalDist = 0, totalSteps = 0;
+let alarmActive = false, speedMul = 1, currentTemp = null;
+const $ = id => document.getElementById(id);
+
+function buildLegs() {
+  legs = [];
+  let cur = WP[LAYOUT.start];
+  LAYOUT.journey.forEach(j => {
+    const goal = WP[j.wp];
+    const path = astar({ x: Math.round(cur.x), y: Math.round(cur.y) }, { x: goal.x, y: goal.y });
+    const cum = [0]; let total = 0;
+    if (path) for (let i = 0; i < path.length - 1; i++) { total += Math.hypot(path[i+1].x - path[i].x, path[i+1].y - path[i].y); cum.push(total); }
+    legs.push({ path: path || [], cum, total, goal });
+    cur = goal;
+  });
+}
+function rebuildRemainingLegs() {
+  const startPos = phase === "idle" ? { x: WP[LAYOUT.start].x, y: WP[LAYOUT.start].y } : { x: Math.round(mat.x), y: Math.round(mat.y) };
+  const newLegs = [];
+  let cur = startPos;
+  for (let i = legIndex; i < LAYOUT.journey.length; i++) {
+    const goal = WP[LAYOUT.journey[i].wp];
+    const path = astar({ x: Math.round(cur.x), y: Math.round(cur.y) }, { x: goal.x, y: goal.y });
+    const cum = [0]; let total = 0;
+    if (path) for (let k = 0; k < path.length - 1; k++) { total += Math.hypot(path[k+1].x - path[k].x, path[k+1].y - path[k].y); cum.push(total); }
+    newLegs.push({ path: path || [], cum, total, goal });
+    cur = goal;
+  }
+  legs = legs.slice(0, legIndex).concat(newLegs);
+  dist = 0;
+}
+function posAt(leg, d) {
+  const { path, cum } = leg;
+  for (let i = 0; i < cum.length - 1; i++) {
+    if (d <= cum[i+1]) {
+      const t = (d - cum[i]) / (cum[i+1] - cum[i] || 1);
+      return { x: path[i].x + (path[i+1].x - path[i].x) * t, y: path[i].y + (path[i+1].y - path[i].y) * t };
+    }
+  }
+  return path[path.length - 1];
+}
+function segIdx(leg, d) {
+  for (let i = 0; i < leg.cum.length - 1; i++) if (d <= leg.cum[i+1]) return i;
+  return Math.max(0, leg.cum.length - 2);
+}
+
+// ===== 管道编排（可点击跳转） =====
+const PIPE_STAGES = [
+  { id: "G1", name: "图纸与几何", artifact: "workshop.dxf", href: "g1.html" },
+  { id: "G2", name: "数据与网格", artifact: "layout.json", href: "g2.html" },
+  { id: "G3", name: "排查决策", artifact: "决策路径", href: "g3.html" },
+  { id: "G4", name: "通信与主题", artifact: "telemetry", href: "g4.html" },
+  { id: "G5", name: "集成与呈现", artifact: "仪表板", href: "g5.html" }
+];
+const pipeState = { G1: "done", G2: "done", G3: "idle", G4: "idle", G5: "active" };
+function renderPipe() {
+  const box = $("pipe"); box.innerHTML = "";
+  PIPE_STAGES.forEach((s, i) => {
+    if (i > 0) { const a = document.createElement("div"); a.className = "parrow"; a.textContent = "→"; box.appendChild(a); }
+    const d = document.createElement("a");
+    d.className = "stage " + pipeState[s.id];
+    d.href = s.href;
+    d.innerHTML = '<span class="dot"></span><div class="st-text"><b>' + s.id + " " + s.name + "</b><i>" + s.artifact + "</i></div>";
+    box.appendChild(d);
+  });
+}
+function pipeSet(id, st) { pipeState[id] = st; renderPipe(); }
+
+// ===== L1–L4 进化链徽章 =====
+const LEVELS = ["L1 数字镜像", "L2 数字影子", "L3 数字孪生", "L4 数字共生"];
+let curLevel = 2;
+function renderLevels(note) {
+  const box = $("levels");
+  box.innerHTML = LEVELS.map((n, i) => {
+    const lv = i + 1;
+    const cls = lv === curLevel ? "cur" : lv < curLevel ? "done" : "";
+    return '<span class="lv ' + cls + '">' + n + "</span>";
+  }).join("") + '<div class="lv-note">' + (note || "当前演示 = L2 数字影子：CAD + 实时传感器数据叠加（单向）。在线收到下行 cmd 并驱动动画 → 升 L3。") + "</div>";
+}
+function setLevel(n, note) { curLevel = n; renderLevels(note); }
+
+// ===== 行程时间轴 =====
+function renderTimeline() {
+  const box = $("timeline"); box.innerHTML = "";
+  LAYOUT.journey.forEach((j, i) => {
+    const done = i < legIndex, cur = i === legIndex && legIndex < LAYOUT.journey.length;
+    const d = document.createElement("div");
+    d.className = "tl-step" + (done ? " done" : cur ? " cur" : "");
+    d.innerHTML = '<div class="tl-top"><span class="tl-dot"></span><span class="tl-num">' + (i + 1) + "</span></div>" +
+      '<div class="tl-label">' + j.label + "</div>" +
+      '<div class="tl-wp">' + (WP[j.wp] ? WP[j.wp].name : j.wp) + "</div>";
+    box.appendChild(d);
+  });
+  $("journeyTag").textContent = Math.min(legIndex, LAYOUT.journey.length) + " / " + LAYOUT.journey.length;
+}
+
+// ===== MQTT（真实优先 + 自动回退） =====
+const TOPIC_TEL = "dt24/ws/mat1/telemetry";
+const TOPIC_CMD = "dt24/ws/mat1/cmd";
+const TOPIC_TEMP = "dt24/ws/mat1/temp";
+let mqttMode = "connecting", mqttClient = null, mqttCount = 0;
+function setMqttMode(m) {
+  mqttMode = m;
+  const txt = m === "online" ? "🟢 MQTT 在线" : m === "local" ? "🟡 本地模拟" : "⚪ 连接中…";
+  $("stMqtt").textContent = txt;
+  $("stMqtt").className = "val " + (m === "online" ? "ok" : m === "local" ? "warn" : "");
+  $("mqttTag").textContent = txt;
+}
+function connectMQTT() {
+  setMqttMode("connecting");
+  if (typeof mqtt === "undefined") { setMqttMode("local"); logEvent("mqtt.js 未加载 → 本地模拟"); return; }
+  let done = false;
+  const to = setTimeout(() => { if (!done) { done = true; setMqttMode("local"); logEvent("MQTT 超时(4s) → 本地模拟，演示不中断"); } }, 4000);
+  try {
+    mqttClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", { clientId: "dt24_" + Math.random().toString(16).slice(2), clean: true, reconnectPeriod: 0 });
+    mqttClient.on("connect", () => {
+      done = true; clearTimeout(to); setMqttMode("online");
+      mqttClient.subscribe(TOPIC_CMD); mqttClient.subscribe(TOPIC_TEMP);
+      logEvent("🟢 MQTT 已连接（订阅 cmd + temp）");
+      publish({ hello: "mat1" });
+    });
+    mqttClient.on("error", () => { if (!done) { done = true; clearTimeout(to); setMqttMode("local"); } });
+    mqttClient.on("close", () => { if (mqttMode === "online") setMqttMode("local"); });
+    mqttClient.on("message", (t, pg) => {
+      const raw = pg.toString();
+      logMQTT("SUB", t, raw);
+      if (t === TOPIC_TEMP) handleTempRaw(raw);
+      else if (t === TOPIC_CMD) handleCmdRaw(raw);
+    });
+  } catch (e) { done = true; clearTimeout(to); setMqttMode("local"); }
+}
+function publish(obj) {
+  const s = JSON.stringify(obj);
+  mqttCount++;
+  $("mqttCount").textContent = mqttCount;
+  $("mqttLast").textContent = s;
+  logMQTT("PUB", TOPIC_TEL, s);
+  if (mqttMode === "online" && mqttClient) mqttClient.publish(TOPIC_TEL, s);
+}
+function logMQTT(dir, topic, payload) {
+  logEvent('<span style="color:' + (dir === "PUB" ? "#60a5fa" : "#34d399") + '">[' + dir + "] " + topic + "</span> " + payload);
+}
+
+// ===== 温度 → 轴承变红（L2 数字影子） =====
+function handleTempRaw(raw) {
+  let obj;
+  try { obj = JSON.parse(raw); } catch (e) { logEvent("⚠ 坏温度数据（非 JSON）已忽略：" + raw.slice(0, 30)); return; }
+  const t = obj && obj.temp;
+  if (typeof t !== "number" || !Number.isFinite(t) || t < -50 || t > 300) { logEvent("⚠ 坏温度数据（类型/量程）已忽略：" + raw.slice(0, 30)); return; }
+  applyTemp(t, mqttMode === "online" ? "MQTT" : "本地传感器");
+}
+function applyTemp(t, source) {
+  currentTemp = t;
+  $("stTemp").textContent = t + " °C";
+  $("stTemp").className = "val " + (t > 82 ? "bad" : t > 80 ? "warn" : "ok");
+  if (t > 82 && !alarmActive) {
+    alarmActive = true; speedMul = 0.6;
+    $("stTempState").textContent = "🔴 报警（>82°C）";
+    $("stTempState").className = "val bad";
+    $("alarmBox").style.display = "block";
+    $("alarmBox").innerHTML = "🔴 <b>轴承超温报警</b> " + t + "°C（" + source + "）｜ ①报警：已记录并推送仪表板变红 ②定位：轴承=装配区 (31,11) ③预案：AGV 减速至 60% + 建议点检";
+    logEvent("🔴 报警三动作：记录 " + t + "°C / 定位 wp_asm(27,10) / 预案=AGV 减速绕行");
+  } else if (t > 80 && !alarmActive) {
+    $("stTempState").textContent = "🟡 预警（>80°C）";
+    $("stTempState").className = "val warn";
+    logEvent("🟡 预警：轴承 " + t + "°C 接近阈值，加密采样");
+  } else if (t <= 75 && alarmActive) {
+    alarmActive = false; speedMul = 1;
+    $("stTempState").textContent = "✔ 恢复正常";
+    $("stTempState").className = "val ok";
+    $("alarmBox").style.display = "none";
+    logEvent("✔ 温度回落 " + t + "°C（<75）→ 解除报警，AGV 恢复原速");
+  }
+}
+$("tempRange").oninput = () => { $("tempVal").textContent = $("tempRange").value; };
+$("btnTempPub").onclick = () => {
+  const t = +$("tempRange").value;
+  applyTemp(t, "本地传感器");
+  if (mqttMode === "online" && mqttClient) { mqttClient.publish(TOPIC_TEMP, JSON.stringify({ temp: t })); logMQTT("PUB", TOPIC_TEMP, '{"temp":' + t + "}"); }
+};
+$("btnTemp82").onclick = () => { $("tempRange").value = 82; $("tempVal").textContent = "82"; applyTemp(82, "本地传感器"); if (mqttMode === "online" && mqttClient) mqttClient.publish(TOPIC_TEMP, '{"temp":82}'); };
+
+// ===== cmd 反向控制（L3） =====
+function handleCmdRaw(raw) {
+  let obj;
+  try { obj = JSON.parse(raw); } catch (e) { logEvent("⚠ 坏 cmd 数据已忽略：" + raw.slice(0, 30)); return; }
+  if (!obj || typeof obj !== "object") { logEvent("⚠ 坏 cmd 数据已忽略"); return; }
+  if (obj.cmd === "pause") { running = false; $("btnStart").textContent = "继续"; logEvent("⬇ cmd pause → 动画暂停"); }
+  else if (obj.cmd === "resume") { start(); logEvent("⬇ cmd resume → 动画恢复"); }
+  else if (obj.cmd === "speed" && Number.isFinite(+obj.value)) { speed = Math.max(1, Math.min(8, +obj.value)); $("speed").value = speed; logEvent("⬇ cmd speed=" + speed); }
+  else if (obj.cmd === "reset") { reset(); logEvent("⬇ cmd reset → 已重置"); }
+  else { logEvent("⚠ 未知 cmd 已忽略：" + raw.slice(0, 30)); return; }
+  if (mqttMode === "online") setLevel(3, "在线收到下行 cmd 并驱动动画 → L3 数字孪生（数字空间反向控制物理设备）");
+}
+
+// ===== 临时障碍重规划 =====
+$("btnTempObs").onclick = () => {
+  tempObsOn = !tempObsOn;
+  LAYOUT.obstacles = tempObsOn ? BASE_OBSTACLES.concat([TEMP_OBS]) : BASE_OBSTACLES.slice();
+  rebuildBlocked();
+  rebuildRemainingLegs();
+  $("btnTempObs").textContent = tempObsOn ? "移除临时障碍" : "注入临时障碍";
+  if (tempObsOn) {
+    pipeSet("G3", "active");
+    logEvent("⚠ 临时故障区 (17,9) 注入 → A* 重规划：剩余行程绕开障碍（执行层避障）");
+  } else {
+    logEvent("✔ 临时障碍移除 → 恢复原路径");
+  }
+  render();
+};
+
+// ===== 演示循环 =====
+let last = performance.now();
+function tickLoop() {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  if (running) {
+    if (phase === "plan") { timer -= dt; if (timer <= 0) { phase = "move"; pipeSet("G3", "done"); pipeSet("G4", "active"); logEvent("决策路径确认，物料出发"); } }
+    else if (phase === "move") {
+      const leg = legs[legIndex];
+      const v = speed * speedMul;
+      dist += v * dt; totalDist += v * dt;
+      battery = Math.max(0, battery - v * dt * 0.15);
+      if (dist >= leg.total) { mat = { x: leg.goal.x, y: leg.goal.y }; arrive(); }
+      else mat = posAt(leg, dist);
+    }
+    else if (phase === "action") { timer -= dt; if (timer <= 0) finishAction(); }
+  }
+  render();
+}
+function arrive() { phase = "action"; timer = 1.0; pipeSet("G4", "done"); logEvent("到站：" + LAYOUT.journey[legIndex].label); }
+function finishAction() {
+  const j = LAYOUT.journey[legIndex];
+  if (j.action === "pickup") { load = true; logEvent("✔ 取料完成，物料载料"); }
+  if (j.action === "deliver" && j.wp === "wp_fin") { load = false; logEvent("✔ 入库完成，空载"); }
+  if (j.action === "charge") { battery = 100; logEvent("✔ 充电完成"); }
+  legIndex++;
+  if (legIndex >= legs.length) { phase = "done"; running = false; $("btnStart").textContent = "开始演示"; logEvent("🏁 全部流程完成"); }
+  else startLeg();
+  renderTimeline();
+}
+function startLeg() {
+  dist = 0; phase = "plan"; timer = 0.5;
+  const leg = legs[legIndex];
+  totalSteps += Math.max(0, leg.path.length - 1);
+  pipeSet("G3", "active");
+  logEvent("A* 状态搜索：目标「" + leg.goal.name + "」，共 " + Math.max(0, leg.path.length - 1) + " 步");
+  publish({ leg: legIndex, to: LAYOUT.journey[legIndex].wp, steps: Math.max(0, leg.path.length - 1) });
+  renderTimeline();
+}
+function start() {
+  if (phase === "done") reset();
+  running = true; $("btnStart").textContent = "暂停";
+  if (startTime === null) startTime = performance.now();
+  if (phase === "idle") startLeg();
+  logEvent("▶ 演示开始");
+}
+function reset() {
+  running = false; legIndex = 0; phase = "idle"; battery = 100; load = false; dist = 0;
+  startTime = null; totalDist = 0; totalSteps = 0;
+  mat = { x: WP[LAYOUT.start].x, y: WP[LAYOUT.start].y };
+  $("btnStart").textContent = "开始演示";
+  pipeState.G3 = "idle"; pipeState.G4 = "idle"; renderPipe();
+  buildLegs();
+  renderTimeline(); logEvent("↺ 已重置"); render();
+}
+function logEvent(msg) { $("elog").insertAdjacentHTML("afterbegin", '<div><span class="t">' + new Date().toLocaleTimeString() + "</span> " + msg + "</div>"); }
+
+// ===== 画布渲染 =====
+function render() {
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const W = LAYOUT.grid.cols * CELL, H = LAYOUT.grid.rows * CELL;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+  for (let x = 0; x <= LAYOUT.grid.cols; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, H); ctx.stroke(); }
+  for (let y = 0; y <= LAYOUT.grid.rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(W, y * CELL); ctx.stroke(); }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  LAYOUT.obstacles.forEach(o => {
+    const isTemp = o.id === "tmp_block";
+    ctx.fillStyle = o.color + (isTemp ? "66" : "33"); ctx.strokeStyle = o.color; ctx.lineWidth = 2;
+    if (isTemp) ctx.setLineDash([5, 4]);
+    ctx.fillRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
+    ctx.strokeRect(o.x * CELL, o.y * CELL, o.w * CELL, o.h * CELL);
+    ctx.setLineDash([]);
+    ctx.fillStyle = o.color; ctx.font = "bold 13px sans-serif";
+    ctx.fillText(o.name, (o.x + o.w / 2) * CELL, (o.y + o.h / 2) * CELL);
+  });
+  // 已完成段轨迹（淡绿）
+  for (let i = 0; i < legIndex; i++) {
+    const lp = legs[i].path;
+    if (!lp.length) continue;
+    ctx.strokeStyle = "rgba(52,211,153,0.30)"; ctx.lineWidth = 2; ctx.beginPath();
+    lp.forEach((p, j) => { const cx = (p.x + 0.5) * CELL, cy = (p.y + 0.5) * CELL; j ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); });
+    ctx.stroke();
+  }
+  // 当前段：剩余（青）+ 已走过（绿）
+  const leg = legs[legIndex];
+  if (leg && leg.path.length) {
+    const seg = segIdx(leg, dist);
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo((mat.x + 0.5) * CELL, (mat.y + 0.5) * CELL);
+    for (let i = seg + 1; i < leg.path.length; i++) ctx.lineTo((leg.path[i].x + 0.5) * CELL, (leg.path[i].y + 0.5) * CELL);
+    ctx.stroke();
+    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= seg; i++) { const cx = (leg.path[i].x + 0.5) * CELL, cy = (leg.path[i].y + 0.5) * CELL; i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); }
+    ctx.lineTo((mat.x + 0.5) * CELL, (mat.y + 0.5) * CELL);
+    ctx.stroke();
+  }
+  // 目标航点脉冲
+  if (legIndex < legs.length) {
+    const t = legs[legIndex].goal;
+    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc((t.x + 0.5) * CELL, (t.y + 0.5) * CELL, 8 + 3 * Math.sin(performance.now() / 200), 0, 7); ctx.stroke();
+  }
+  LAYOUT.waypoints.forEach(w => { ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc((w.x + 0.5) * CELL, (w.y + 0.5) * CELL, 3, 0, 7); ctx.fill(); });
+  // 轴承（装配区内）：正常紫 / 报警红 + 脉冲环
+  const bx = BEARING.x * CELL, by = BEARING.y * CELL;
+  if (alarmActive) {
+    ctx.strokeStyle = "#f87171"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(bx, by, 14 + 5 * Math.sin(performance.now() / 150), 0, 7); ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+  } else {
+    ctx.fillStyle = "#8b5cf6";
+  }
+  ctx.beginPath(); ctx.arc(bx, by, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(bx, by, 4, 0, 7); ctx.fill();
+  ctx.fillStyle = alarmActive ? "#f87171" : "#8b5cf6"; ctx.font = "bold 10px sans-serif";
+  ctx.fillText(alarmActive ? "轴承 🔴" + currentTemp + "°C" : "轴承", bx, by + 18);
+  // 物料
+  ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc((mat.x + 0.5) * CELL, (mat.y + 0.5) * CELL, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.fillText("物料", (mat.x + 0.5) * CELL, (mat.y + 0.5) * CELL);
+  // 状态面板
+  $("stTask").textContent = legIndex < LAYOUT.journey.length ? LAYOUT.journey[legIndex].label : "完成";
+  $("stPhase").textContent = { idle: "待命", plan: "搜索中", move: "移动中", action: "作业中", done: "已完成" }[phase];
+  $("stPos").textContent = "(" + mat.x.toFixed(1) + ", " + mat.y.toFixed(1) + ")";
+  $("stLoad").textContent = load ? "载料" : "空载";
+  $("stSpeed").textContent = (speed * speedMul).toFixed(1) + " 格/秒" + (speedMul < 1 ? "（预案减速）" : "");
+  const elapsed = startTime ? (performance.now() - startTime) / 1000 : 0;
+  $("stTime").textContent = elapsed.toFixed(1) + " 秒";
+  $("stDist").textContent = totalDist.toFixed(1) + " 格";
+  const prog = leg && leg.total > 0 ? Math.min(100, dist / leg.total * 100) : 0;
+  $("barProgress").style.width = prog + "%";
+  $("stProgress").textContent = prog.toFixed(0) + "%";
+  $("barBattery").style.width = battery + "%";
+  $("barBattery").style.background = battery > 50 ? "#34d399" : battery > 20 ? "#fbbf24" : "#f87171";
+  $("stBattery").textContent = battery.toFixed(0) + "%";
+  $("statLegs").textContent = Math.min(legIndex, LAYOUT.journey.length) + " / " + LAYOUT.journey.length;
+  $("statDist").textContent = totalDist.toFixed(1) + " 格";
+  $("statTime").textContent = elapsed.toFixed(1) + " 秒";
+  $("statSteps").textContent = totalSteps;
+}
+
+// ===== 初始化 =====
+buildLegs();
+mat = { x: WP[LAYOUT.start].x, y: WP[LAYOUT.start].y };
+$("btnStart").onclick = () => { if (running) { running = false; $("btnStart").textContent = "继续"; logEvent("⏸ 暂停"); } else start(); };
+$("btnStep").onclick = () => {
+  if (phase === "idle") { startLeg(); phase = "move"; }
+  else if (phase === "plan") phase = "move";
+  else if (phase === "move") { const leg = legs[legIndex]; dist = leg.total; mat = { x: leg.goal.x, y: leg.goal.y }; arrive(); }
+  else if (phase === "action") finishAction();
+  render();
+};
+$("btnReset").onclick = reset;
+$("speed").oninput = e => speed = +e.target.value;
+renderPipe();
+renderTimeline();
+renderLevels();
+setInterval(tickLoop, 50);
+connectMQTT();
+setTimeout(() => { if (phase === "idle") start(); }, 600);
+logEvent("系统就绪，0.6 秒后自动开始演示；MQTT 连接中…");
+render();
+</script>
+</body>
+</html>

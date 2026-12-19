@@ -1,94 +1,71 @@
-// A* 双算法模块
-// 1) astarGridPath：车间网格路径规划（地理路径，4 邻域，绕开 blocked 单元）
-// 2) astarSchedule：排产决策搜索（节点=排产状态，转移=工序分配，与 scripts/schedule_astar.py 同构）
-(function (global) {
-  function astarGridPath(layout, start, goal) {
-    const cols = layout.grid.cols, rows = layout.grid.rows;
-    const blocked = new Set(layout.blocked.map(function (b) { return b[0] + "," + b[1]; }));
-    const key = function (c, r) { return c + "," + r; };
-    if (blocked.has(key(start[0], start[1])) || blocked.has(key(goal[0], goal[1]))) return null;
-    if (start[0] === goal[0] && start[1] === goal[1]) return [start];
-    const h = function (c, r) { return Math.abs(c - goal[0]) + Math.abs(r - goal[1]); };
-    const open = [{ c: start[0], r: start[1], g: 0, f: h(start[0], start[1]), parent: null }];
-    const best = new Map();
-    best.set(key(start[0], start[1]), 0);
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    while (open.length) {
-      let bi = 0;
-      for (let i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
-      const cur = open.splice(bi, 1)[0];
-      if (cur.c === goal[0] && cur.r === goal[1]) {
-        const path = [];
-        let n = cur;
-        while (n) { path.push([n.c, n.r]); n = n.parent; }
-        return path.reverse();
+// ============================================================
+// astar.js —— A* 状态搜索算法（数字孪生车间 决策路径）
+// 在网格上从 start 走到 goal，避开 blocked 障碍格。
+// 支持 8 方向移动（斜走代价 √2），且不允许"穿墙角"。
+// ============================================================
+
+/**
+ * @param {object} opt
+ *  opt.cols, opt.rows      网格尺寸
+ *  opt.isBlocked(x,y)      返回 true 表示该格不可走
+ *  opt.start {x,y}         起点格
+ *  opt.goal  {x,y}         终点格
+ * @returns {Array<{x,y}>|null}  路径（含起终点），无解返回 null
+ */
+function astar(opt) {
+  const { cols, rows, isBlocked, start, goal } = opt;
+  const key = (x, y) => x + "," + y;
+  const H = (x, y) => Math.abs(x - goal.x) + Math.abs(y - goal.y); // 启发：曼哈顿
+
+  // gScore / fScore / parent / closed
+  const g = new Map([[key(start.x, start.y), 0]]);
+  const f = new Map([[key(start.x, start.y), H(start.x, start.y)]]);
+  const parent = new Map();
+  const closed = new Set();
+  // 开放列表（网格小，直接用数组线性取最小 f）
+  const open = [start];
+
+  const DIRS = [
+    [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+    [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2],
+  ];
+
+  while (open.length) {
+    // 取 f 最小
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) {
+      if ((f.get(key(open[i].x, open[i].y)) ?? 1e9) < (f.get(key(open[bi].x, open[bi].y)) ?? 1e9)) bi = i;
+    }
+    const cur = open.splice(bi, 1)[0];
+    const ck = key(cur.x, cur.y);
+
+    if (cur.x === goal.x && cur.y === goal.y) {
+      // 回溯路径：把 "x,y" 字符串还原成坐标对象
+      const path = [];
+      let k = ck;
+      while (k) { const [x, y] = k.split(",").map(Number); path.push({ x, y }); k = parent.get(k); }
+      return path.reverse();
+    }
+    closed.add(ck);
+
+    for (const [dx, dy, cost] of DIRS) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      if (isBlocked(nx, ny)) continue;
+      // 斜走时禁止穿过两个障碍之间的墙角
+      if (dx !== 0 && dy !== 0) {
+        if (isBlocked(cur.x + dx, cur.y) && isBlocked(cur.x, cur.y + dy)) continue;
       }
-      for (let d = 0; d < 4; d++) {
-        const nc = cur.c + dirs[d][0], nr = cur.r + dirs[d][1];
-        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-        if (blocked.has(key(nc, nr))) continue;
-        const ng = cur.g + 1, nk = key(nc, nr);
-        if (best.has(nk) && best.get(nk) <= ng) continue;
-        best.set(nk, ng);
-        open.push({ c: nc, r: nr, g: ng, f: ng + h(nc, nr), parent: cur });
+      const nk = key(nx, ny);
+      if (closed.has(nk)) continue;
+      const ng = (g.get(ck) ?? 1e9) + cost;
+      if (ng < (g.get(nk) ?? 1e9)) {
+        parent.set(nk, ck);
+        g.set(nk, ng);
+        f.set(nk, ng + H(nx, ny));
+        if (!open.some((o) => o.x === nx && o.y === ny)) open.push({ x: nx, y: ny });
       }
     }
-    return null;
   }
-
-  function astarSchedule(parts, switchCost) {
-    if (switchCost === undefined) switchCost = 2;
-    const routes = parts.map(function (p) { return p.route; });
-    const n = parts.length;
-    const goal = routes.map(function (r) { return r.length; });
-    const remainSum = function (prog) {
-      let s = 0;
-      for (let j = 0; j < n; j++) {
-        for (let k = prog[j]; k < routes[j].length; k++) s += routes[j][k].time;
-      }
-      return s;
-    };
-    const skey = function (st) { return st.prog.join(",") + "|" + (st.last || "-"); };
-    let counter = 0;
-    const startState = { prog: new Array(n).fill(0), last: null };
-    const open = [{ f: remainSum(startState.prog), tie: counter++, g: 0, state: startState, path: [] }];
-    const best = new Map();
-    let explored = 0;
-    while (open.length) {
-      let bi = 0;
-      for (let i = 1; i < open.length; i++) {
-        const a = open[i], b = open[bi];
-        if (a.f < b.f || (a.f === b.f && a.g < b.g)) bi = i;
-      }
-      const cur = open.splice(bi, 1)[0];
-      const sk = skey(cur.state);
-      if (best.has(sk)) continue;
-      best.set(sk, cur.g);
-      explored++;
-      let done = true;
-      for (let i = 0; i < n; i++) if (cur.state.prog[i] !== goal[i]) { done = false; break; }
-      if (done) {
-        return { makespan: cur.g, steps: cur.path, statesExplored: explored };
-      }
-      for (let i = 0; i < n; i++) {
-        const prog = cur.state.prog[i];
-        if (prog >= routes[i].length) continue;
-        const op = routes[i][prog];
-        const sw = (cur.state.last !== null && op.machine !== cur.state.last) ? switchCost : 0;
-        const add = op.time + sw;
-        const newProg = cur.state.prog.slice();
-        newProg[i] = prog + 1;
-        const newState = { prog: newProg, last: op.machine };
-        const nsk = skey(newState);
-        if (best.has(nsk)) continue;
-        const step = { partId: parts[i].id, partName: parts[i].name, op: op.op, machine: op.machine, time: op.time, switch: sw };
-        cur.path.push(step);
-        open.push({ f: cur.g + add + remainSum(newProg), tie: counter++, g: cur.g + add, state: newState, path: cur.path.slice() });
-        cur.path.pop();
-      }
-    }
-    return null;
-  }
-
-  global.AStar = { astarGridPath: astarGridPath, astarSchedule: astarSchedule };
-})(window);
+  return null; // 无解
+}
