@@ -133,6 +133,18 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
       </div>
     </div>
   </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="card">
+      <h3>A* 状态空间搜索树 <span class="tag">节点展开 · g/h/f 标注</span></h3>
+      <canvas id="treeCv" width="560" height="360"></canvas>
+      <div class="muted" style="margin-top:8px;font-size:12px;">根=初始排产状态（各零件进度0），边=一次工序-机台分配；节点标 g(已产生成本)/h(下界)/f=g+W·h。A* 沿 f 最小优先展开，直到目标（全部零件完成，h=0）。</div>
+    </div>
+    <div class="card">
+      <h3>优先级评分分解 <span class="tag">Score = α/Slack + β/时间 + γ·同型号</span></h3>
+      <canvas id="scoreCv" width="560" height="360"></canvas>
+      <div class="muted" style="margin-top:8px;font-size:12px;">老师公式：Slack=交期剩余−剩余加工；ProcessingTime=剩余加工；SameModel=与当前机台工装一致。A* 用该分数构造更准的启发函数 h，加速收敛。</div>
+    </div>
+  </div>
   <div class="card">
     <h3>展开日志 <span class="tag" id="logTag"></span></h3>
     <div class="log" id="log"></div>
@@ -419,9 +431,97 @@ function render() {
   }
 }
 
+// ===== 深入示意图：A* 状态空间搜索树 + 优先级评分分解 =====
+function drawTree() {
+  const cv = document.getElementById("treeCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("A* 状态空间搜索树 · 根=初始排产状态 · 边=工序-机台分配 · 节点标 g/h/f", 16, 20);
+  if (!steps.length) return;
+  const root = steps[0];
+  const ms = LAYOUT.obstacles.filter(o => Array.isArray(o.caps) && o.caps.length);
+  const kids = (root.children || []).slice().sort((a, b) => a.f - b.f).slice(0, 5);
+  const rx = cv.width / 2, ry = 78;
+  function node(x, y, label, g, h, f, hl) {
+    const col = hl ? "#fbbf24" : "#60a5fa";
+    const w = 84, hh = 46;
+    c.fillStyle = hl ? col + "30" : col + "14"; c.strokeStyle = col; c.lineWidth = hl ? 2.5 : 1.5;
+    c.beginPath();
+    c.moveTo(x - w / 2 + 6, y - hh / 2);
+    c.arcTo(x + w / 2, y - hh / 2, x + w / 2, y + hh / 2, 6);
+    c.arcTo(x + w / 2, y + hh / 2, x - w / 2, y + hh / 2, 6);
+    c.arcTo(x - w / 2, y + hh / 2, x - w / 2, y - hh / 2, 6);
+    c.arcTo(x - w / 2, y - hh / 2, x + w / 2, y - hh / 2, 6);
+    c.closePath(); c.fill(); c.stroke();
+    c.textAlign = "center";
+    c.fillStyle = "#e2e8f0"; c.font = "bold 10px sans-serif"; c.fillText(label, x, y - 12);
+    c.fillStyle = "#94a3b8"; c.font = "9px Consolas,monospace"; c.fillText("g" + g + " h" + h, x, y + 2);
+    c.fillStyle = hl ? "#fbbf24" : "#cbd5e1"; c.font = "bold 9.5px Consolas,monospace"; c.fillText("f=" + f, x, y + 15);
+  }
+  const n = kids.length;
+  const pos = kids.map((k, i) => ({ x: n === 1 ? rx : 70 + i * ((cv.width - 140) / Math.max(1, n - 1)), y: 215 }));
+  c.strokeStyle = "#334155"; c.lineWidth = 1.5;
+  pos.forEach(pp => { c.beginPath(); c.moveTo(rx, ry + 23); c.lineTo(pp.x, pp.y - 23); c.stroke(); });
+  node(rx, ry, "初始状态", 0, 0, root.f, true);
+  kids.forEach((k, i) => {
+    const m = ms[k.mi];
+    node(pos[i].x, pos[i].y, (m ? m.id : "?") + "·" + k.op, k.ng, k.f - k.ng, k.f, i === 0);
+  });
+  c.fillStyle = "#94a3b8"; c.font = "10.5px sans-serif"; c.textAlign = "center";
+  c.fillText("↑ 高亮 = f 最小 → A* 下一个展开的节点（优先扩展最有希望的状态）", cv.width / 2, 272);
+  c.fillText("目标 = 所有零件工序完成（h=0）· 沿 f=g+W·h 最小优先搜索", cv.width / 2, 292);
+  c.fillText("状态空间随 零件×工序×机台 增长（NP难）→ W>1 加权 或 限深 控制规模", cv.width / 2, 312);
+}
+function drawScore() {
+  const cv = document.getElementById("scoreCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("优先级评分分解 · Score = α/(Slack+ε) + β/(加工时间+ε) + γ·同型号", 16, 20);
+  const alpha = 1, beta = 1, gamma = 1, eps = 1;
+  const rows = BASE_PARTS.map(p => {
+    const rem = p.route.reduce((s, r) => s + r.proc, 0);
+    const slack = Math.max(1, p.due - rem);
+    const a = alpha / (slack + eps);
+    const b = beta / (rem + eps);
+    const g = gamma * (p.id === "B" ? 1 : 0);
+    return { id: p.id, name: p.name, due: p.due, rem, slack, a, b, g, total: a + b + g };
+  });
+  const maxT = Math.max.apply(null, rows.map(r => r.total));
+  const scale = (cv.width - 210) / maxT;
+  rows.forEach((r, i) => {
+    const y = 56 + i * 84;
+    c.fillStyle = "#e2e8f0"; c.font = "bold 12px sans-serif"; c.textAlign = "left";
+    c.fillText(r.id + " · " + r.name, 20, y);
+    c.fillStyle = "#64748b"; c.font = "10.5px sans-serif";
+    c.fillText("交期 " + r.due + " · 剩余加工 " + r.rem + " · Slack " + r.slack, 20, y + 18);
+    const barX = 20, barY = y + 30, barH = 22;
+    let x = barX;
+    [[r.a, "#f87171"], [r.b, "#fbbf24"], [r.g, "#34d399"]].forEach(seg => {
+      const w = seg[0] * scale;
+      if (w > 0.5) { c.fillStyle = seg[1]; c.fillRect(x, barY, w, barH); x += w; }
+    });
+    c.strokeStyle = "#334155"; c.lineWidth = 1; c.strokeRect(barX, barY, x - barX, barH);
+    c.fillStyle = "#cbd5e1"; c.font = "bold 11px Consolas,monospace"; c.textAlign = "left";
+    c.fillText("Score=" + r.total.toFixed(3), x + 8, barY + barH / 2);
+  });
+  const ly = 56 + rows.length * 84 + 2;
+  c.font = "10.5px sans-serif"; c.textAlign = "left";
+  [["#f87171", "α/Slack（交期越紧越大）"], ["#fbbf24", "β/加工时间（越短越优先）"], ["#34d399", "γ·同型号（减少换型）"]].forEach((lg, i) => {
+    const lx = 20 + i * 180;
+    c.fillStyle = lg[0]; c.fillRect(lx, ly, 12, 12);
+    c.fillStyle = "#94a3b8"; c.fillText(lg[1], lx + 18, ly + 6);
+  });
+  c.fillStyle = "#64748b"; c.font = "10.5px sans-serif"; c.textAlign = "left";
+  c.fillText("A* 不替代该分数，而用 Score 构造更准的启发函数 h(n) → 更快收敛到优排序（老师方案）", 20, ly + 28);
+}
+
 resetRun();
 baseline = metricsRow(run);
 runCompare();
+drawTree();
+drawScore();
 </script>
 </body>
 </html>

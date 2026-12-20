@@ -94,6 +94,11 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
       </div>
     </div>
   </div>
+
+  <div class="card">
+    <h3>数据字典 · Schema 流程图 <span class="tag">DXF 实体 → CSV 列 → layout.json 字段（字段级映射）</span></h3>
+    <canvas id="schemaCv" width="1160" height="370"></canvas>
+  </div>
 </main>
 <script>
 (function () {
@@ -409,6 +414,90 @@ function render() {
   ];
   stats.innerHTML = rows.map(r => '<div class="stat"><span class="k">' + r[0] + '</span><span class="val">' + r[1] + "</span></div>").join("");
 }
+
+// ===== 深入示意图：数据字典 Schema 流程（字段级映射） =====
+function schemaBox(c, x, y, w, h, title, col) {
+  c.fillStyle = col + "14"; c.strokeStyle = col; c.lineWidth = 2;
+  c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
+  c.fillStyle = col; c.font = "bold 13px sans-serif"; c.textAlign = "left"; c.textBaseline = "middle";
+  c.fillText(title, x + 14, y + 22);
+}
+function chip(c, x, y, w, text, col) {
+  c.fillStyle = col + "26"; c.strokeStyle = col; c.lineWidth = 1;
+  c.fillRect(x, y, w, 20); c.strokeRect(x, y, w, 20);
+  c.fillStyle = "#e2e8f0"; c.font = "11px Consolas,monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(text, x + w / 2, y + 10);
+}
+function schemaArrow(c, x1, x2, y, label1, label2) {
+  c.strokeStyle = "#475569"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 8, y); c.stroke();
+  c.fillStyle = "#475569"; c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 9, y - 5); c.lineTo(x2 - 9, y + 5); c.closePath(); c.fill();
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(label1, (x1 + x2) / 2, y - 16);
+  c.fillText(label2, (x1 + x2) / 2, y + 18);
+}
+function drawSchema() {
+  const cv = document.getElementById("schemaCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  const p = parseDXF(DXF_TEXT);
+  const nR = p.rects.length, nP = p.points.length, nB = rasterize(p.rects, COLS, ROWS).size;
+  c.fillStyle = "#64748b"; c.font = "12px sans-serif"; c.textAlign = "left";
+  c.fillText("数据字典 · DXF 实体 → CSV 列 → layout.json 字段（接口契约先行，每级可独立校验）", 30, 26);
+  // ① DXF
+  schemaBox(c, 30, 50, 320, 250, "① DXF 实体流 · workshop.dxf", "#60a5fa");
+  c.fillStyle = "#cbd5e1"; c.font = "11px Consolas,monospace"; c.textAlign = "left";
+  c.fillText("ENT RECT id=cnc1 name=CNC-1", 46, 84);
+  c.fillText("  type=machine x=12 y=3 w=4 h=4", 46, 102);
+  c.fillText("ENT POINT id=wp_raw name=原料库取料点", 46, 126);
+  c.fillText("  x=9 y=4", 46, 144);
+  ["id", "name", "type", "x", "y", "w", "h"].forEach((f, i) => chip(c, 46 + (i % 4) * 72, 166 + Math.floor(i / 4) * 28, 64, f, "#60a5fa"));
+  c.fillStyle = "#64748b"; c.font = "10.5px sans-serif";
+  c.fillText("实体属性 = 键值对（key=value）", 46, 240);
+  c.fillText("RECT→设备轮廓 · POINT→航点", 46, 258);
+  c.fillText("共 " + nR + " RECT + " + nP + " POINT = " + (nR + nP) + " 实体", 46, 276);
+  // 箭头1
+  schemaArrow(c, 350, 410, 175, "正则解析", "key=value → 列");
+  // ② CSV
+  schemaBox(c, 410, 50, 290, 250, "② CSV · workshop.csv", "#a78bfa");
+  c.fillStyle = "#cbd5e1"; c.font = "11px Consolas,monospace"; c.textAlign = "left";
+  c.fillText("id,name,type,x,y,w,h", 426, 86);
+  c.strokeStyle = "#334155"; c.lineWidth = 1; c.beginPath(); c.moveTo(426, 96); c.lineTo(684, 96); c.stroke();
+  c.fillText("cnc1,CNC-1,machine,12,3,4,4", 426, 112);
+  c.fillText("wp_raw,原料库取料点,point,9,4,,", 426, 130);
+  c.fillStyle = "#64748b"; c.font = "10.5px sans-serif";
+  c.fillText("规整表格 · 人与脚本都可读", 426, 160);
+  c.fillText("航点行 w/h 留空", 426, 178);
+  c.fillText((nR + nP) + " 数据行 + 1 表头", 426, 196);
+  c.fillStyle = "#34d399";
+  c.fillText("✔ 便于抽查与 diff", 426, 224);
+  // 箭头2
+  schemaArrow(c, 700, 760, 175, "光栅化 + 组装", "矩形 → blocked 格");
+  // ③ JSON
+  schemaBox(c, 760, 50, 370, 250, "③ layout.json · 接口契约", "#34d399");
+  const fields = [
+    ["grid", "{cols:" + COLS + ", rows:" + ROWS + ", cell:1}"],
+    ["obstacles", "[" + nR + "] ← RECT 实体"],
+    ["waypoints", "[" + nP + "] ← POINT 实体"],
+    ["journey", "[6] ← 固定工艺顺序"],
+    ["blocked", "[" + nB + "] ← 矩形光栅化"],
+    ["bom", "[" + BOM.length + "] ← 项目二物料清单"],
+    ["start", '"wp_charge"'],
+  ];
+  fields.forEach((f, i) => {
+    const y = 84 + i * 26;
+    c.fillStyle = "#34d399"; c.font = "bold 11.5px Consolas,monospace"; c.textAlign = "left";
+    c.fillText(f[0], 778, y);
+    c.fillStyle = "#cbd5e1"; c.font = "11px Consolas,monospace";
+    c.fillText(f[1], 868, y);
+  });
+  // 底部映射
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText('关键映射：x/y/w/h → obstacles[] 与 blocked 格 · type → 分区颜色 · quantity 必须为 number（字符串 "20" → 管道断裂，见健康检查）', 30, 330);
+  c.fillStyle = "#94a3b8"; c.font = "11px sans-serif";
+  c.fillText("契约第 1 天冻结 → 寻路(G3)、仪表板(G5)、MQTT(G4) 各做各的、不互相等", 30, 352);
+}
+drawSchema();
 
 // ---------- 初始化：解析 DXF ----------
 (function init() {

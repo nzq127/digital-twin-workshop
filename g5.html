@@ -96,7 +96,15 @@ input[type=range] { accent-color:#2563eb; }
   <div class="layout">
     <div class="col">
       <div class="card">
-        <h3>车间画布 <span class="tag">A* 决策路径 · 物料平滑移动 · 轴承超温变红</span></h3>
+        <h3>系统架构 · 数据四层管道 <span class="tag">接口契约先行 · 每层可独立校验</span></h3>
+        <canvas id="archCv" width="760" height="210"></canvas>
+      </div>
+      <div class="card">
+        <h3>端到端业务闭环 <span class="tag">订单 → 仪表板 → 订单</span></h3>
+        <canvas id="loopCv" width="760" height="250"></canvas>
+      </div>
+      <div class="card">
+        <h3>执行层 · AGV 路径演示 <span class="tag">A* 决策路径 · 物料平滑移动 · 轴承超温变红</span></h3>
         <canvas id="cv" width="800" height="480"></canvas>
         <div class="controls">
           <button class="btn primary" id="btnStart">开始演示</button>
@@ -631,6 +639,78 @@ function render() {
   $("statSteps").textContent = totalSteps;
 }
 
+// ===== 深入示意图：系统架构 + 业务闭环 =====
+function diaRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function diaBox(c, cx, cy, w, h, color, title, sub) {
+  c.fillStyle = color + "22"; c.strokeStyle = color; c.lineWidth = 2;
+  diaRR(c, cx - w / 2, cy - h / 2, w, h, 10); c.fill(); c.stroke();
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = color; c.font = "bold 13px sans-serif"; c.fillText(title, cx, cy - 9);
+  c.fillStyle = "#cbd5e1"; c.font = "10.5px sans-serif"; c.fillText(sub, cx, cy + 10);
+}
+function diaArrowH(c, x1, x2, y, color) {
+  const dir = x2 > x1 ? 1 : -1;
+  c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 7 * dir, y); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 8 * dir, y - 4.5); c.lineTo(x2 - 8 * dir, y + 4.5); c.closePath(); c.fill();
+}
+function diaArrowV(c, x, y1, y2, color) {
+  const dir = y2 > y1 ? 1 : -1;
+  c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y1); c.lineTo(x, y2 - 7 * dir); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.moveTo(x, y2); c.lineTo(x - 4.5, y2 - 8 * dir); c.lineTo(x + 4.5, y2 - 8 * dir); c.closePath(); c.fill();
+}
+function drawArchitecture() {
+  const cv = $("archCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("四层管道：DXF → CSV → JSON → MQTT → Dashboard（接口契约先行，各层独立校验）", 20, 28);
+  const stages = [
+    { n: "图纸层", f: "workshop.dxf", t: "ezdxf 绘制", col: "#60a5fa" },
+    { n: "提取层", f: "workshop.csv", t: "坐标/障碍提取", col: "#a78bfa" },
+    { n: "数据层", f: "layout.json", t: "网格/航点契约", col: "#34d399" },
+    { n: "通信层", f: "MQTT", t: "telemetry/cmd/temp", col: "#fbbf24" },
+    { n: "呈现层", f: "Dashboard", t: "Canvas 渲染", col: "#f472b6" },
+  ];
+  const bw = 128, gap = 24, x0 = 20, y = 60, bh = 92;
+  stages.forEach((s, i) => {
+    const x = x0 + i * (bw + gap);
+    c.fillStyle = s.col + "22"; c.strokeStyle = s.col; c.lineWidth = 2;
+    diaRR(c, x, y, bw, bh, 10); c.fill(); c.stroke();
+    c.textAlign = "center";
+    c.fillStyle = s.col; c.font = "bold 13px sans-serif"; c.fillText(s.n, x + bw / 2, y + 20);
+    c.fillStyle = "#e2e8f0"; c.font = "bold 12px Consolas,monospace"; c.fillText(s.f, x + bw / 2, y + 45);
+    c.fillStyle = "#94a3b8"; c.font = "10.5px sans-serif"; c.fillText(s.t, x + bw / 2, y + 69);
+    if (i < stages.length - 1) diaArrowH(c, x + bw + 3, x + bw + gap - 3, y + bh / 2, "#475569");
+  });
+  c.fillStyle = "#22d3ee"; c.font = "11px sans-serif"; c.textAlign = "left";
+  c.fillText("＋ A* 排产决策：layout.json → 加工优先级顺序（决策路径）→ 驱动执行层 AGV 取料/加工/合装", 20, cv.height - 18);
+}
+function drawDataLoop() {
+  const cv = $("loopCv"), c = cv.getContext("2d");
+  c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = "#0f172a"; c.fillRect(0, 0, cv.width, cv.height);
+  c.textBaseline = "middle";
+  c.fillStyle = "#64748b"; c.font = "11.5px sans-serif"; c.textAlign = "left";
+  c.fillText("端到端闭环：MES 订单驱动齿轮箱参数化 → A* 排产 → 车间执行 → MQTT 上报 → 仪表板呈现 → 新订单", 20, 24);
+  const bw = 168, bh = 56;
+  const N = {
+    order: { cx: 110, cy: 84, col: "#60a5fa", t: "订单", s: "MES JSON 参数" },
+    param: { cx: 390, cy: 84, col: "#34d399", t: "齿轮箱参数化", s: "m/z→d/da/df·BOM" },
+    sched: { cx: 650, cy: 84, col: "#22d3ee", t: "A* 排产", s: "加工优先级顺序" },
+    exec: { cx: 650, cy: 200, col: "#fbbf24", t: "车间执行", s: "取料→加工→合装→入库" },
+    tel: { cx: 390, cy: 200, col: "#a78bfa", t: "telemetry", s: "MQTT 状态上报" },
+    dash: { cx: 110, cy: 200, col: "#f472b6", t: "仪表板", s: "Canvas 可视化" },
+  };
+  diaArrowH(c, N.order.cx + bw / 2 + 3, N.param.cx - bw / 2 - 3, 84, "#475569");
+  diaArrowH(c, N.param.cx + bw / 2 + 3, N.sched.cx - bw / 2 - 3, 84, "#475569");
+  diaArrowV(c, 650, N.sched.cy + bh / 2 + 3, N.exec.cy - bh / 2 - 3, "#475569");
+  diaArrowH(c, N.exec.cx - bw / 2 - 3, N.tel.cx + bw / 2 + 3, 200, "#475569");
+  diaArrowH(c, N.tel.cx - bw / 2 - 3, N.dash.cx + bw / 2 + 3, 200, "#475569");
+  diaArrowV(c, 110, N.dash.cy - bh / 2 - 3, N.order.cy + bh / 2 + 3, "#475569");
+  Object.keys(N).forEach(k => { const n = N[k]; diaBox(c, n.cx, n.cy, bw, bh, n.col, n.t, n.s); });
+  c.fillStyle = "#64748b"; c.font = "10.5px sans-serif"; c.textAlign = "left";
+  c.fillText("反馈 / 新订单", 122, 143);
+}
+
 // ===== 初始化 =====
 buildLegs();
 mat = { x: WP[LAYOUT.start].x, y: WP[LAYOUT.start].y };
@@ -647,6 +727,8 @@ $("speed").oninput = e => speed = +e.target.value;
 renderPipe();
 renderTimeline();
 renderLevels();
+drawArchitecture();
+drawDataLoop();
 setInterval(tickLoop, 50);
 connectMQTT();
 setTimeout(() => { if (phase === "idle") start(); }, 600);
