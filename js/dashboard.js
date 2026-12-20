@@ -492,7 +492,14 @@
 
   // ---------- 初始化 ----------
   async function init() {
-    await loadAll();
+    try {
+      await loadAll();
+    } catch (err) {
+      $("orderCard").innerHTML = '<b style="color:#ff3b30">⚠ 数据加载失败：' + err.message + "</b><br>你很可能<b>直接双击</b>打开了 index.html（地址栏是 file:///…），浏览器会拦截 fetch。<br><br>正确打开方式：<br>① <b>http://localhost:8001/</b>（本地服务器已在运行）<br>② 或先运行 <b>python -m http.server 8001</b> 再访问该地址<br>③ 部署后为 GitHub Pages 链接";
+      $("phaseLabel").textContent = "加载失败（需 HTTP 服务）";
+      $("schedSummary").innerHTML = '<span style="color:#ff3b30">数据未加载，说明见「MES 订单」卡片</span>';
+      return;
+    }
     state.agv = state.layout.waypoints.home.slice();
     state.agvCell = cellOf(state.agv[0], state.agv[1]);
     state.liveResult = AStar.astarSchedule(state.routes.parts, state.routes.switchCost);
