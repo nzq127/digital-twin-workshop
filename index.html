@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>数字孪生车间 · 路径规划仪表板</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:,">
 </head>
 <body>
 <header>
@@ -14,37 +15,182 @@
     <span id="modeBadge" class="badge">模式：本地模拟</span>
   </div>
 </header>
+
+<section class="session-bar">
+  <div class="session-controls">
+    <span class="sb-label">启动 / 停止仿真会话</span>
+    <button id="btnSessionStart" class="btn-ok">启动仿真会话</button>
+    <button id="btnSessionStop">停止会话</button>
+    <button id="btnSessionReset">重置</button>
+    <label class="sb-field">目标设备
+      <select id="alarmDevice">
+        <option>CNC_01</option><option>CNC_02</option><option>CNC_03</option><option>CNC_04</option>
+        <option>CMM_01</option><option>RAW_BUFFER</option><option>FINISHED_CONVEYOR</option>
+      </select>
+    </label>
+    <label class="sb-field">告警类型
+      <select id="alarmType">
+        <option value="temp">超温 TEMPERATURE_OVERLIMIT</option>
+        <option value="vib">振动超限 VIBRATION_OVERLIMIT</option>
+      </select>
+    </label>
+    <button id="btnTriggerAlarm" class="btn-danger">手动触发告警</button>
+  </div>
+  <div class="session-thresholds">
+    <label class="sb-field">阈值 温度报警 <input id="tempThreshold" type="range" min="60" max="100" value="80"><b id="tempThresholdVal">80 °C</b></label>
+    <label class="sb-field">阈值 振动报警 <input id="vibThreshold" type="range" min="3" max="12" value="7"><b id="vibThresholdVal">7 mm/s</b></label>
+  </div>
+  <div id="sessionStatus" class="session-status">仿真会话未启动</div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="tab active">概览与设备状态</button>
+  <button data-tab="tasks" class="tab">任务与路径</button>
+  <button data-tab="trends" class="tab">传感器趋势</button>
+  <button data-tab="alarms" class="tab">告警与重规划日志</button>
+  <button data-tab="verify" class="tab">验证证据</button>
+  <button data-tab="parametric" class="tab">图形生成（参数化）</button>
+  <button data-tab="aroute" class="tab">A* 工艺路线 / 加工顺序</button>
+  <button data-tab="team" class="tab">团队分工 / 5 人</button>
+</nav>
+
 <main>
-  <section class="panel panel-map">
-    <h2>车间布局与 AGV 路径（A* 网格路径规划）</h2>
-    <canvas id="mapCanvas" width="900" height="600"></canvas>
-    <div class="controls">
-      <button id="btnStart">开始</button>
-      <button id="btnPause">暂停</button>
-      <button id="btnReset">重置</button>
-      <label>速度 <input id="speedRange" type="range" min="0.5" max="4" step="0.5" value="1"></label>
-      <span id="phaseLabel" class="phase">待机</span>
+  <div class="tab-content" id="tab-overview">
+    <div class="twin-top">
+      <div class="twin-level">
+        <span class="tl-label">数字孪生等级</span>
+        <span class="tl-badge" data-lv="0">L0 静态</span>
+        <span class="tl-badge" data-lv="1">L1 影子</span>
+        <span class="tl-badge" data-lv="2">L2 孪生</span>
+        <span class="tl-badge" data-lv="3">L3 预测</span>
+        <span class="tl-badge" data-lv="4">L4 自治</span>
+        <span class="tl-current" id="twinLevelNow">当前 L0</span>
+      </div>
+      <div class="digital-thread" id="digitalThread">
+        <span class="dt-label">数字主线</span>
+        <span class="dt-stage" data-stage="order">订单</span><span class="dt-arrow">→</span>
+        <span class="dt-stage" data-stage="cad">CAD参数化</span><span class="dt-arrow">→</span>
+        <span class="dt-stage" data-stage="schedule">A*排产</span><span class="dt-arrow">→</span>
+        <span class="dt-stage" data-stage="exec">车间执行</span><span class="dt-arrow">→</span>
+        <span class="dt-stage" data-stage="telemetry">MQTT遥测</span><span class="dt-arrow">→</span>
+        <span class="dt-stage" data-stage="dash">仪表板</span>
+      </div>
     </div>
-  </section>
-  <aside class="panel-col">
+    <div class="stats-row" id="statsRow">
+      <div class="stat"><span class="k">任务数</span><span class="v" id="statTasks">0</span></div>
+      <div class="stat"><span class="k">故障/已处理设备</span><span class="v" id="statFaults">0</span></div>
+      <div class="stat"><span class="k">告警事件</span><span class="v" id="statAlarms">0</span></div>
+      <div class="stat"><span class="k">重规划事件</span><span class="v" id="statReplans">0</span></div>
+      <div class="stat"><span class="k">阈值 温度报警</span><span class="v" id="statTempTh">80 °C</span></div>
+      <div class="stat"><span class="k">阈值 振动报警</span><span class="v" id="statVibTh">7 mm/s</span></div>
+      <div class="stat"><span class="k">机器人位姿</span><span class="v" id="robotPose">x=--, y=--</span></div>
+      <div class="stat"><span class="k">已重规划路径</span><span class="v" id="statReplanned">0</span></div>
+    </div>
+    <div class="kpi-row" id="kpiRow">
+      <div class="kpi"><span class="k">makespan</span><span class="v" id="kpiMakespan">--</span><canvas class="spark" id="sparkMakespan" width="120" height="26"></canvas></div>
+      <div class="kpi"><span class="k">设备利用率 OEE</span><span class="v" id="kpiOee">--</span><canvas class="spark" id="sparkOee" width="120" height="26"></canvas></div>
+      <div class="kpi"><span class="k">能耗 kW</span><span class="v" id="kpiEnergy">--</span><canvas class="spark" id="sparkEnergy" width="120" height="26"></canvas></div>
+      <div class="kpi"><span class="k">延误率</span><span class="v" id="kpiDelay">--</span><canvas class="spark" id="sparkDelay" width="120" height="26"></canvas></div>
+      <div class="kpi"><span class="k">良率</span><span class="v" id="kpiYield">--</span><canvas class="spark" id="sparkYield" width="120" height="26"></canvas></div>
+    </div>
+    <div class="device-grid" id="deviceGrid"></div>
+    <div class="dash-layout">
+      <section class="panel panel-map">
+        <h2>车间布局与 AGV 路径（A* 网格路径规划）</h2>
+        <canvas id="mapCanvas" width="900" height="600"></canvas>
+        <div class="controls">
+          <button id="btnStart">开始</button>
+          <button id="btnPause">暂停</button>
+          <button id="btnReset">重置</button>
+          <label>速度 <input id="speedRange" type="range" min="0.5" max="4" step="0.5" value="1"></label>
+          <span id="phaseLabel" class="phase">待机</span>
+        </div>
+      </section>
+      <aside class="panel-col">
+        <section class="panel">
+          <h2>MES 订单与齿轮箱参数（项目二）</h2>
+          <div id="orderCard" class="card">加载中…</div>
+          <canvas id="gearboxCanvas" width="420" height="250"></canvas>
+        </section>
+        <section class="panel">
+          <h2>A* 排产决策（决策路径）</h2>
+          <div id="schedSummary" class="card"></div>
+          <ol id="schedList" class="sched-list"></ol>
+        </section>
+        <section class="panel">
+          <h2>遥测与报警</h2>
+          <div id="tempCard" class="card"></div>
+          <ul id="alarmList" class="alarm-list"></ul>
+          <ul id="telemetryList" class="log-list"></ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-tasks" hidden>
     <section class="panel">
-      <h2>MES 订单与齿轮箱参数（项目二）</h2>
-      <div id="orderCard" class="card">加载中…</div>
-      <canvas id="gearboxCanvas" width="420" height="250"></canvas>
+      <h2>当前任务与路径</h2>
+      <div id="taskInfo" class="card">启动仿真会话或点击「开始」后，这里显示当前任务、阶段与 A* 路径信息。</div>
     </section>
     <section class="panel">
-      <h2>A* 排产决策（决策路径）</h2>
-      <div id="schedSummary" class="card"></div>
-      <ol id="schedList" class="sched-list"></ol>
+      <h2>加工任务序列（A* 决策路径）</h2>
+      <ol id="taskScheduleList" class="sched-list"></ol>
+      <div class="card muted">工序与机台分配来自 A* 排产决策，与概览页「A* 排产决策」同源；当前工序高亮。</div>
     </section>
+  </div>
+
+  <div class="tab-content" id="tab-trends" hidden>
     <section class="panel">
-      <h2>遥测与报警</h2>
-      <div id="tempCard" class="card"></div>
-      <ul id="alarmList" class="alarm-list"></ul>
-      <ul id="telemetryList" class="log-list"></ul>
+      <h2>传感器趋势 · 各设备温度</h2>
+      <canvas id="trendCv" width="1100" height="360"></canvas>
+      <div class="card muted">各设备温度随时间变化，红色虚线为温度阈值；超过阈值触发报警并计入重规划事件。</div>
     </section>
-  </aside>
+  </div>
+
+  <div class="tab-content" id="tab-alarms" hidden>
+    <section class="panel">
+      <h2>告警与重规划日志</h2>
+      <div class="alarm-summary">
+        <span>告警事件：<b id="alarmTabCount">0</b></span>
+        <span>重规划事件：<b id="replanTabCount">0</b></span>
+        <span>故障处理：<b id="faultTabCount">0</b></span>
+      </div>
+      <ul id="eventLog" class="log-list tall"></ul>
+      <div class="card muted">启动仿真会话或触发告警后，这里记录告警与重规划事件；设备超阈值会自动触发重规划并计入日志。</div>
+    </section>
+  </div>
+
+  <div class="tab-content" id="tab-verify" hidden>
+    <section class="panel">
+      <h2>验证证据 · 四道防线</h2>
+      <div id="verifyPanel" class="card">运行 <b>Python_Scripts/tests/</b> 四道防线测试（语法 / 类型 / 边界值 / 抽查）查看结果，详见 G3 与提交报告。</div>
+    </section>
+  </div>
+
+  <div class="tab-content" id="tab-parametric" hidden>
+    <section class="panel">
+      <h2>图形生成（参数化）· G1 图纸与几何</h2>
+      <div class="card muted">下方嵌入 G1 完整演示：车间布局可拖拽校验、齿轮参数化滑杆（m/z 联动 d/da/df）、装配爆炸图、齿轮啮合剖视、紧固件三视图尺寸标注。</div>
+      <iframe class="embed-frame" src="g1.html" title="G1 图纸与几何"</iframe>
+    </section>
+  </div>
+
+  <div class="tab-content" id="tab-aroute" hidden>
+    <section class="panel">
+      <h2>A* 工艺路线 / 加工顺序 · G3 排序决策与算法</h2>
+      <div id="arouteSummary" class="card">加载中…</div>
+      <iframe class="embed-frame" src="g3.html" title="G3 排查决策与算法"</iframe>
+    </section>
+  </div>
+
+  <div class="tab-content" id="tab-team" hidden>
+    <section class="panel">
+      <h2>团队分工 / 5 人（一人一岗 · 职责互斥）</h2>
+      <div id="teamPanel" class="card"></div>
+    </section>
+  </div>
 </main>
+
 <footer>项目三 · 数字孪生车间（整合项目一紧固件库 + 项目二齿轮箱参数化）· W14 Capstone · 团队页面：<a href="g1.html">G1</a> · <a href="g2.html">G2</a> · <a href="g3.html">G3</a> · <a href="g4.html">G4</a> · <a href="g5.html">G5</a></footer>
 <script src="js/mqtt.min.js"></script>
 <script src="js/astar_dashboard.js"></script>

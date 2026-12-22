@@ -122,3 +122,83 @@ footer a:hover { text-decoration: underline; }
   main { flex-direction: column; }
   .panel-col { width: 100%; }
 }
+
+/* ---- 运维控制台（参考架构 Step 1） ---- */
+main { display: block; padding: 0; }
+.session-bar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--panel);
+}
+.session-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sb-label { font-size: 12.5px; color: var(--muted); }
+.sb-field { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.sb-field select { background: #1b2a44; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12.5px; }
+.session-thresholds { display: flex; gap: 14px; flex-wrap: wrap; }
+.session-status { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+.session-status.ok { color: var(--ok); }
+.btn-ok { border-color: var(--ok); color: var(--ok); }
+.btn-danger { border-color: var(--danger); color: #ff8a80; background: rgba(255, 59, 48, 0.12); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
+.tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 8px 8px 0 0; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+.tab.active { color: var(--text); border-color: var(--accent); background: #16233a; }
+.tab-content { padding: 14px 20px; }
+.tab-content[hidden] { display: none; }
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; min-width: 130px; }
+.stat .k { display: block; font-size: 11px; color: var(--muted); }
+.stat .v { display: block; font-size: 16px; font-weight: 600; color: var(--text); margin-top: 2px; }
+.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.device-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.device-card.alarm { border-color: var(--danger); }
+.device-card .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.device-card .head b { color: #60a5fa; font-size: 13px; }
+.dev-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.dev-badge.ok { color: var(--ok); border-color: var(--ok); }
+.dev-badge.bad { color: #ff8a80; border-color: var(--danger); background: rgba(255, 59, 48, 0.12); }
+.device-card .metric { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.device-card .metric b { color: var(--text); }
+.dash-layout { display: flex; gap: 14px; align-items: flex-start; }
+.log-list.tall { max-height: 460px; }
+#trendCv { width: 100%; height: auto; border-radius: 6px; background: #0d1420; }
+.muted { color: var(--muted); }
+.tab-content a { color: var(--accent); }
+@media (max-width: 1100px) { .dash-layout { flex-direction: column; } .panel-col { width: 100%; } }
+
+/* ---- Step 2 加分点 ---- */
+@keyframes pulse { 50% { opacity: 0.4; } }
+.twin-top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.twin-level { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tl-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.tl-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.tl-badge.on { color: #0a0f1a; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.tl-current { font-size: 12px; color: var(--accent); margin-left: 6px; font-weight: 600; }
+.digital-thread { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dt-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.dt-stage { font-size: 11.5px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); }
+.dt-stage.done { color: var(--ok); border-color: var(--ok); }
+.dt-stage.active { color: #0a0f1a; background: var(--warn); border-color: var(--warn); animation: pulse 1s infinite; }
+.dt-arrow { color: var(--muted); font-size: 12px; }
+.kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 150px; }
+.kpi .k { display: block; font-size: 11px; color: var(--muted); }
+.kpi .v { display: block; font-size: 17px; font-weight: 600; color: var(--accent); margin: 2px 0; }
+.kpi .spark { display: block; width: 120px; height: 26px; }
+.dev-badge.warn { color: var(--warn); border-color: var(--warn); background: rgba(245, 158, 11, 0.12); }
+.device-card.replanning { border-color: var(--warn); animation: replanPulse 0.8s infinite; }
+.replan-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); background: rgba(245, 158, 11, 0.12); }
+@keyframes replanPulse { 50% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); } }
+.verify-list { list-style: none; font-size: 13px; margin-top: 8px; }
+.verify-list li { padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; background: rgba(52, 211, 153, 0.08); border-left: 3px solid var(--ok); color: var(--text); }
+.verify-list li b { color: var(--ok); }
+
+/* ---- 修复批次：嵌入框 / 团队分工表 / 告警计数 ---- */
+.embed-frame { width: 100%; height: 760px; border: 1px solid var(--border); border-radius: 8px; background: #0d1420; margin-top: 10px; }
+.team-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.team-table th, .team-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+.team-table th { background: #16233a; color: var(--accent); font-weight: 600; }
+.team-table td.gcode { color: #60a5fa; font-weight: 600; white-space: nowrap; }
+.team-table .role { color: var(--text); font-weight: 600; }
+.team-table .muted { color: var(--muted); }
+.team-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.alarm-summary { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.alarm-summary b { color: var(--warn); font-size: 15px; }
