@@ -1,3 +1,29 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Kilo / 编辑器
 .kilo/
+.kilocode/
+.vscode/
+.idea/
+
+# 系统 / 杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.bak
+*.tmp
+
+# 构建产物（提交 ZIP 由脚本生成，不入库）
+Capstone_submission.zip
