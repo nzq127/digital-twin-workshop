@@ -949,12 +949,27 @@
   function ensureEmbedLoaded(name) {
     var tab = document.getElementById("tab-" + name);
     if (!tab) return;
-    var ifr = tab.querySelector(".embed-frame");
-    if (!ifr) return;
+    var old = tab.querySelector(".embed-frame");
+    if (!old) return;
     try {
-      var doc = ifr.contentDocument;
-      if (!doc || !doc.querySelector("header")) forceEmbedSrc(ifr);
+      var doc = old.contentDocument;
+      if (doc && doc.querySelector("header")) return;
     } catch (e) {}
+    var abs = embedAbsSrc(old);
+    if (!abs) return;
+    var fresh = document.createElement("iframe");
+    fresh.className = "embed-frame";
+    fresh.title = old.getAttribute("title") || "";
+    fresh.src = abs.split("?")[0];
+    fresh.addEventListener("load", function () {
+      try {
+        var d = fresh.contentDocument;
+        if (!d) return;
+        var h = d.querySelector("header"); if (h) h.style.display = "none";
+        var n = d.querySelector("nav"); if (n) n.style.display = "none";
+      } catch (e) {}
+    });
+    old.parentNode.replaceChild(fresh, old);
   }
 
   // ---------- 初始化 ----------
