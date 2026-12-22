@@ -21,7 +21,7 @@
     <span class="sb-label">启动 / 停止仿真会话</span>
     <button id="btnSessionStart" class="btn-ok">启动仿真会话</button>
     <button id="btnSessionStop">停止会话</button>
-    <button id="btnSessionReset">重置</button>
+ <button id="btnSessionReset">重置</button>
     <label class="sb-field">目标设备
       <select id="alarmDevice">
         <option>CNC_01</option><option>CNC_02</option><option>CNC_03</option><option>CNC_04</option>
@@ -47,7 +47,7 @@
   <button data-tab="overview" class="tab active">概览与设备状态</button>
   <button data-tab="tasks" class="tab">任务与路径</button>
   <button data-tab="trends" class="tab">传感器趋势</button>
-  <button data-tab="alarms" class="tab">告警与重规划日志</button>
+ <button data-tab="alarms" class="tab">告警与重规划日志</button>
   <button data-tab="verify" class="tab">验证证据</button>
   <button data-tab="parametric" class="tab">图形生成（参数化）</button>
   <button data-tab="aroute" class="tab">A* 工艺路线 / 加工顺序</button>
@@ -171,7 +171,8 @@
     <section class="panel">
       <h2>图形生成（参数化）· G1 图纸与几何</h2>
       <div class="card muted">下方嵌入 G1 完整演示：车间布局可拖拽校验、齿轮参数化滑杆（m/z 联动 d/da/df）、装配爆炸图、齿轮啮合剖视、紧固件三视图尺寸标注。</div>
-      <iframe class="embed-frame" src="g1.html" title="G1 图纸与几何"</iframe>
+      <iframe class="embed-frame" src="g1.html" title="G1 图纸与几何"></iframe>
+      <div class="card muted" style="margin-top:8px;">若上方嵌入未显示，<a href="g1.html" target="_blank" rel="noopener">点击此处打开 G1 完整演示页 ↗</a></div>
     </section>
   </div>
 
@@ -179,7 +180,9 @@
     <section class="panel">
       <h2>A* 工艺路线 / 加工顺序 · G3 排序决策与算法</h2>
       <div id="arouteSummary" class="card">加载中…</div>
-      <iframe class="embed-frame" src="g3.html" title="G3 排查决策与算法"</iframe>
+      <div id="embedStatus" class="card muted">嵌入状态：等待加载…</div>
+      <iframe class="embed-frame" src="g3.html" title="G3 排查决策与算法"></iframe>
+      <div class="card muted" style="margin-top:8px;">若上方嵌入未显示，<a href="g3.html" target="_blank" rel="noopener">点击此处打开 G3 完整演示页 ↗</a></div>
     </section>
   </div>
 

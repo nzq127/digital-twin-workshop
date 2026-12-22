@@ -903,6 +903,11 @@
       "</ul><div class='muted'>运行：python Python_Scripts/tests/test_syntax.py 等，详见提交报告与 G3。</div>";
   }
 
+  function setEmbedStatus(text) {
+    var el = $("embedStatus");
+    if (el) el.textContent = text;
+  }
+
   function embedViaSrcdoc(name) {
     var tab = document.getElementById("tab-" + name);
     if (!tab) return;
@@ -912,6 +917,7 @@
     if (!abs) return;
     var url = abs.split("?")[0];
     ifr.dataset.srcdocDone = "1";
+    if (name === "aroute") setEmbedStatus("嵌入状态：正在抓取 G3 内容…");
     fetch(url).then(function (r) { return r.text(); }).then(function (html) {
       var refs = html.match(/<script src="([^"]+)"><\/script>/g) || [];
       return Promise.all(refs.map(function (tag) {
@@ -924,7 +930,21 @@
     }).then(function () {
       ifr.removeAttribute("src");
       ifr.srcdoc = html;
-    }).catch(function () {});
+      if (name === "aroute") {
+        setEmbedStatus("嵌入状态：内容已注入，正在渲染…");
+        ifr.addEventListener("load", function () {
+          try {
+            var d = ifr.contentDocument;
+            var ok = d && d.body && d.body.innerText && d.body.innerText.length > 20;
+            setEmbedStatus(ok ? "嵌入状态：G3 渲染成功 ✓（若仍看不到，点下方链接）" : "嵌入状态：渲染失败 ✗，请点下方链接打开 G3");
+          } catch (e) {
+            setEmbedStatus("嵌入状态：渲染失败 ✗，请点下方链接打开 G3");
+          }
+        });
+      }
+    }).catch(function (e) {
+      if (name === "aroute") setEmbedStatus("嵌入状态：抓取失败 ✗，请点下方链接");
+    });
   }
 
   function hideEmbedChrome() {
