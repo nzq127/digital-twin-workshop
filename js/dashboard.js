@@ -917,8 +917,10 @@
     if (!abs) return;
     var url = abs.split("?")[0];
     ifr.dataset.srcdocDone = "1";
+    var html = "";
     if (name === "aroute") setEmbedStatus("嵌入状态：正在抓取 G3 内容…");
-    fetch(url).then(function (r) { return r.text(); }).then(function (html) {
+    fetch(url).then(function (r) { return r.text(); }).then(function (text) {
+      html = text;
       var refs = html.match(/<script src="([^"]+)"><\/script>/g) || [];
       return Promise.all(refs.map(function (tag) {
         var m = tag.match(/<script src="([^"]+)"><\/script>/);
