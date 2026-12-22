@@ -13,7 +13,7 @@ BASE = Path(__file__).resolve().parent.parent
 
 
 def load(name):
-    return json.loads((BASE / "data" / name).read_text(encoding="utf-8"))
+    return json.loads((BASE / "Output_Data" / name).read_text(encoding="utf-8"))
 
 
 def make_client():
@@ -98,12 +98,12 @@ def main():
     emit("factory/workshop/telemetry", {"agent": "AGV-01", "state": "charging", "task": "AGV 充电", "pos": pos})
     emit("factory/alarm", {"level": "info", "code": "RUN_DONE", "message": "全流程模拟完成"})
 
-    (BASE / "data" / "simulation_log.json").write_text(
+    (BASE / "Output_Data" / "simulation_log.json").write_text(
         json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
     if client:
         client.loop_stop()
         client.disconnect()
-    print(f"模拟完成：{len(log)} 条消息已写入 data/simulation_log.json")
+    print(f"模拟完成：{len(log)} 条消息已写入 Output_Data/simulation_log.json")
 
 
 if __name__ == "__main__":

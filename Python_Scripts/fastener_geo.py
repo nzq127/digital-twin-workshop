@@ -101,5 +101,5 @@ def write_spec_json(path):
 
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent.parent
-    write_spec_json(base / "data" / "fasteners.json")
+    write_spec_json(base / "Output_Data" / "fasteners.json")
     print("已生成 data/fasteners.json")

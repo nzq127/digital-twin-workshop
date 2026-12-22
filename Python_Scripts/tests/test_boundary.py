@@ -2,8 +2,8 @@
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE / "scripts"))
+BASE = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(BASE / "Python_Scripts"))
 
 from gearbox_calc import calc_gear, validate_order
 from schedule_astar import search

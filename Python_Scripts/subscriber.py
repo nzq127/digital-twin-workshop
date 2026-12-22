@@ -52,7 +52,7 @@ def main():
     time.sleep(args.seconds)
     client.loop_stop()
     client.disconnect()
-    log_path = BASE / "data" / "mqtt_log.jsonl"
+    log_path = BASE / "Output_Data" / "mqtt_log.jsonl"
     log_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in records), encoding="utf-8")
     print(f"共收到 {len(records)} 条消息，已写入 data/mqtt_log.jsonl")
 

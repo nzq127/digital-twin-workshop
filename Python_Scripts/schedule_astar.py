@@ -57,7 +57,7 @@ def search(parts, switch_cost=2):
 
 
 def main():
-    parts, switch_cost = load_routes(BASE / "data" / "process_routes.json")
+    parts, switch_cost = load_routes(BASE / "Output_Data" / "process_routes.json")
     result = search(parts, switch_cost)
     steps = []
     cumulative = 0
@@ -72,7 +72,7 @@ def main():
         "statesExplored": result["statesExplored"],
         "steps": steps,
     }
-    out = BASE / "data" / "schedule_result.json"
+    out = BASE / "Output_Data" / "schedule_result.json"
     out.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"A* 排产完成：makespan={output['makespan']}，搜索状态={output['statesExplored']}，共 {len(steps)} 道工序")
     for s in steps:

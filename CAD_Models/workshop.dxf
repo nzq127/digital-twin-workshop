@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.935439815
+2461397.3774074074
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.935439815
+2461397.3774074074
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-144
+C4
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{94B4850C-804E-40A7-AD05-B35D4BFA87E0}
+{89263F6C-0EE1-4FC2-9C9B-85DCA0ABBA98}
   9
 $VERSIONGUID
   2
-{E1BFD81A-D541-4883-8725-E6C106346B1A}
+{F3C78285-1C9C-4CE9-B2F5-9B343E4E1548}
   9
 $EXTNAMES
 290
@@ -2233,7 +2233,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-10
+17
   0
 LAYER
   5
@@ -2295,11 +2295,11 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-HOUSING
+BORDER
  70
 0
  62
-4
+7
   6
 Continuous
 370
@@ -2319,11 +2319,11 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-GEAR
+OBSTACLE
  70
 0
  62
-2
+8
   6
 Continuous
 370
@@ -2343,13 +2343,13 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-GEAR_ROOT
+JOURNEY
  70
 0
  62
-3
+4
   6
-DASHED
+Continuous
 370
 -3
 390
@@ -2367,7 +2367,7 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-SHAFT
+TEXT
  70
 0
  62
@@ -2391,11 +2391,11 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-BEARING
+ZONE_warehouse
  70
 0
  62
-6
+3
   6
 Continuous
 370
@@ -2415,11 +2415,11 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-FASTENER
+ZONE_cnc
  70
 0
  62
-1
+3
   6
 Continuous
 370
@@ -2439,13 +2439,13 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-CENTERLINE
+ZONE_assembly
  70
 0
  62
-8
+3
   6
-CENTER
+Continuous
 370
 -3
 390
@@ -2463,11 +2463,179 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-TEXT
+ZONE_finished
  70
 0
  62
-7
+3
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+92
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ZONE_charging
+ 70
+0
+ 62
+3
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+93
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_home
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+94
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_warehouse_pick
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+95
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_cnc_load
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+96
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_assembly
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+97
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_finished_store
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+98
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+WAYPOINT_charging
+ 70
+0
+ 62
+1
   6
 Continuous
 370
@@ -3277,7 +3445,7 @@ ACAD
   0
 APPID
   5
-141
+C1
 330
 3
 100
@@ -3291,7 +3459,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-142
+C2
 330
 3
 100
@@ -4993,7 +5161,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-11
+5
   0
 BLOCK_RECORD
   5
@@ -5086,126 +5254,6 @@ AcDbSymbolTableRecord
 AcDbBlockTableRecord
   2
 _CLOSEDBLANK
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-EB
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-BOLT_M8x30_FACE
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-F9
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-BOLT_M8x30_SIDE
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-104
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-NUT_M8_SIDE
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-10C
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-WASHER_8_SIDE
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-12C
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-NUT_M8_FACE
-340
-0
- 70
-0
-280
-1
-281
-0
-  0
-BLOCK_RECORD
-  5
-133
-330
-9
-100
-AcDbSymbolTableRecord
-100
-AcDbBlockTableRecord
-  2
-WASHER_8_FACE
 340
 0
  70
@@ -5515,899 +5563,13 @@ AcDbEntity
 100
 AcDbBlockEnd
   0
-BLOCK
-  5
-EC
-330
-EB
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-BOLT_M8x30_FACE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-BOLT_M8x30_FACE
-  1
-
-  0
-LWPOLYLINE
-  5
-EE
-330
-EB
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-6
- 70
-1
- 10
-6.500000000000001
- 20
-3.752776749732567
- 10
-4.595826034474597e-16
- 20
-7.505553499465135
- 10
--6.500000000000001
- 20
-3.752776749732567
- 10
--6.5
- 20
--3.7527767497325684
- 10
--1.3787478103423788e-15
- 20
--7.505553499465135
- 10
-6.499999999999998
- 20
--3.752776749732571
-  0
-CIRCLE
-  5
-EF
-330
-EB
-100
-AcDbEntity
-  8
-0
-100
-AcDbCircle
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 40
-4.0
-  0
-ENDBLK
-  5
-ED
-330
-EB
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
-  5
-FA
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-BOLT_M8x30_SIDE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-BOLT_M8x30_SIDE
-  1
-
-  0
-LWPOLYLINE
-  5
-FC
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--6.5
- 20
--5.3
- 10
-6.5
- 20
--5.3
- 10
-6.5
- 20
-0.0
- 10
--6.5
- 20
-0.0
-  0
-LWPOLYLINE
-  5
-FD
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-5
- 70
-1
- 10
--4.0
- 20
-0.0
- 10
-4.0
- 20
-0.0
- 10
-4.0
- 20
-29.0
- 10
-0.0
- 20
-30.0
- 10
--4.0
- 20
-29.0
-  0
-LINE
-  5
-FE
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--4.0
- 20
-5.0
- 30
-0.0
- 11
-4.0
- 21
-5.0
- 31
-0.0
-  0
-LINE
-  5
-FF
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--4.0
- 20
-10.0
- 30
-0.0
- 11
-4.0
- 21
-10.0
- 31
-0.0
-  0
-LINE
-  5
-100
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--4.0
- 20
-15.0
- 30
-0.0
- 11
-4.0
- 21
-15.0
- 31
-0.0
-  0
-LINE
-  5
-101
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--4.0
- 20
-20.0
- 30
-0.0
- 11
-4.0
- 21
-20.0
- 31
-0.0
-  0
-ENDBLK
-  5
-FB
-330
-F9
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
-  5
-105
-330
-104
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-NUT_M8_SIDE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-NUT_M8_SIDE
-  1
-
-  0
-LWPOLYLINE
-  5
-107
-330
-104
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--6.5
- 20
-0.0
- 10
-6.5
- 20
-0.0
- 10
-6.5
- 20
-6.8
- 10
--6.5
- 20
-6.8
-  0
-LINE
-  5
-108
-330
-104
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--6.5
- 20
-2.04
- 30
-0.0
- 11
-6.5
- 21
-2.04
- 31
-0.0
-  0
-LINE
-  5
-109
-330
-104
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--6.5
- 20
-4.76
- 30
-0.0
- 11
-6.5
- 21
-4.76
- 31
-0.0
-  0
-ENDBLK
-  5
-106
-330
-104
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
-  5
-10D
-330
-10C
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-WASHER_8_SIDE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-WASHER_8_SIDE
-  1
-
-  0
-LWPOLYLINE
-  5
-10F
-330
-10C
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
--8.0
- 20
-0.0
- 10
-8.0
- 20
-0.0
- 10
-8.0
- 20
-1.6
- 10
--8.0
- 20
-1.6
-  0
-LINE
-  5
-110
-330
-10C
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
--4.2
- 20
-0.0
- 30
-0.0
- 11
--4.2
- 21
-1.6
- 31
-0.0
-  0
-LINE
-  5
-111
-330
-10C
-100
-AcDbEntity
-  8
-0
-100
-AcDbLine
- 10
-4.2
- 20
-0.0
- 30
-0.0
- 11
-4.2
- 21
-1.6
- 31
-0.0
-  0
-ENDBLK
-  5
-10E
-330
-10C
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
-  5
-12D
-330
-12C
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-NUT_M8_FACE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-NUT_M8_FACE
-  1
-
-  0
-LWPOLYLINE
-  5
-12F
-330
-12C
-100
-AcDbEntity
-  8
-0
-100
-AcDbPolyline
- 90
-6
- 70
-1
- 10
-6.500000000000001
- 20
-3.752776749732567
- 10
-4.595826034474597e-16
- 20
-7.505553499465135
- 10
--6.500000000000001
- 20
-3.752776749732567
- 10
--6.5
- 20
--3.7527767497325684
- 10
--1.3787478103423788e-15
- 20
--7.505553499465135
- 10
-6.499999999999998
- 20
--3.752776749732571
-  0
-CIRCLE
-  5
-130
-330
-12C
-100
-AcDbEntity
-  8
-0
-100
-AcDbCircle
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 40
-4.0
-  0
-ENDBLK
-  5
-12E
-330
-12C
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
-BLOCK
-  5
-134
-330
-133
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockBegin
-  2
-WASHER_8_FACE
- 70
-0
- 10
-0.0
- 20
-0.0
- 30
-0.0
-  3
-WASHER_8_FACE
-  1
-
-  0
-CIRCLE
-  5
-136
-330
-133
-100
-AcDbEntity
-  8
-0
-100
-AcDbCircle
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 40
-4.2
-  0
-CIRCLE
-  5
-137
-330
-133
-100
-AcDbEntity
-  8
-0
-100
-AcDbCircle
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 40
-8.0
-  0
-ENDBLK
-  5
-135
-330
-133
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockEnd
-  0
 ENDSEC
   0
 SECTION
   2
 ENTITIES
   0
-LINE
-  5
-92
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbLine
- 10
--90.0
- 20
--80.0
- 30
-0.0
- 11
-90.0
- 21
--80.0
- 31
-0.0
-  0
-LINE
-  5
-93
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbLine
- 10
-100.0
- 20
--70.0
- 30
-0.0
- 11
-100.0
- 21
-70.0
- 31
-0.0
-  0
-LINE
-  5
-94
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbLine
- 10
-90.0
- 20
-80.0
- 30
-0.0
- 11
--90.0
- 21
-80.0
- 31
-0.0
-  0
-LINE
-  5
-95
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbLine
- 10
--100.0
- 20
-70.0
- 30
-0.0
- 11
--100.0
- 21
--70.0
- 31
-0.0
-  0
-ARC
-  5
-96
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbCircle
- 10
-90.0
- 20
--70.0
- 30
-0.0
- 40
-10.0
-100
-AcDbArc
- 50
-270.0
- 51
-360.0
-  0
-ARC
-  5
-97
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbCircle
- 10
-90.0
- 20
-70.0
- 30
-0.0
- 40
-10.0
-100
-AcDbArc
- 50
-0.0
- 51
-90.0
-  0
-ARC
-  5
-98
-330
-17
-100
-AcDbEntity
-  8
-HOUSING
-100
-AcDbCircle
- 10
--90.0
- 20
-70.0
- 30
-0.0
- 40
-10.0
-100
-AcDbArc
- 50
-90.0
- 51
-180.0
-  0
-ARC
+LWPOLYLINE
   5
 99
 330
@@ -6415,25 +5577,31 @@ ARC
 100
 AcDbEntity
   8
-HOUSING
+BORDER
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--90.0
- 20
--70.0
- 30
 0.0
- 40
-10.0
-100
-AcDbArc
- 50
-180.0
- 51
-270.0
+ 20
+0.0
+ 10
+600.0
+ 20
+0.0
+ 10
+600.0
+ 20
+400.0
+ 10
+0.0
+ 20
+400.0
   0
-LINE
+LWPOLYLINE
   5
 9A
 330
@@ -6441,23 +5609,31 @@ LINE
 100
 AcDbEntity
   8
-HOUSING
+ZONE_warehouse
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--90.0
+20.0
  20
--72.0
- 30
-0.0
- 11
-90.0
- 21
--72.0
- 31
-0.0
+240.0
+ 10
+160.0
+ 20
+240.0
+ 10
+160.0
+ 20
+380.0
+ 10
+20.0
+ 20
+380.0
   0
-LINE
+TEXT
   5
 9B
 330
@@ -6465,23 +5641,29 @@ LINE
 100
 AcDbEntity
   8
-HOUSING
+TEXT
 100
-AcDbLine
+AcDbText
  10
-92.0
+25.0
  20
--70.0
+364.0
  30
 0.0
+ 40
+10.0
+  1
+原料库
  11
-92.0
+25.0
  21
-70.0
+364.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+LWPOLYLINE
   5
 9C
 330
@@ -6489,23 +5671,31 @@ LINE
 100
 AcDbEntity
   8
-HOUSING
+ZONE_cnc
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-90.0
+200.0
  20
-72.0
- 30
-0.0
- 11
--90.0
- 21
-72.0
- 31
-0.0
+240.0
+ 10
+400.0
+ 20
+240.0
+ 10
+400.0
+ 20
+380.0
+ 10
+200.0
+ 20
+380.0
   0
-LINE
+TEXT
   5
 9D
 330
@@ -6513,23 +5703,29 @@ LINE
 100
 AcDbEntity
   8
-HOUSING
+TEXT
 100
-AcDbLine
+AcDbText
  10
--92.0
+205.0
  20
-70.0
+364.0
  30
 0.0
+ 40
+10.0
+  1
+CNC加工区
  11
--92.0
+205.0
  21
--70.0
+364.0
  31
 0.0
+100
+AcDbText
   0
-ARC
+LWPOLYLINE
   5
 9E
 330
@@ -6537,25 +5733,31 @@ ARC
 100
 AcDbEntity
   8
-HOUSING
+ZONE_assembly
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-90.0
+440.0
  20
--70.0
- 30
-0.0
- 40
-2.0
-100
-AcDbArc
- 50
-270.0
- 51
-360.0
+240.0
+ 10
+580.0
+ 20
+240.0
+ 10
+580.0
+ 20
+380.0
+ 10
+440.0
+ 20
+380.0
   0
-ARC
+TEXT
   5
 9F
 330
@@ -6563,25 +5765,29 @@ ARC
 100
 AcDbEntity
   8
-HOUSING
+TEXT
 100
-AcDbCircle
+AcDbText
  10
-90.0
+445.0
  20
-70.0
+364.0
  30
 0.0
  40
-2.0
-100
-AcDbArc
- 50
+10.0
+  1
+装配区
+ 11
+445.0
+ 21
+364.0
+ 31
 0.0
- 51
-90.0
+100
+AcDbText
   0
-ARC
+LWPOLYLINE
   5
 A0
 330
@@ -6589,25 +5795,31 @@ A0
 100
 AcDbEntity
   8
-HOUSING
+ZONE_finished
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--90.0
+20.0
  20
-70.0
- 30
-0.0
- 40
-2.0
-100
-AcDbArc
- 50
-90.0
- 51
+40.0
+ 10
+160.0
+ 20
+40.0
+ 10
+160.0
+ 20
+180.0
+ 10
+20.0
+ 20
 180.0
   0
-ARC
+TEXT
   5
 A1
 330
@@ -6615,25 +5827,29 @@ A1
 100
 AcDbEntity
   8
-HOUSING
+TEXT
 100
-AcDbCircle
+AcDbText
  10
--90.0
+25.0
  20
--70.0
+164.0
  30
 0.0
  40
-2.0
+10.0
+  1
+成品库
+ 11
+25.0
+ 21
+164.0
+ 31
+0.0
 100
-AcDbArc
- 50
-180.0
- 51
-270.0
+AcDbText
   0
-CIRCLE
+LWPOLYLINE
   5
 A2
 330
@@ -6641,19 +5857,31 @@ A2
 100
 AcDbEntity
   8
-HOUSING
+ZONE_charging
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-0.0
+440.0
  20
-0.0
- 30
-0.0
- 40
-20.0
+40.0
+ 10
+580.0
+ 20
+40.0
+ 10
+580.0
+ 20
+180.0
+ 10
+440.0
+ 20
+180.0
   0
-CIRCLE
+TEXT
   5
 A3
 330
@@ -6661,19 +5889,29 @@ A3
 100
 AcDbEntity
   8
-HOUSING
+TEXT
 100
-AcDbCircle
+AcDbText
  10
--75.0
+445.0
  20
--55.0
+164.0
  30
 0.0
  40
-8.0
+10.0
+  1
+充电桩
+ 11
+445.0
+ 21
+164.0
+ 31
+0.0
+100
+AcDbText
   0
-CIRCLE
+LWPOLYLINE
   5
 A4
 330
@@ -6681,19 +5919,31 @@ A4
 100
 AcDbEntity
   8
-HOUSING
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--75.0
+30.0
  20
-55.0
- 30
-0.0
- 40
-8.0
+250.0
+ 10
+60.0
+ 20
+250.0
+ 10
+60.0
+ 20
+370.0
+ 10
+30.0
+ 20
+370.0
   0
-CIRCLE
+LWPOLYLINE
   5
 A5
 330
@@ -6701,19 +5951,31 @@ A5
 100
 AcDbEntity
   8
-HOUSING
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-75.0
+70.0
  20
--55.0
- 30
-0.0
- 40
-8.0
+250.0
+ 10
+100.0
+ 20
+250.0
+ 10
+100.0
+ 20
+370.0
+ 10
+70.0
+ 20
+370.0
   0
-CIRCLE
+LWPOLYLINE
   5
 A6
 330
@@ -6721,19 +5983,31 @@ A6
 100
 AcDbEntity
   8
-HOUSING
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-75.0
+110.0
  20
-55.0
- 30
-0.0
- 40
-8.0
+250.0
+ 10
+140.0
+ 20
+250.0
+ 10
+140.0
+ 20
+370.0
+ 10
+110.0
+ 20
+370.0
   0
-LINE
+LWPOLYLINE
   5
 A7
 330
@@ -6741,23 +6015,31 @@ A7
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+210.0
  20
-38.0
- 30
-0.0
- 11
-130.0
- 21
-38.0
- 31
-0.0
+250.0
+ 10
+260.0
+ 20
+250.0
+ 10
+260.0
+ 20
+300.0
+ 10
+210.0
+ 20
+300.0
   0
-LINE
+LWPOLYLINE
   5
 A8
 330
@@ -6765,23 +6047,31 @@ A8
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+280.0
  20
-58.0
- 30
-0.0
- 11
-130.0
- 21
-58.0
- 31
-0.0
+250.0
+ 10
+330.0
+ 20
+250.0
+ 10
+330.0
+ 20
+300.0
+ 10
+280.0
+ 20
+300.0
   0
-LINE
+LWPOLYLINE
   5
 A9
 330
@@ -6789,23 +6079,31 @@ A9
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+210.0
  20
-38.0
- 30
-0.0
- 11
--130.0
- 21
-58.0
- 31
-0.0
+320.0
+ 10
+260.0
+ 20
+320.0
+ 10
+260.0
+ 20
+370.0
+ 10
+210.0
+ 20
+370.0
   0
-LINE
+LWPOLYLINE
   5
 AA
 330
@@ -6813,21 +6111,29 @@ AA
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-130.0
+280.0
  20
-38.0
- 30
-0.0
- 11
-130.0
- 21
-58.0
- 31
-0.0
+320.0
+ 10
+330.0
+ 20
+320.0
+ 10
+330.0
+ 20
+370.0
+ 10
+280.0
+ 20
+370.0
   0
 LWPOLYLINE
   5
@@ -6837,7 +6143,7 @@ AB
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
 AcDbPolyline
  90
@@ -6845,23 +6151,23 @@ AcDbPolyline
  70
 1
  10
-57.0
+350.0
  20
-58.0
+250.0
  10
-63.0
+390.0
  20
-58.0
+250.0
  10
-63.0
+390.0
  20
-60.8
+290.0
  10
-57.0
+350.0
  20
-60.8
+290.0
   0
-LINE
+LWPOLYLINE
   5
 AC
 330
@@ -6869,23 +6175,31 @@ AC
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+450.0
  20
--58.0
- 30
-0.0
- 11
-130.0
- 21
--58.0
- 31
-0.0
+250.0
+ 10
+500.0
+ 20
+250.0
+ 10
+500.0
+ 20
+290.0
+ 10
+450.0
+ 20
+290.0
   0
-LINE
+LWPOLYLINE
   5
 AD
 330
@@ -6893,23 +6207,31 @@ AD
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+520.0
  20
--38.0
- 30
-0.0
- 11
-130.0
- 21
--38.0
- 31
-0.0
+250.0
+ 10
+570.0
+ 20
+250.0
+ 10
+570.0
+ 20
+290.0
+ 10
+520.0
+ 20
+290.0
   0
-LINE
+LWPOLYLINE
   5
 AE
 330
@@ -6917,23 +6239,31 @@ AE
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--130.0
+30.0
  20
--58.0
- 30
-0.0
- 11
--130.0
- 21
--38.0
- 31
-0.0
+50.0
+ 10
+60.0
+ 20
+50.0
+ 10
+60.0
+ 20
+170.0
+ 10
+30.0
+ 20
+170.0
   0
-LINE
+LWPOLYLINE
   5
 AF
 330
@@ -6941,21 +6271,29 @@ AF
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
-AcDbLine
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-130.0
+70.0
  20
--58.0
- 30
-0.0
- 11
-130.0
- 21
--38.0
- 31
-0.0
+50.0
+ 10
+100.0
+ 20
+50.0
+ 10
+100.0
+ 20
+170.0
+ 10
+70.0
+ 20
+170.0
   0
 LWPOLYLINE
   5
@@ -6965,7 +6303,7 @@ B0
 100
 AcDbEntity
   8
-SHAFT
+OBSTACLE
 100
 AcDbPolyline
  90
@@ -6973,23 +6311,23 @@ AcDbPolyline
  70
 1
  10
-57.0
+110.0
  20
--38.0
+50.0
  10
-63.0
+140.0
  20
--38.0
+50.0
  10
-63.0
+140.0
  20
--35.2
+170.0
  10
-57.0
+110.0
  20
--35.2
+170.0
   0
-CIRCLE
+LWPOLYLINE
   5
 B1
 330
@@ -6997,19 +6335,31 @@ B1
 100
 AcDbEntity
   8
-CENTERLINE
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--30.0
+450.0
  20
-48.0
- 30
-0.0
- 40
-24.0
+50.0
+ 10
+470.0
+ 20
+50.0
+ 10
+470.0
+ 20
+90.0
+ 10
+450.0
+ 20
+90.0
   0
-CIRCLE
+LWPOLYLINE
   5
 B2
 330
@@ -7017,19 +6367,31 @@ B2
 100
 AcDbEntity
   8
-GEAR
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--30.0
+490.0
  20
-48.0
- 30
-0.0
- 40
-26.0
+50.0
+ 10
+510.0
+ 20
+50.0
+ 10
+510.0
+ 20
+90.0
+ 10
+490.0
+ 20
+90.0
   0
-CIRCLE
+LWPOLYLINE
   5
 B3
 330
@@ -7037,17 +6399,29 @@ B3
 100
 AcDbEntity
   8
-GEAR_ROOT
+OBSTACLE
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
--30.0
+530.0
  20
-48.0
- 30
-0.0
- 40
-21.5
+50.0
+ 10
+550.0
+ 20
+50.0
+ 10
+550.0
+ 20
+90.0
+ 10
+530.0
+ 20
+90.0
   0
 CIRCLE
   5
@@ -7057,19 +6431,19 @@ B4
 100
 AcDbEntity
   8
-SHAFT
+WAYPOINT_home
 100
 AcDbCircle
  10
--30.0
+300.0
  20
-48.0
+200.0
  30
 0.0
  40
-10.0
+4.0
   0
-LWPOLYLINE
+TEXT
   5
 B5
 330
@@ -7077,31 +6451,29 @@ B5
 100
 AcDbEntity
   8
-SHAFT
+TEXT
 100
-AcDbPolyline
- 90
-4
- 70
-1
+AcDbText
  10
--33.0
+306.0
  20
-58.0
- 10
--27.0
- 20
-58.0
- 10
--27.0
- 20
-60.8
- 10
--33.0
- 20
-60.8
+206.0
+ 30
+0.0
+ 40
+7.0
+  1
+出发点
+ 11
+306.0
+ 21
+206.0
+ 31
+0.0
+100
+AcDbText
   0
-LINE
+CIRCLE
   5
 B6
 330
@@ -7109,23 +6481,19 @@ B6
 100
 AcDbEntity
   8
-GEAR
+WAYPOINT_warehouse_pick
 100
-AcDbLine
+AcDbCircle
  10
--8.5
+80.0
  20
-48.0
+215.0
  30
 0.0
- 11
--4.0
- 21
-48.0
- 31
-0.0
+ 40
+4.0
   0
-LINE
+TEXT
   5
 B7
 330
@@ -7133,23 +6501,29 @@ B7
 100
 AcDbEntity
   8
-GEAR
+TEXT
 100
-AcDbLine
+AcDbText
  10
--9.5522848996542
+86.0
  20
-54.64386537906137
+221.0
  30
 0.0
+ 40
+7.0
+  1
+取料点
  11
--5.272530576326009
+86.0
  21
-56.03444185374863
+221.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+CIRCLE
   5
 B8
 330
@@ -7157,23 +6531,19 @@ B8
 100
 AcDbEntity
   8
-GEAR
+WAYPOINT_cnc_load
 100
-AcDbLine
+AcDbCircle
  10
--12.60613462093863
+300.0
  20
-60.637382924288175
+215.0
  30
 0.0
- 11
--8.965558146251368
- 21
-63.2824165596043
- 31
-0.0
+ 40
+4.0
   0
-LINE
+TEXT
   5
 B9
 330
@@ -7181,23 +6551,29 @@ B9
 100
 AcDbEntity
   8
-GEAR
+TEXT
 100
-AcDbLine
+AcDbText
  10
--17.362617075711828
+306.0
  20
-65.39386537906137
+221.0
  30
 0.0
+ 40
+7.0
+  1
+上料点
  11
--14.717583440395698
+306.0
  21
-69.03444185374863
+221.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+CIRCLE
   5
 BA
 330
@@ -7205,23 +6581,19 @@ BA
 100
 AcDbEntity
   8
-GEAR
+WAYPOINT_assembly
 100
-AcDbLine
+AcDbCircle
  10
--23.35613462093863
+510.0
  20
-68.4477151003458
+215.0
  30
 0.0
- 11
--21.965558146251368
- 21
-72.727469423674
- 31
-0.0
+ 40
+4.0
   0
-LINE
+TEXT
   5
 BB
 330
@@ -7229,23 +6601,29 @@ BB
 100
 AcDbEntity
   8
-GEAR
+TEXT
 100
-AcDbLine
+AcDbText
  10
--30.0
+516.0
  20
-69.5
+221.0
  30
 0.0
+ 40
+7.0
+  1
+合装点
  11
--30.0
+516.0
  21
-74.0
+221.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+CIRCLE
   5
 BC
 330
@@ -7253,23 +6631,19 @@ BC
 100
 AcDbEntity
   8
-GEAR
+WAYPOINT_finished_store
 100
-AcDbLine
+AcDbCircle
  10
--36.64386537906137
+250.0
  20
-68.4477151003458
+110.0
  30
 0.0
- 11
--38.03444185374863
- 21
-72.727469423674
- 31
-0.0
+ 40
+4.0
   0
-LINE
+TEXT
   5
 BD
 330
@@ -7277,23 +6651,29 @@ BD
 100
 AcDbEntity
   8
-GEAR
+TEXT
 100
-AcDbLine
+AcDbText
  10
--42.63738292428817
+256.0
  20
-65.39386537906137
+116.0
  30
 0.0
+ 40
+7.0
+  1
+入库点
  11
--45.2824165596043
+256.0
  21
-69.03444185374863
+116.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+CIRCLE
   5
 BE
 330
@@ -7301,23 +6681,19 @@ BE
 100
 AcDbEntity
   8
-GEAR
+WAYPOINT_charging
 100
-AcDbLine
+AcDbCircle
  10
--47.39386537906137
+510.0
  20
-60.637382924288175
+130.0
  30
 0.0
- 11
--51.03444185374863
- 21
-63.2824165596043
- 31
-0.0
+ 40
+4.0
   0
-LINE
+TEXT
   5
 BF
 330
@@ -7325,23 +6701,29 @@ BF
 100
 AcDbEntity
   8
-GEAR
+TEXT
 100
-AcDbLine
+AcDbText
  10
--50.4477151003458
+516.0
  20
-54.643865379061374
+136.0
  30
 0.0
+ 40
+7.0
+  1
+充电点
  11
--54.727469423673995
+516.0
  21
-56.03444185374863
+136.0
  31
 0.0
+100
+AcDbText
   0
-LINE
+LWPOLYLINE
   5
 C0
 330
@@ -7349,1747 +6731,33 @@ C0
 100
 AcDbEntity
   8
-GEAR
-100
-AcDbLine
- 10
--51.5
- 20
-48.0
- 30
-0.0
- 11
--56.0
- 21
-48.0
- 31
-0.0
-  0
-LINE
-  5
-C1
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--50.4477151003458
- 20
-41.35613462093864
- 30
-0.0
- 11
--54.727469423673995
- 21
-39.96555814625138
- 31
-0.0
-  0
-LINE
-  5
-C2
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--47.39386537906137
- 20
-35.36261707571183
- 30
-0.0
- 11
--51.03444185374863
- 21
-32.7175834403957
- 31
-0.0
-  0
-LINE
-  5
-C3
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--42.637382924288175
- 20
-30.606134620938633
- 30
-0.0
- 11
--45.2824165596043
- 21
-26.965558146251368
- 31
-0.0
-  0
-LINE
-  5
-C4
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--36.643865379061374
- 20
-27.5522848996542
- 30
-0.0
- 11
--38.03444185374864
- 21
-23.27253057632601
- 31
-0.0
-  0
-LINE
-  5
-C5
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--30.000000000000004
- 20
-26.5
- 30
-0.0
- 11
--30.000000000000004
- 21
-22.0
- 31
-0.0
-  0
-LINE
-  5
-C6
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--23.356134620938633
- 20
-27.552284899654197
- 30
-0.0
- 11
--21.96555814625137
- 21
-23.272530576326005
- 31
-0.0
-  0
-LINE
-  5
-C7
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--17.36261707571183
- 20
-30.606134620938626
- 30
-0.0
- 11
--14.717583440395703
- 21
-26.965558146251364
- 31
-0.0
-  0
-LINE
-  5
-C8
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--12.606134620938633
- 20
-35.362617075711825
- 30
-0.0
- 11
--8.965558146251368
- 21
-32.71758344039569
- 31
-0.0
-  0
-LINE
-  5
-C9
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--9.5522848996542
- 20
-41.356134620938626
- 30
-0.0
- 11
--5.272530576326009
- 21
-39.96555814625136
- 31
-0.0
-  0
-CIRCLE
-  5
-CA
-330
-17
-100
-AcDbEntity
-  8
-CENTERLINE
-100
-AcDbCircle
- 10
--30.0
- 20
--48.0
- 30
-0.0
- 40
-72.0
-  0
-CIRCLE
-  5
-CB
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbCircle
- 10
--30.0
- 20
--48.0
- 30
-0.0
- 40
-74.0
-  0
-CIRCLE
-  5
-CC
-330
-17
-100
-AcDbEntity
-  8
-GEAR_ROOT
-100
-AcDbCircle
- 10
--30.0
- 20
--48.0
- 30
-0.0
- 40
-69.5
-  0
-CIRCLE
-  5
-CD
-330
-17
-100
-AcDbEntity
-  8
-SHAFT
-100
-AcDbCircle
- 10
--30.0
- 20
--48.0
- 30
-0.0
- 40
-10.0
-  0
-LWPOLYLINE
-  5
-CE
-330
-17
-100
-AcDbEntity
-  8
-SHAFT
+JOURNEY
 100
 AcDbPolyline
  90
-4
+5
  70
-1
+0
  10
--33.0
+80.0
  20
--38.0
+215.0
  10
--27.0
+300.0
  20
--38.0
+215.0
  10
--27.0
+510.0
  20
--35.2
+215.0
  10
--33.0
+250.0
  20
--35.2
-  0
-LINE
-  5
-CF
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-39.5
- 20
--48.0
- 30
-0.0
- 11
-44.0
- 21
--48.0
- 31
-0.0
-  0
-LINE
-  5
-D0
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-36.098427882513164
- 20
--26.523318890941155
- 30
-0.0
- 11
-40.378182205841355
- 21
--25.132742416253894
- 31
-0.0
-  0
-LINE
-  5
-D1
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-26.226681109058845
- 20
--7.1489249656731175
- 30
-0.0
- 11
-29.86725758374611
- 21
--4.503891330356986
- 31
-0.0
-  0
-LINE
-  5
-D2
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-10.851075034326882
- 20
-8.226681109058845
- 30
-0.0
- 11
-13.496108669643014
- 21
-11.86725758374611
- 31
-0.0
-  0
-LINE
-  5
-D3
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--8.523318890941152
- 20
-18.098427882513164
- 30
-0.0
- 11
--7.13274241625389
- 21
-22.378182205841355
- 31
-0.0
-  0
-LINE
-  5
-D4
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--29.999999999999996
- 20
-21.5
- 30
-0.0
- 11
--29.999999999999996
- 21
-26.0
- 31
-0.0
-  0
-LINE
-  5
-D5
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--51.476681109058845
- 20
-18.098427882513178
- 30
-0.0
- 11
--52.8672575837461
- 21
-22.37818220584137
- 31
-0.0
-  0
-LINE
-  5
-D6
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--70.85107503432687
- 20
-8.226681109058845
- 30
-0.0
- 11
--73.49610866964301
- 21
-11.86725758374611
- 31
-0.0
-  0
-LINE
-  5
-D7
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--86.22668110905883
- 20
--7.14892496567311
- 30
-0.0
- 11
--89.8672575837461
- 21
--4.5038913303569785
- 31
-0.0
-  0
-LINE
-  5
-D8
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--96.09842788251316
- 20
--26.523318890941148
- 30
-0.0
- 11
--100.37818220584136
- 21
--25.132742416253883
- 31
-0.0
-  0
-LINE
-  5
-D9
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--99.5
- 20
--47.99999999999999
- 30
-0.0
- 11
--104.0
- 21
--47.99999999999999
- 31
-0.0
-  0
-LINE
-  5
-DA
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--96.09842788251319
- 20
--69.4766811090588
- 30
-0.0
- 11
--100.37818220584138
- 21
--70.86725758374607
- 31
-0.0
-  0
-LINE
-  5
-DB
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--86.22668110905884
- 20
--88.85107503432687
- 30
-0.0
- 11
--89.86725758374611
- 21
--91.49610866964301
- 31
-0.0
-  0
-LINE
-  5
-DC
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--70.8510750343269
- 20
--104.22668110905883
- 30
-0.0
- 11
--73.49610866964302
- 21
--107.8672575837461
- 31
-0.0
-  0
-LINE
-  5
-DD
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--51.47668110905886
- 20
--114.09842788251316
- 30
-0.0
- 11
--52.867257583746124
- 21
--118.37818220584136
- 31
-0.0
-  0
-LINE
-  5
-DE
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--30.000000000000014
- 20
--117.5
- 30
-0.0
- 11
--30.000000000000014
- 21
--122.0
- 31
-0.0
-  0
-LINE
-  5
-DF
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
--8.523318890941166
- 20
--114.09842788251318
- 30
-0.0
- 11
--7.132742416253905
- 21
--118.37818220584137
- 31
-0.0
-  0
-LINE
-  5
-E0
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-10.851075034326868
- 20
--104.22668110905886
- 30
-0.0
- 11
-13.496108669642993
- 21
--107.86725758374612
- 31
-0.0
-  0
-LINE
-  5
-E1
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-26.226681109058838
- 20
--88.8510750343269
- 30
-0.0
- 11
-29.867257583746103
- 21
--91.49610866964304
- 31
-0.0
-  0
-LINE
-  5
-E2
-330
-17
-100
-AcDbEntity
-  8
-GEAR
-100
-AcDbLine
- 10
-36.098427882513164
- 20
--69.47668110905886
- 30
-0.0
- 11
-40.378182205841355
- 21
--70.86725758374612
- 31
-0.0
-  0
-CIRCLE
-  5
-E3
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
--110.0
- 20
--48.0
- 30
-0.0
- 40
-10.0
-  0
-CIRCLE
-  5
-E4
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
--110.0
- 20
--48.0
- 30
-0.0
- 40
-20.0
-  0
-CIRCLE
-  5
-E5
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
--110.0
- 20
-48.0
- 30
-0.0
- 40
-10.0
-  0
-CIRCLE
-  5
-E6
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
--110.0
- 20
-48.0
- 30
-0.0
- 40
-20.0
-  0
-CIRCLE
-  5
-E7
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
 110.0
- 20
--48.0
- 30
-0.0
- 40
-10.0
-  0
-CIRCLE
-  5
-E8
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
  10
-110.0
+510.0
  20
--48.0
- 30
-0.0
- 40
-20.0
-  0
-CIRCLE
-  5
-E9
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
-110.0
- 20
-48.0
- 30
-0.0
- 40
-10.0
-  0
-CIRCLE
-  5
-EA
-330
-17
-100
-AcDbEntity
-  8
-BEARING
-100
-AcDbCircle
- 10
-110.0
- 20
-48.0
- 30
-0.0
- 40
-20.0
-  0
-INSERT
-  5
-F0
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_FACE
- 10
-22.627416997969522
- 20
-22.627416997969522
- 30
-0.0
-  0
-INSERT
-  5
-F2
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_FACE
- 10
--22.62741699796952
- 20
-22.627416997969522
- 30
-0.0
-  0
-INSERT
-  5
-F4
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_FACE
- 10
--22.627416997969526
- 20
--22.62741699796952
- 30
-0.0
-  0
-INSERT
-  5
-F6
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_FACE
- 10
-22.627416997969515
- 20
--22.627416997969526
- 30
-0.0
-  0
-TEXT
-  5
-F8
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-150.0
- 20
-120.0
- 30
-0.0
- 40
-8.0
-  1
-紧固件五朝向演示（INSERT 块引用 · 项目一）
- 11
-150.0
- 21
-120.0
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-102
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_SIDE
- 10
-180.0
- 20
-70.0
- 30
-0.0
-  0
-INSERT
-  5
-10A
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-NUT_M8_SIDE
- 10
-180.0
- 20
-25.0
- 30
-0.0
-  0
-INSERT
-  5
-112
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-WASHER_8_SIDE
- 10
-180.0
- 20
-5.0
- 30
-0.0
-  0
-TEXT
-  5
-114
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-172.0
- 20
--12.0
- 30
-0.0
- 40
-5.0
-  1
-up
- 11
-172.0
- 21
--12.0
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-115
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_SIDE
- 10
-222.0
- 20
-70.0
- 30
-0.0
- 50
-180.0
-  0
-INSERT
-  5
-117
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-NUT_M8_SIDE
- 10
-222.0
- 20
-25.0
- 30
-0.0
- 50
-180.0
-  0
-INSERT
-  5
-119
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-WASHER_8_SIDE
- 10
-222.0
- 20
-5.0
- 30
-0.0
- 50
-180.0
-  0
-TEXT
-  5
-11B
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-214.0
- 20
--12.0
- 30
-0.0
- 40
-5.0
-  1
-down
- 11
-214.0
- 21
--12.0
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-11C
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_SIDE
- 10
-264.0
- 20
-70.0
- 30
-0.0
- 50
-90.0
-  0
-INSERT
-  5
-11E
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-NUT_M8_SIDE
- 10
-264.0
- 20
-25.0
- 30
-0.0
- 50
-90.0
-  0
-INSERT
-  5
-120
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-WASHER_8_SIDE
- 10
-264.0
- 20
-5.0
- 30
-0.0
- 50
-90.0
-  0
-TEXT
-  5
-122
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-256.0
- 20
--12.0
- 30
-0.0
- 40
-5.0
-  1
-left
- 11
-256.0
- 21
--12.0
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-123
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_SIDE
- 10
-306.0
- 20
-70.0
- 30
-0.0
- 50
-270.0
-  0
-INSERT
-  5
-125
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-NUT_M8_SIDE
- 10
-306.0
- 20
-25.0
- 30
-0.0
- 50
-270.0
-  0
-INSERT
-  5
-127
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-WASHER_8_SIDE
- 10
-306.0
- 20
-5.0
- 30
-0.0
- 50
-270.0
-  0
-TEXT
-  5
-129
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-298.0
- 20
--12.0
- 30
-0.0
- 40
-5.0
-  1
-right
- 11
-298.0
- 21
--12.0
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-12A
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-BOLT_M8x30_FACE
- 10
-348.0
- 20
-70.0
- 30
-0.0
-  0
-INSERT
-  5
-131
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-NUT_M8_FACE
- 10
-348.0
- 20
-25.0
- 30
-0.0
-  0
-INSERT
-  5
-138
-330
-17
-100
-AcDbEntity
-  8
-0
-100
-AcDbBlockReference
-  2
-WASHER_8_FACE
- 10
-348.0
- 20
-5.0
- 30
-0.0
-  0
-TEXT
-  5
-13A
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-340.0
- 20
--12.0
- 30
-0.0
- 40
-5.0
-  1
-朝图纸
- 11
-340.0
- 21
--12.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-13B
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-150.0
- 30
-0.0
- 40
-7.0
-  1
-齿轮箱参数表（项目二 · 参数化生成） 订单号 GB-2026-001
- 11
--100.0
- 21
-150.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-13C
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-162.0
- 30
-0.0
- 40
-7.0
-  1
-模数 m=2.0  齿数 z1=24 z2=72  减速比 i=3.0
- 11
--100.0
- 21
-162.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-13D
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-174.0
- 30
-0.0
- 40
-7.0
-  1
-中心距 a=96.0  齿宽=20  孔⌀20 键槽6×2.8
- 11
--100.0
- 21
-174.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-13E
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-186.0
- 30
-0.0
- 40
-7.0
-  1
-小齿轮 d48 / da52 / df43.0
- 11
--100.0
- 21
-186.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-13F
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-198.0
- 30
-0.0
- 40
-7.0
-  1
-大齿轮 d144 / da148 / df139.0
- 11
--100.0
- 21
-198.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-140
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
--100.0
- 20
-210.0
- 30
-0.0
- 40
-7.0
-  1
-箱体 200×160×120 壁厚8 中心孔⌀40
- 11
--100.0
- 21
-210.0
- 31
-0.0
-100
-AcDbText
+130.0
   0
 ENDSEC
   0
@@ -10181,7 +7849,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-143
+C3
   0
 DICTIONARYVAR
   5
@@ -10193,7 +7861,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T14:27:02.274271+00:00
+1.4.5 @ 2026-12-22T01:03:28.392556+00:00
   0
 VISUALSTYLE
   5
@@ -10897,7 +8565,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-143
+C3
 330
 2D
 100
@@ -10905,7 +8573,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T14:27:02.278277+00:00
+1.4.5 @ 2026-12-22T01:03:28.396565+00:00
   0
 ENDSEC
   0

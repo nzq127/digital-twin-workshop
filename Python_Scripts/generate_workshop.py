@@ -63,7 +63,7 @@ def main():
         msp.add_text(label, dxfattribs={"layer": "TEXT", "height": 7}).set_placement((x + 6, y + 6))
     msp.add_lwpolyline([wp_map[k] for k in JOURNEY], dxfattribs={"layer": "JOURNEY"})
 
-    out = BASE / "dxf" / "workshop.dxf"
+    out = BASE / "CAD_Models" / "workshop.dxf"
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(out)
     print(f"已生成 {out.name}：{len(ZONES)} 分区 / {len(OBSTACLES)} 障碍 / {len(WAYPOINTS)} 航点")

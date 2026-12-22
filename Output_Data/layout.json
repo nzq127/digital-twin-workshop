@@ -5,8 +5,8 @@
     "cellSize": 10.0,
     "width": 600.0,
     "height": 400.0,
-    "source": "dxf/workshop.dxf",
-    "generated": "2026-12-19T22:25:24"
+    "source": "CAD_Models/workshop.dxf",
+    "generated": "2026-12-22T09:06:02"
   },
   "grid": {
     "cols": 60,

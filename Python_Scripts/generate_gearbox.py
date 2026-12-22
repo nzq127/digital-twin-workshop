@@ -1,5 +1,5 @@
 """齿轮箱参数化装配生成（项目二核心）
-读 data/gearbox_order.json → 齿轮计算 → dxf/gearbox_asm.dxf + data/BOM.csv + data/gearbox_calc.json
+读 Output_Data/gearbox_order.json → 齿轮计算 → dxf/gearbox_asm.dxf + Output_Data/BOM.csv + Output_Data/gearbox_calc.json
 装配中 INSERT 项目一的紧固件块（螺栓端面视图 ×4 + 五朝向演示条）
 """
 import csv
@@ -67,7 +67,7 @@ def draw_bearing(msp, x, y, bearing):
 
 
 def main():
-    order = load_order(BASE / "data" / "gearbox_order.json")
+    order = load_order(BASE / "Output_Data" / "gearbox_order.json")
     calc = calc_train(order)
     housing, bearing, keyway = order["housing"], order["bearing"], order["keyway"]
     L, W = housing["L"], housing["W"]
@@ -141,17 +141,17 @@ def main():
         ["六角螺母", "M8 GB/T 6170", order["fasteners"]["qty"]["nut"] * qty, "钢 8级", "标准件领料", "外购标准件"],
         ["平垫圈", "8 GB/T 97.1", order["fasteners"]["qty"]["washer"] * qty, "钢", "标准件领料", "外购标准件"],
     ]
-    bom_path = BASE / "data" / "BOM.csv"
+    bom_path = BASE / "Output_Data" / "BOM.csv"
     with open(bom_path, "w", newline="", encoding="utf-8") as fh:
         csv.writer(fh).writerows(bom)
 
-    calc_path = BASE / "data" / "gearbox_calc.json"
+    calc_path = BASE / "Output_Data" / "gearbox_calc.json"
     calc_path.write_text(json.dumps({**calc, "bomRows": len(bom) - 1}, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    out = BASE / "dxf" / "gearbox_asm.dxf"
+    out = BASE / "CAD_Models" / "gearbox_asm.dxf"
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(out)
-    print(f"已生成 {out.name}（{i + 1} 个朝向演示）、data/BOM.csv（{len(bom) - 1} 行）、data/gearbox_calc.json")
+    print(f"已生成 {out.name}（{i + 1} 个朝向演示）、Output_Data/BOM.csv（{len(bom) - 1} 行）、Output_Data/gearbox_calc.json")
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@ import py_compile
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent
-files = sorted(list((BASE / "scripts").glob("*.py")) + list((BASE / "mqtt").glob("*.py")))
+BASE = Path(__file__).resolve().parent.parent.parent
+files = sorted(set((BASE / "Python_Scripts").glob("*.py")) | set((BASE / "Python_Scripts" / "tests").glob("*.py")))
 failed = []
 for f in files:
     try:

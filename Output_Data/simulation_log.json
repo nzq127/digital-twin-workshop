@@ -1,6 +1,6 @@
 [
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/order",
     "payload": {
       "orderId": "GB-2026-001",
@@ -46,7 +46,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -59,7 +59,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -72,7 +72,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -85,7 +85,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -100,12 +100,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 46.0
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -118,7 +118,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -131,7 +131,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -146,12 +146,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 50.0
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -164,7 +164,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -177,7 +177,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -192,12 +192,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 54.0
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -210,7 +210,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -223,7 +223,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -238,12 +238,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 58.0
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -256,7 +256,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -269,7 +269,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -284,12 +284,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:02",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 62.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -302,7 +302,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -315,7 +315,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -330,12 +330,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:30",
     "topic": "factory/gearbox/temp",
     "payload": 66.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -348,7 +348,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -361,7 +361,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -376,12 +376,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
     "payload": 70.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -394,7 +394,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -407,7 +407,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -422,12 +422,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
     "payload": 74.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -440,7 +440,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -453,7 +453,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -468,12 +468,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
     "payload": 81.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -486,7 +486,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -499,7 +499,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -514,12 +514,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
     "payload": 85.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/alarm",
     "payload": {
       "level": "warn",
@@ -528,7 +528,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -541,7 +541,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -554,7 +554,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -569,21 +569,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
-    "payload": 89.0
+    "payload": 79.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
-    "topic": "factory/alarm",
-    "payload": {
-      "level": "warn",
-      "code": "TEMP_HIGH",
-      "message": "轴承温度 89.0°C 超过 82°C 阈值"
-    }
-  },
-  {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -596,7 +587,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -609,7 +600,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -624,21 +615,21 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
-    "payload": 93.0
+    "payload": 83.0
   },
   {
-    "ts": "2026-12-19T22:27:03",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/alarm",
     "payload": {
       "level": "warn",
       "code": "TEMP_HIGH",
-      "message": "轴承温度 93.0°C 超过 82°C 阈值"
+      "message": "轴承温度 83.0°C 超过 82°C 阈值"
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -651,7 +642,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -664,7 +655,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -679,21 +670,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
-    "payload": 97.0
+    "payload": 77.0
   },
   {
-    "ts": "2026-12-19T22:27:04",
-    "topic": "factory/alarm",
-    "payload": {
-      "level": "warn",
-      "code": "TEMP_HIGH",
-      "message": "轴承温度 97.0°C 超过 82°C 阈值"
-    }
-  },
-  {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -706,7 +688,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -719,7 +701,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -734,21 +716,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:31",
     "topic": "factory/gearbox/temp",
-    "payload": 101.0
+    "payload": 81.0
   },
   {
-    "ts": "2026-12-19T22:27:04",
-    "topic": "factory/alarm",
-    "payload": {
-      "level": "warn",
-      "code": "TEMP_HIGH",
-      "message": "轴承温度 101.0°C 超过 82°C 阈值"
-    }
-  },
-  {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -761,7 +734,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -774,7 +747,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -789,21 +762,21 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/gearbox/temp",
-    "payload": 105.0
+    "payload": 85.0
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/alarm",
     "payload": {
       "level": "warn",
       "code": "TEMP_HIGH",
-      "message": "轴承温度 105.0°C 超过 82°C 阈值"
+      "message": "轴承温度 85.0°C 超过 82°C 阈值"
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -816,7 +789,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -829,7 +802,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -842,7 +815,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -855,7 +828,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -868,7 +841,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -881,7 +854,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -894,7 +867,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -907,7 +880,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -920,7 +893,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -933,7 +906,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -946,7 +919,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -961,21 +934,12 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/gearbox/temp",
-    "payload": 109.0
+    "payload": 79.0
   },
   {
-    "ts": "2026-12-19T22:27:04",
-    "topic": "factory/alarm",
-    "payload": {
-      "level": "warn",
-      "code": "TEMP_HIGH",
-      "message": "轴承温度 109.0°C 超过 82°C 阈值"
-    }
-  },
-  {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -988,7 +952,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1001,7 +965,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1014,7 +978,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1027,7 +991,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1040,7 +1004,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1053,7 +1017,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1066,7 +1030,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1079,7 +1043,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1092,7 +1056,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1105,7 +1069,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1118,7 +1082,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1131,7 +1095,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1144,7 +1108,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1157,7 +1121,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1170,7 +1134,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1183,7 +1147,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1196,7 +1160,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1209,7 +1173,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1222,7 +1186,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1235,7 +1199,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1248,7 +1212,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1261,7 +1225,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1274,7 +1238,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1287,7 +1251,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1300,7 +1264,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1313,7 +1277,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1326,7 +1290,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1339,7 +1303,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1352,7 +1316,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1365,7 +1329,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1378,7 +1342,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1391,7 +1355,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1404,7 +1368,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1417,7 +1381,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1430,7 +1394,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1443,7 +1407,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1456,7 +1420,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1469,7 +1433,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1482,7 +1446,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1495,7 +1459,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1508,7 +1472,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1521,7 +1485,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1534,7 +1498,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1547,7 +1511,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1560,7 +1524,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1573,7 +1537,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1586,7 +1550,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1599,7 +1563,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1612,7 +1576,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1625,7 +1589,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/workshop/telemetry",
     "payload": {
       "agent": "AGV-01",
@@ -1638,7 +1602,7 @@
     }
   },
   {
-    "ts": "2026-12-19T22:27:04",
+    "ts": "2026-12-22T09:03:32",
     "topic": "factory/alarm",
     "payload": {
       "level": "info",

@@ -36,8 +36,8 @@
   async function loadAll() {
     const get = function (u) { return fetch(u).then(function (r) { return r.json(); }); };
     const results = await Promise.all([
-      get("data/layout.json"), get("data/gearbox_order.json"), get("data/gearbox_calc.json"),
-      get("data/process_routes.json"), get("data/schedule_result.json"), get("data/fasteners.json"),
+      get("Output_Data/layout.json"), get("Output_Data/gearbox_order.json"), get("Output_Data/gearbox_calc.json"),
+      get("Output_Data/process_routes.json"), get("Output_Data/schedule_result.json"), get("Output_Data/fasteners.json"),
     ]);
     state.layout = results[0]; state.order = results[1]; state.calc = results[2];
     state.routes = results[3]; state.schedule = results[4]; state.fasteners = results[5];

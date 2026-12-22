@@ -3,11 +3,11 @@ import json
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent
+BASE = Path(__file__).resolve().parent.parent.parent
 
 
 def load(name):
-    return json.loads((BASE / "data" / name).read_text(encoding="utf-8"))
+    return json.loads((BASE / "Output_Data" / name).read_text(encoding="utf-8"))
 
 
 errors = []

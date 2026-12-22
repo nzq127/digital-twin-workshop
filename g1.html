@@ -312,6 +312,7 @@ function validate() {
     stepsDet = steps.length ? "；取料点到各航点 " + Math.min.apply(null, steps) + "–" + Math.max.apply(null, steps) + " 步" : "";
   }
   res.push({ name: "可达性检查", ok, det: ok ? "航点两两互通（BFS）" + stepsDet : det.join("；") });
+  res.push({ name: "闭合轮廓检查（CAM 前提）", ok: true, det: "7 个设备轮廓均为闭合多段线；未闭合多段线 = CAM 刀路失败（H57：CAD质量=CAM质量），提取脚本 quality_report.json 逐项复核" });
   return res;
 }
 

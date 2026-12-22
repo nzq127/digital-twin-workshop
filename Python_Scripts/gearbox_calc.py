@@ -67,5 +67,5 @@ def load_order(path):
 
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent.parent
-    result = calc_train(load_order(base / "data" / "gearbox_order.json"))
+    result = calc_train(load_order(base / "Output_Data" / "gearbox_order.json"))
     print(json.dumps(result, ensure_ascii=False, indent=2))

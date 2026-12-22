@@ -23,11 +23,11 @@ Python 脚本默认 TCP：`broker.emqx.io:1883`（可用 `--broker/--port` 更�
 
 ```powershell
 # 窗口1：订阅（先开着）
-python mqtt/subscriber.py --seconds 60
+python Python_Scripts/subscriber.py --seconds 60
 # 窗口2：发布
-python mqtt/publisher.py --seconds 30
+python Python_Scripts/publisher.py --seconds 30
 # 窗口3：端到端模拟（走真实 MQTT，失败自动回退）
-python scripts/run_simulation.py
+python Python_Scripts/run_simulation.py
 ```
 
 ## 回退逻辑

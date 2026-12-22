@@ -25,8 +25,8 @@ def main():
     ap.add_argument("--seconds", type=float, default=30)
     args = ap.parse_args()
 
-    order = json.loads((BASE / "data" / "gearbox_order.json").read_text(encoding="utf-8"))
-    layout = json.loads((BASE / "data" / "layout.json").read_text(encoding="utf-8"))
+    order = json.loads((BASE / "Output_Data" / "gearbox_order.json").read_text(encoding="utf-8"))
+    layout = json.loads((BASE / "Output_Data" / "layout.json").read_text(encoding="utf-8"))
     wp = layout["waypoints"]
 
     try:

@@ -1,0 +1,7 @@
+{
+  "checked_polylines": 22,
+  "open_polylines": [],
+  "closed_ok": true,
+  "note": "CAM 只认封闭轮廓；未闭合多段线 = 刀路失败 = 停机（H57 CAD质量=CAM质量）",
+  "generated": "2026-12-22T09:06:02"
+}
