@@ -67,6 +67,14 @@ label { font-size:12px; color:#94a3b8; display:block; margin-bottom:4px; }
 .actions { font-size:12px; background:#0f172a; border-radius:8px; padding:10px 12px; }
 .actions div { margin-bottom:4px; }
 canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display:block; }
+/* G4 加分项 */
+.twin-badge { display:inline-flex; align-items:center; gap:8px; font-size:12px; padding:5px 12px; border-radius:999px; border:1px solid #1e293b; background:#0f172a; color:#94a3b8; margin-top:10px; }
+.twin-badge .lv { font-weight:700; }
+.twin-badge.l2 .lv { color:#fbbf24; }
+.twin-badge.l3 { border-color:#34d399; color:#e2e8f0; box-shadow:0 0 10px rgba(52,211,153,0.35); }
+.twin-badge.l3 .lv { color:#34d399; }
+@keyframes g4reject { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+.g4-reject-flash { animation:g4reject 0.4s ease 3; }
 </style>
 </head>
 <body>
@@ -175,6 +183,7 @@ canvas { width:100%; height:auto; border-radius:8px; background:#0f172a; display
           <button class="btn" id="btnResetMini">reset</button>
         </div>
         <div class="muted">按钮 = 发布 cmd 主题；在线时经 broker 回环到本页订阅端，离线时本地直投。指令真实驱动动画 = L3 数字孪生的「反向控制」雏形。</div>
+        <div class="twin-badge l2" id="twinBadge"><span>数字孪生等级：</span><span class="lv" id="twinLv">L2 数字影子</span><span class="muted">（cmd 反向控制激活 → L3）</span></div>
       </div>
       <div class="card">
         <h3>MQTT 消息日志</h3>
@@ -228,13 +237,14 @@ let currentTemp = null;
 function handleTemp(payloadStr) {
   let obj;
   try { obj = JSON.parse(payloadStr); }
-  catch (e) { log("ERR", TOPIC_TEMP, payloadStr.slice(0, 40) + " → 非 JSON，已忽略（管道不崩溃）"); return; }
+  catch (e) { log("ERR", TOPIC_TEMP, payloadStr.slice(0, 40) + " → 非 JSON，已忽略（管道不崩溃）"); flashReject("非 JSON 数据"); return; }
   const t = obj && obj.temp;
   if (typeof t !== "number" || !Number.isFinite(t)) {
     log("ERR", TOPIC_TEMP, JSON.stringify(obj) + ' → temp 非数字（' + (t === null ? "null" : typeof t) + "），已优雅忽略");
+    flashReject("temp 非数字");
     return;
   }
-  if (t < -50 || t > 300) { log("ERR", TOPIC_TEMP, JSON.stringify(obj) + " → 超量程 [-50,300]，已忽略"); return; }
+  if (t < -50 || t > 300) { log("ERR", TOPIC_TEMP, JSON.stringify(obj) + " → 超量程 [-50,300]，已忽略"); flashReject("温度超量程"); return; }
   currentTemp = t;
   const num = $("tempNum"), st = $("tempState");
   num.textContent = t;
@@ -266,6 +276,7 @@ function handleCmd(payloadStr) {
   try { obj = JSON.parse(payloadStr); }
   catch (e) { log("ERR", TOPIC_CMD, payloadStr.slice(0, 40) + " → 非 JSON，已忽略"); return; }
   if (!obj || typeof obj !== "object") { log("ERR", TOPIC_CMD, "非对象 → 已忽略"); return; }
+  cmdActive = true; updateTwinBadge();
   if (obj.cmd === "pause") { miniPaused = true; $("miniTag").textContent = "⏸ 已暂停"; log("SUB", TOPIC_CMD, '{"cmd":"pause"} → 动画暂停'); }
   else if (obj.cmd === "resume") { miniPaused = false; $("miniTag").textContent = "▶ 运行中"; log("SUB", TOPIC_CMD, '{"cmd":"resume"} → 动画恢复'); }
   else if (obj.cmd === "speed") {
@@ -447,9 +458,63 @@ function drawSeq() {
   row2.forEach(b => diaBox(c, b.x + bw / 2, 185, bw, bh, b.col, b.t, b.s));
   diaArrowH(c, 570, 543, 185, "#475569");
   diaArrowH(c, 390, 363, 185, "#475569");
+  if (typeof seqStep === "number" && seqStep >= 0 && seqStep < 7) {
+    const sp = [[105, 75], [285, 75], [465, 75], [645, 75], [645, 185], [465, 185], [285, 185]][seqStep];
+    c.strokeStyle = "#22d3ee"; c.lineWidth = 3;
+    diaRR(c, sp[0] - 78, sp[1] - 28, 156, 56, 9); c.stroke();
+    c.fillStyle = "#22d3ee"; c.font = "bold 10px sans-serif"; c.textAlign = "center";
+    c.fillText("▶ 当前步骤 " + (seqStep + 1) + "/7", sp[0], sp[1] - 36);
+  }
 }
+// ===== G4 加分项：拓扑消息流动 + 时序图播放 + 坏数据拦截 + L2→L3 指示 =====
+var seqStep = 0;
+var cmdActive = false;
+
+function drawTopoPulses(t) {
+  const cv = $("topoCv"), c = cv.getContext("2d");
+  const rows = [60, 120, 180];
+  rows.forEach(function (y, i) {
+    const ph = (t * 0.0006 + i * 0.33) % 1;
+    const x = 155 + ph * (288 - 155);
+    c.fillStyle = "#22d3ee";
+    c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+  });
+  rows.forEach(function (y, i) {
+    const ph = (t * 0.0006 + i * 0.33 + 0.5) % 1;
+    const x = 472 + ph * (604 - 472);
+    c.fillStyle = "#34d399";
+    c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+  });
+}
+(function topoAnim() {
+  function loop(t) { drawTopo(); drawTopoPulses(t); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+setInterval(function () { seqStep = (seqStep + 1) % 7; drawSeq(); }, 1200);
+
+function flashReject(reason) {
+  const num = $("tempNum");
+  if (!num) return;
+  num.className = "num alarm g4-reject-flash";
+  const st = $("tempState");
+  if (st) st.innerHTML = '<span style="color:#f87171;font-weight:700;">🚫 坏数据已拦截：' + reason + '</span>';
+  setTimeout(function () {
+    num.className = "num " + (currentTemp === null ? "ok" : (currentTemp > 82 ? "alarm" : (currentTemp > 80 ? "warn" : "ok")));
+    num.textContent = currentTemp === null ? "--" : currentTemp;
+  }, 1600);
+}
+
+function updateTwinBadge() {
+  const badge = $("twinBadge"), lv = $("twinLv");
+  if (!badge) return;
+  if (cmdActive) { badge.className = "twin-badge l3"; lv.textContent = "L3 数字孪生（反向控制）"; }
+  else { badge.className = "twin-badge l2"; lv.textContent = "L2 数字影子"; }
+}
+
 drawTopo();
 drawSeq();
+updateTwinBadge();
 
 setMode("idle");
 log("SIM", "-", "页面就绪，点击「连接」开始；离线也可用本地回环演示全部链路");

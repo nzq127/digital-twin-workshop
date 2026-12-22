@@ -83,6 +83,18 @@ input[type=range] { accent-color:#2563eb; }
 .deploy ol { margin:10px 0 0 18px; font-size:12px; color:#94a3b8; }
 .deploy ol li { margin-bottom:4px; }
 .alarm-box { margin-top:8px; background:#450a0a; border:1px solid #7f1d1d; border-radius:8px; padding:8px 10px; font-size:12px; color:#fca5a5; display:none; }
+/* G5 加分项 */
+.lv-upgrade { animation:lvGlow 0.5s ease 3; }
+@keyframes lvGlow { 50% { filter:brightness(1.7); transform:scale(1.05); } }
+.pipe-flow { position:relative; height:20px; margin-top:8px; border-radius:6px; background:#0f172a; border:1px solid #1e293b; overflow:hidden; }
+.pipe-flow .pf-label { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:10px; color:#64748b; z-index:2; pointer-events:none; }
+.pipe-flow .pkt { position:absolute; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#22d3ee; box-shadow:0 0 5px #22d3ee; }
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.kpi-box { background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:8px 10px; }
+.kpi-box .kpi-k { font-size:11px; color:#94a3b8; }
+.kpi-box .kpi-v { font-size:18px; font-weight:700; color:#e2e8f0; font-family:Consolas,monospace; }
+.kpi-box .kpi-v.ok { color:#34d399; } .kpi-box .kpi-v.warn { color:#fbbf24; } .kpi-box .kpi-v.bad { color:#f87171; }
+.kpi-box canvas { width:100%; height:26px; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -118,6 +130,7 @@ input[type=range] { accent-color:#2563eb; }
       <div class="card">
         <h3>端到端管道编排 <span class="tag">点击色块跳转各 demo · G1 → G5 实时流转</span></h3>
         <div class="pipe" id="pipe"></div>
+        <div class="pipe-flow" id="pipeFlow"><span class="pf-label">数据流粒子 · G1 → G5 实时流转</span></div>
         <div class="pipe-note">数据流：workshop.dxf → layout.json → 决策路径 → telemetry → 仪表板（四层管道闭环）</div>
       </div>
       <div class="card">
@@ -165,6 +178,15 @@ input[type=range] { accent-color:#2563eb; }
         <div class="stat"><span class="k">总行驶</span><span class="val" id="statDist">0.0 格</span></div>
         <div class="stat"><span class="k">总用时</span><span class="val" id="statTime">0.0 秒</span></div>
         <div class="stat"><span class="k">总步数</span><span class="val" id="statSteps">0</span></div>
+      </div>
+      <div class="card">
+        <h3>关键 KPI · 实时 <span class="tag">随演示动态更新 + 趋势线</span></h3>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-k">完工进度</div><div class="kpi-v" id="kpiProgress">0%</div><canvas id="sparkProgress" width="140" height="26"></canvas></div>
+          <div class="kpi-box"><div class="kpi-k">运行效率 OEE</div><div class="kpi-v ok" id="kpiOee">--</div><canvas id="sparkOee" width="140" height="26"></canvas></div>
+          <div class="kpi-box"><div class="kpi-k">延误风险</div><div class="kpi-v ok" id="kpiDelay">低</div><canvas id="sparkDelay" width="140" height="26"></canvas></div>
+          <div class="kpi-box"><div class="kpi-k">电池续航</div><div class="kpi-v" id="kpiBattery">100%</div><canvas id="sparkBattery" width="140" height="26"></canvas></div>
+        </div>
       </div>
       <div class="card">
         <h3>事件日志</h3>
@@ -364,7 +386,14 @@ function renderLevels(note) {
     return '<span class="lv ' + cls + '">' + n + "</span>";
   }).join("") + '<div class="lv-note">' + (note || "当前演示 = L2 数字影子：CAD + 实时传感器数据叠加（单向）。在线收到下行 cmd 并驱动动画 → 升 L3。") + "</div>";
 }
-function setLevel(n, note) { curLevel = n; renderLevels(note); }
+function setLevel(n, note) {
+  const up = n > curLevel;
+  curLevel = n; renderLevels(note);
+  if (up) {
+    const box = $("levels");
+    if (box) { box.classList.add("lv-upgrade"); setTimeout(function () { box.classList.remove("lv-upgrade"); }, 1600); }
+  }
+}
 
 // ===== 行程时间轴 =====
 function renderTimeline() {
@@ -710,6 +739,85 @@ function drawDataLoop() {
   c.fillStyle = "#64748b"; c.font = "10.5px sans-serif"; c.textAlign = "left";
   c.fillText("反馈 / 新订单", 122, 143);
 }
+
+// ===== G5 加分项：管道数据流粒子 + 闭环流动 + L2→L3 升级动画 + KPI 实时 =====
+(function pipeFlowAnim() {
+  const track = $("pipeFlow");
+  if (!track) return;
+  const packets = [];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement("span");
+    p.className = "pkt";
+    track.appendChild(p);
+    packets.push({ el: p, t: i / 6 });
+  }
+  let last = performance.now();
+  function step(now) {
+    const dt = (now - last) / 1000; last = now;
+    const w = track.clientWidth || 600;
+    packets.forEach(function (p) {
+      p.t += dt * 0.16;
+      if (p.t > 1) p.t -= 1;
+      p.el.style.left = (60 + p.t * (w - 80)) + "px";
+    });
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
+(function loopFlowAnim() {
+  const cv = $("loopCv");
+  if (!cv) return;
+  const path = [[110, 84], [390, 84], [650, 84], [650, 200], [390, 200], [110, 200], [110, 84]];
+  const segs = path.length - 1;
+  function draw(t) {
+    drawDataLoop();
+    const c = cv.getContext("2d");
+    for (let k = 0; k < 3; k++) {
+      const prog = ((t * 0.00022) + k / 3) % 1;
+      const seg = Math.floor(prog * segs);
+      const local = prog * segs - seg;
+      const a = path[seg], b = path[seg + 1];
+      const x = a[0] + (b[0] - a[0]) * local, y = a[1] + (b[1] - a[1]) * local;
+      c.fillStyle = "#22d3ee";
+      c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+const kpiHist = { progress: [], oee: [], delay: [], battery: [] };
+function pushKpi() {
+  kpiHist.progress.push(legIndex / LAYOUT.journey.length * 100);
+  kpiHist.oee.push(running ? 100 * speedMul : 0);
+  kpiHist.delay.push(alarmActive ? 100 : (currentTemp !== null && currentTemp > 80 ? 50 : 10));
+  kpiHist.battery.push(battery);
+  Object.keys(kpiHist).forEach(function (k) { if (kpiHist[k].length > 40) kpiHist[k].shift(); });
+}
+function drawSpark(id, arr, color) {
+  const cv = $(id); if (!cv || arr.length < 2) return;
+  const c = cv.getContext("2d"); const W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  c.strokeStyle = color; c.lineWidth = 1.5; c.beginPath();
+  arr.forEach(function (v, i) { const x = i / (arr.length - 1) * W; const y = H - 2 - (v / 100) * (H - 4); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.stroke();
+}
+function updateKPI() {
+  $("kpiProgress").textContent = Math.round(legIndex / LAYOUT.journey.length * 100) + "%";
+  const oee = running ? 100 * speedMul : 0;
+  const oeeEl = $("kpiOee"); oeeEl.textContent = Math.round(oee) + "%";
+  oeeEl.className = "kpi-v " + (oee >= 90 ? "ok" : oee > 0 ? "warn" : "");
+  const delayEl = $("kpiDelay");
+  delayEl.textContent = alarmActive ? "高" : (currentTemp !== null && currentTemp > 80 ? "中" : "低");
+  delayEl.className = "kpi-v " + (alarmActive ? "bad" : (currentTemp !== null && currentTemp > 80 ? "warn" : "ok"));
+  $("kpiBattery").textContent = Math.round(battery) + "%";
+  drawSpark("sparkProgress", kpiHist.progress, "#22d3ee");
+  drawSpark("sparkOee", kpiHist.oee, "#34d399");
+  drawSpark("sparkDelay", kpiHist.delay, "#f87171");
+  drawSpark("sparkBattery", kpiHist.battery, "#fbbf24");
+}
+setInterval(function () { pushKpi(); updateKPI(); }, 500);
 
 // ===== 初始化 =====
 buildLegs();

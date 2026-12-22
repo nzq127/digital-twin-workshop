@@ -57,6 +57,14 @@ table { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
 th,td { padding:5px 8px; text-align:left; border-bottom:1px solid #1e293b; }
 th { color:#94a3b8; font-weight:600; background:#0f172a; }
 .sub { font-size:12px; color:#64748b; margin-top:10px; }
+/* G2 加分项样式 */
+.dt-flow { position:relative; height:24px; margin:4px 0 12px; border-radius:6px; background:#0f172a; border:1px solid #1e293b; overflow:hidden; }
+.dt-flow .dtfl-label { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:11px; color:#64748b; z-index:2; pointer-events:none; }
+.dt-flow .pkt { position:absolute; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#22d3ee; box-shadow:0 0 6px #22d3ee; }
+.anchor-badge { display:inline-block; margin-top:8px; font-size:11.5px; color:#34d399; background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.4); border-radius:6px; padding:4px 10px; }
+@keyframes g2reject { 0%,100%{background:transparent;} 50%{background:rgba(239,68,68,0.28);} }
+tr.g2-reject { animation:g2reject 0.5s ease 2; }
+#schemaCv { cursor:pointer; }
 </style>
 </head>
 <body>
@@ -67,6 +75,7 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
 <nav id="nav"></nav>
 <main>
   <div class="pipebar" id="pipebar"></div>
+  <div class="dt-flow" id="dtFlow"><span class="dtfl-label">数字主线 · 数据流动：DXF → CSV → JSON → MQTT → 仪表板</span></div>
   <div class="grid2">
     <div>
       <div class="steps" id="steps"></div>
@@ -78,6 +87,7 @@ th { color:#94a3b8; font-weight:600; background:#0f172a; }
       <div class="card">
         <h3 id="stageTitle"></h3>
         <div class="desc" id="stageDesc"></div>
+        <div id="stageAnchor" class="anchor-badge" style="display:none;"></div>
         <div class="io"><div class="lab">输入</div><pre class="code" id="ioIn"></pre></div>
         <div class="io"><div class="lab">输出</div><pre class="code" id="ioOut"></pre></div>
         <div id="stageExtra"></div>
@@ -291,10 +301,10 @@ function renderPipebar() {
 }
 
 const STAGES = [
-  { title: "第 1 步 · DXF 实体流", desc: "输入 workshop.dxf 的实体子集文本。每一行是一个实体：RECT 描述设备轮廓（id / name / type / x / y / w / h），POINT 描述航点。右侧画布按文本坐标绘制线框，证明这不是假数据。", tag: "实体流 → 线框预览" },
-  { title: "第 2 步 · 解析 → CSV", desc: "用正则逐行解析 key=value 属性，输出规整的 CSV：设备行带 w/h，航点行 w/h 留空。CSV 是人与脚本都能读的中间格式，便于抽查与 diff。", tag: "实体流 → CSV（13 行）" },
-  { title: "第 3 步 · CSV → 网格", desc: "把每个矩形光栅化进 40×24 网格：矩形覆盖的格标记为 blocked。画布显示障碍物填色 + blocked 格深色标记。这是路径规划直接消费的地图。", tag: "CSV → 网格（blocked 集合）" },
-  { title: "第 4 步 · layout.json → MQTT → 仪表板", desc: "组装最终 layout.json：grid / obstacles / waypoints / journey / bom / blocked / start。契约第 1 天冻结，寻路、仪表板、MQTT 各做各的、不互相等。下方附 BOM（项目二融入）、数据健康检查（quantity 类型 / 单位）与将上报的 telemetry 样例——闭环的最后一环交给 G4/G5。", tag: "契约 + BOM + 健康检查 + telemetry" }
+  { title: "第 1 步 · DXF 实体流", desc: "输入 workshop.dxf 的实体子集文本。每一行是一个实体：RECT 描述设备轮廓（id / name / type / x / y / w / h），POINT 描述航点。右侧画布按文本坐标绘制线框，证明这不是假数据。", tag: "实体流 → 线框预览", anchor: "智造锚点：CAD 设计图纸——AutoCAD/SolidWorks 出图，是制造的数据源头" },
+  { title: "第 2 步 · 解析 → CSV", desc: "用正则逐行解析 key=value 属性，输出规整的 CSV：设备行带 w/h，航点行 w/h 留空。CSV 是人与脚本都能读的中间格式，便于抽查与 diff。", tag: "实体流 → CSV（13 行）", anchor: "智造锚点：MES/ERP 数据抽取中间表——规整格式供脚本与人工抽查" },
+  { title: "第 3 步 · CSV → 网格", desc: "把每个矩形光栅化进 40×24 网格：矩形覆盖的格标记为 blocked。画布显示障碍物填色 + blocked 格深色标记。这是路径规划直接消费的地图。", tag: "CSV → 网格（blocked 集合）", anchor: "智造锚点：工厂布局数字化——设备/工位台账栅格化，供寻路直接消费" },
+  { title: "第 4 步 · layout.json → MQTT → 仪表板", desc: "组装最终 layout.json：grid / obstacles / waypoints / journey / bom / blocked / start。契约第 1 天冻结，寻路、仪表板、MQTT 各做各的、不互相等。下方附 BOM（项目二融入）、数据健康检查（quantity 类型 / 单位）与将上报的 telemetry 样例——闭环的最后一环交给 G4/G5。", tag: "契约 + BOM + 健康检查 + telemetry", anchor: "智造锚点：数字主线接口契约——寻路(G3)/仪表板(G5)/MQTT(G4) 共用，契约先行" }
 ];
 
 function drawBase(ctx, opts) {
@@ -349,6 +359,8 @@ function render() {
   const s = STAGES[stage];
   document.getElementById("stageTitle").textContent = s.title;
   document.getElementById("stageDesc").textContent = s.desc;
+  const anchorEl = document.getElementById("stageAnchor");
+  if (s.anchor) { anchorEl.style.display = "inline-block"; anchorEl.textContent = s.anchor; } else { anchorEl.style.display = "none"; }
   document.getElementById("vizTag").textContent = s.tag;
   renderPipebar();
   const stepsBox = document.getElementById("steps");
@@ -386,7 +398,7 @@ function render() {
     const passN = checks.filter(c => c.ok).length;
     const bomRows = BOM.map(b => "<tr><td>" + b.item + "</td><td>" + b.qty + "</td><td>" + b.mat + "</td></tr>").join("");
     const chkRows = checks.map(c =>
-      "<tr><td>" + c.what + "</td><td>" + c.got + "</td><td>" + (c.ok ? '<span class="ok">✔</span>' : '<span class="bad">✘ 拒收</span>') + "</td><td>" + c.why + "</td></tr>"
+      "<tr" + (c.ok ? "" : ' class="g2-reject"') + "><td>" + c.what + "</td><td>" + c.got + "</td><td>" + (c.ok ? '<span class="ok">✔</span>' : '<span class="bad">✘ 拒收</span>') + "</td><td>" + c.why + "</td></tr>"
     ).join("");
     extra.innerHTML =
       '<div class="badge ok">往返校验：CSV → 网格重建 与 原始 blocked 集合一致 — PASS ✔</div>' +
@@ -496,7 +508,70 @@ function drawSchema() {
   c.fillText('关键映射：x/y/w/h → obstacles[] 与 blocked 格 · type → 分区颜色 · quantity 必须为 number（字符串 "20" → 管道断裂，见健康检查）', 30, 330);
   c.fillStyle = "#94a3b8"; c.font = "11px sans-serif";
   c.fillText("契约第 1 天冻结 → 寻路(G3)、仪表板(G5)、MQTT(G4) 各做各的、不互相等", 30, 352);
+  if (schemaHighlight !== null) {
+    const fy = schemaFieldY(schemaHighlight);
+    c.strokeStyle = "#22d3ee"; c.lineWidth = 2;
+    c.strokeRect(770, fy - 12, 362, 24);
+    c.fillStyle = "#0ea5e9"; c.font = "bold 11.5px sans-serif"; c.textAlign = "left";
+    c.fillText("血缘：" + SCHEMA_LINEAGE[SCHEMA_FIELDS[schemaHighlight]], 30, 330);
+  }
 }
+// ===== G2 加分项：数字主线流动动画 + Schema 字段血缘追踪 =====
+const SCHEMA_FIELDS = ["grid", "obstacles", "waypoints", "journey", "blocked", "bom", "start"];
+const SCHEMA_LINEAGE = {
+  grid: "常量契约字段 grid{cols,rows,cell}，下游统一读取",
+  obstacles: "DXF RECT 实体 → CSV 行(id,name,type,x,y,w,h) → layout.json obstacles[]",
+  waypoints: "DXF POINT 实体 → CSV 行 → layout.json waypoints[]",
+  journey: "固定工艺顺序 JOURNEY（取料→上料→合装→入库→充电）",
+  blocked: "DXF RECT 光栅化 → blocked 格集合（寻路直接消费）",
+  bom: "项目二齿轮箱 BOM 物料清单（齿轮/轴/轴承/箱体/螺栓）",
+  start: "常量契约字段 start=wp_charge（AGV 出发点）"
+};
+let schemaHighlight = null;
+function schemaFieldY(i) { return 84 + i * 26; }
+function hitSchemaField(x, y) {
+  for (let i = 0; i < SCHEMA_FIELDS.length; i++) {
+    const fy = schemaFieldY(i);
+    if (x >= 768 && x <= 1130 && y >= fy - 12 && y <= fy + 12) return i;
+  }
+  return -1;
+}
+(function () {
+  const cv = document.getElementById("schemaCv");
+  if (!cv) return;
+  cv.addEventListener("click", function (e) {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (cv.width / r.width);
+    const y = (e.clientY - r.top) * (cv.height / r.height);
+    const i = hitSchemaField(x, y);
+    schemaHighlight = (i === schemaHighlight) ? null : (i >= 0 ? i : null);
+    drawSchema();
+  });
+})();
+(function dtFlowAnim() {
+  const track = document.getElementById("dtFlow");
+  if (!track) return;
+  const packets = [];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement("span");
+    p.className = "pkt";
+    track.appendChild(p);
+    packets.push({ el: p, t: i / 6 });
+  }
+  let last = performance.now();
+  function step(now) {
+    const dt = (now - last) / 1000; last = now;
+    const w = track.clientWidth || 800;
+    packets.forEach(function (p) {
+      p.t += dt * 0.16;
+      if (p.t > 1) p.t -= 1;
+      p.el.style.left = (70 + p.t * (w - 90)) + "px";
+    });
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
 drawSchema();
 
 // ---------- 初始化：解析 DXF ----------
