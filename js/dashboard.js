@@ -683,8 +683,8 @@
     document.querySelectorAll(".tab-content").forEach(function (div) { div.hidden = div.id !== "tab-" + name; });
     if (name === "tasks") populateTasks();
     if (name === "trends") drawTrend();
-    if (name === "aroute") { populateAroute(); ensureEmbedLoaded("aroute"); }
-    if (name === "parametric") ensureEmbedLoaded("parametric");
+    if (name === "aroute") { populateAroute(); embedViaSrcdoc("aroute"); }
+    if (name === "parametric") embedViaSrcdoc("parametric");
     if (name === "team") populateTeam();
   }
 
@@ -794,7 +794,7 @@
     });
     renderDevices(); updateStats(); updateRobotPose(); populateTeam(); populateTasks();
     populateVerify(); updateTwinLevel(); updateDigitalThread(); updateKPI();
-    forceLoadEmbeds();
+    embedViaSrcdoc("aroute"); embedViaSrcdoc("parametric");
     hideEmbedChrome();
     logEvent("仪表板加载完成，等待仿真会话启动");
   }
@@ -901,6 +901,30 @@
       "<li><b>✓ 边界值</b> test_boundary.py — 齿轮计算 / A* 异常输入通过</li>" +
       "<li><b>✓ 抽查对照</b> test_spot.py — A* ≤ 暴力对照、确定性、累计连续</li>" +
       "</ul><div class='muted'>运行：python Python_Scripts/tests/test_syntax.py 等，详见提交报告与 G3。</div>";
+  }
+
+  function embedViaSrcdoc(name) {
+    var tab = document.getElementById("tab-" + name);
+    if (!tab) return;
+    var ifr = tab.querySelector(".embed-frame");
+    if (!ifr || ifr.dataset.srcdocDone) return;
+    var abs = embedAbsSrc(ifr);
+    if (!abs) return;
+    var url = abs.split("?")[0];
+    ifr.dataset.srcdocDone = "1";
+    fetch(url).then(function (r) { return r.text(); }).then(function (html) {
+      var refs = html.match(/<script src="([^"]+)"><\/script>/g) || [];
+      return Promise.all(refs.map(function (tag) {
+        var m = tag.match(/<script src="([^"]+)"><\/script>/);
+        if (!m) return Promise.resolve();
+        return fetch(new URL(m[1], url).href).then(function (r) { return r.text(); }).then(function (body) {
+          html = html.replace(tag, "<script>\n" + body + "\n</script>");
+        }).catch(function () {});
+      }));
+    }).then(function () {
+      ifr.removeAttribute("src");
+      ifr.srcdoc = html;
+    }).catch(function () {});
   }
 
   function hideEmbedChrome() {
