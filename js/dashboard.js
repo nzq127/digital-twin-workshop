@@ -15,7 +15,7 @@
     running: false, finished: false, speed: 1,
     agv: null, agvCell: null, path: null, pathIdx: 0, moveProgress: 0,
     queue: [], phase: "idle", dwell: 0, phaseNeed: 0, currentTask: "",
-    stepIdx: 0, temp: 42, bearingRed: false, alarmFired: false, fastenerAnim: 0,
+    stepIdx: 0, temp: 42, bearingRed: false, alarmFired: false, fastenerAnim: 0, gearAngle: 0,
     alarms: [], telemetry: [],
   };
   const twin = new TwinMQTT();
@@ -155,15 +155,20 @@
     ctx.strokeStyle = color;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
-  function drawGearMini(ctx, x, y, gear, color, scale) {
+  function drawGearMini(ctx, x, y, gear, color, scale, theta) {
+    theta = theta || 0;
     miniCircle(ctx, x, y, gear.d / 2 * scale, color);
     miniCircle(ctx, x, y, gear.da / 2 * scale, color);
     const n = Math.min(gear.z, 16);
     for (let k = 0; k < n; k++) {
-      const ang = (2 * Math.PI * k) / n;
+      const ang = (2 * Math.PI * k) / n + theta;
       miniLine(ctx, x + gear.df / 2 * scale * Math.cos(ang), y - gear.df / 2 * scale * Math.sin(ang),
                x + gear.da / 2 * scale * Math.cos(ang), y - gear.da / 2 * scale * Math.sin(ang), color);
     }
+    const mx = x + gear.d / 2 * scale * Math.cos(theta);
+    const my = y - gear.d / 2 * scale * Math.sin(theta);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(mx, my, 2.5, 0, 7); ctx.fill();
   }
   function drawGearbox() {
     const c = state.calc, o = state.order;
@@ -187,13 +192,33 @@
       miniLine(gearCtx, X(-shaftLen / 2), Y(sy + o.bore / 2), X(shaftLen / 2), Y(sy + o.bore / 2), "#9fb3c8");
       miniLine(gearCtx, X(-shaftLen / 2), Y(sy - o.bore / 2), X(shaftLen / 2), Y(sy - o.bore / 2), "#9fb3c8");
     });
-    drawGearMini(gearCtx, X(-30), Y(a / 2), c.pinion, "#ffb43c", scale);
-    drawGearMini(gearCtx, X(-30), Y(-a / 2), c.gear, "#78ffa0", scale);
+    drawGearMini(gearCtx, X(-30), Y(a / 2), c.pinion, "#ffb43c", scale, state.gearAngle);
+    drawGearMini(gearCtx, X(-30), Y(-a / 2), c.gear, "#78ffa0", scale, -state.gearAngle / (c.ratio || 3));
+    if (state.running && state.phase === "process") {
+      const mxp = X(-30), myp = Y(a / 2 - c.pinion.d / 2);
+      const glow = gearCtx.createRadialGradient(mxp, myp, 0, mxp, myp, 13);
+      glow.addColorStop(0, "rgba(255,190,70,0.85)");
+      glow.addColorStop(1, "rgba(255,190,70,0)");
+      gearCtx.fillStyle = glow;
+      gearCtx.beginPath(); gearCtx.arc(mxp, myp, 13, 0, 7); gearCtx.fill();
+      gearCtx.fillStyle = "#ffd166";
+      for (let s = 0; s < 5; s++) {
+        const sa = state.gearAngle * 2.5 + s * 1.256;
+        const sr = 4 + 5 * Math.abs(Math.sin(sa * 1.7));
+        gearCtx.beginPath();
+        gearCtx.arc(mxp + sr * Math.cos(sa), myp + sr * Math.sin(sa), 1.4, 0, 7);
+        gearCtx.fill();
+      }
+    }
     const bcol = state.bearingRed ? "#ff3b30" : "#4aa3ff";
     [-1, 1].forEach(function (sx) {
       [-1, 1].forEach(function (sy) {
-        miniCircle(gearCtx, X(sx * 110), Y(sy * a / 2), o.bearing.outerD / 2 * scale, bcol);
-        miniCircle(gearCtx, X(sx * 110), Y(sy * a / 2), o.bearing.innerD / 2 * scale, bcol);
+        const bx = X(sx * 110), by = Y(sy * a / 2);
+        miniCircle(gearCtx, bx, by, o.bearing.outerD / 2 * scale, bcol);
+        miniCircle(gearCtx, bx, by, o.bearing.innerD / 2 * scale, bcol);
+        const shaftAng = sy > 0 ? state.gearAngle : -state.gearAngle / (c.ratio || 3);
+        const ir = o.bearing.innerD / 2 * scale;
+        miniLine(gearCtx, bx, by, bx + ir * Math.cos(shaftAng), by - ir * Math.sin(shaftAng), bcol);
       });
     });
     gearCtx.fillStyle = "#ffd166";
@@ -402,6 +427,7 @@
     state.alarmFired = false;
     state.bearingRed = false;
     state.fastenerAnim = 0;
+    state.gearAngle = 0;
     state.path = null;
     state.alarms = [];
     state.telemetry = [];
@@ -468,6 +494,9 @@
           nextJob();
         }
       }
+    }
+    if (state.running && !state.finished) {
+      state.gearAngle += 2.2 * state.speed * dt;
     }
     drawMap();
     drawGearbox();
