@@ -51,6 +51,9 @@ python Python_Scripts/generate_fasteners.py    # 紧固件块库 + 规格表
 python Python_Scripts/generate_gearbox.py      # 齿轮箱装配 DXF + BOM + 计算结果
 python Python_Scripts/schedule_astar.py        # A* 排产决策搜索
 python Python_Scripts/run_simulation.py --no-mqtt   # 端到端本地模拟
+python Python_Scripts/pyautocad_export.py           # AutoCAD COM 导出 DWG（H57 技术栈）
+python Python_Scripts/make_submission_zip.py        # H57 提交 ZIP 打包
+python Python_Scripts/build_report_pdf.py           # Capstone Report 转 PDF
 
 # 3. 启动仪表板（必须用 http 服务，直接双击 html 会被浏览器 CORS 拦截 fetch）
 python -m http.server 8000
