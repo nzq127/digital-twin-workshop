@@ -38,16 +38,22 @@
 | MQTT | 设备消息通信（C3 必选） | 主题体系+回退 ✓ |
 | AI 结对（Kilo，对应 opencode 角色） | 生成与调试全部脚本 | 全程 ✓，见 Prompt Log |
 
-## 5. Prompt Log（节选）
+## 5. Prompt Log（完整版）
 
-| # | 提示目的 | 要点 |
-|---|----------|------|
-| 1 | 车间/齿轮箱/紧固件 DXF 生成 | ezdxf 参数化绘图、闭合轮廓、INSERT 块库五朝向 |
-| 2 | A* 排产决策搜索 | 状态/转移/g/h/f、可采纳启发、故障重排、变型传播 |
-| 3 | MQTT 通信与容错 | 主题体系、坏数据逐条校验、超时回退本地模拟 |
-| 4 | 仪表板与六页演示 | Canvas 渲染、物料动画、轴承变红、L2→L3 徽章 |
-| 5 | 四道防线测试 | 语法→类型→边界值→抽查 |
-| 6 | 仓库重组与工程文档 | H57 四文件夹模板、WBS、角色映射、报告骨架 |
+| # | 阶段 | 提示词要点 | 主要产出 |
+|---|------|------------|----------|
+| 1 | 项目理解 | 通读项目三转录/分工表/课件，确认四大 Capstone 任务与 G1–G5 分工 | 闭环认知：订单→参数化→排产→执行→telemetry→仪表板 |
+| 2 | 分工修订 | 把项目一紧固件库 + 项目二齿轮箱参数化整合进分工表 | 角色产出/技术路线/里程碑更新 |
+| 3 | 图纸生成 | ezdxf 参数化绘制车间/齿轮箱/紧固件 DXF（闭合轮廓、INSERT 五朝向） | CAD_Models 三 DXF + fasteners.json |
+| 4 | 数据提取 | DXF→CSV→layout.json 网格栅格化 + 闭合轮廓质检 | Output_Data/layout.json + quality_report.json |
+| 5 | 排产算法 | A* 状态搜索（状态/转移/g/h/f）+ 甘特/搜索树 + 故障重排 + 变型传播 | schedule_result.json（makespan=95） |
+| 6 | 通信层 | MQTT 主题体系 + 发布/订阅 + 坏数据容错 + 超时回退 | mqtt_topics.md + publisher/subscriber + mqtt.js |
+| 7 | 呈现层 | 仪表板 Canvas + 物料动画 + 轴承变红 + L2→L3 徽章 | index.html 仪表板 |
+| 8 | 演示深化 | G1–G5 角色专属示意图（啮合剖视/装配剖视/三视图/Schema/拓扑/时序/架构/闭环） | 六个演示页 |
+| 9 | 汇报材料 | 六份 PPT + 视频风格 G5 + Pillow 渲染 + ffmpeg 过渡视频 | 6 份 PPT + 演示 MP4 |
+| 10 | 质量保障 | 四道防线测试（语法/类型/边界值/抽查） | 四个测试脚本全绿 |
+| 11 | 部署 | GitHub 合并冲突解决、Pages 发布、mqtt.min.js 本地化 | Pages 链接可用 |
+| 12 | H57 合规 | 四文件夹模板重组、WBS、角色映射、报告骨架、ZIP 打包 | wbs.md + capstone_report + Capstone_submission.zip |
 
 （完整会话记录可作为附录导出）
 
