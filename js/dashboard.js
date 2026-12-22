@@ -943,7 +943,7 @@
         });
       }
     }).catch(function (e) {
-      if (name === "aroute") setEmbedStatus("嵌入状态：抓取失败 ✗，请点下方链接");
+      if (name === "aroute") setEmbedStatus("嵌入状态：抓取失败 ✗（" + (e && e.message ? e.message : String(e)) + "），请点下方链接");
     });
   }
 
