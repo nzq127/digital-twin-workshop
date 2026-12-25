@@ -98,6 +98,8 @@
       <section class="panel panel-map">
         <h2>车间布局与 AGV 路径（A* 网格路径规划）</h2>
         <canvas id="mapCanvas" width="900" height="600"></canvas>
+        <style>#mapCanvas{display:none}</style>
+        <iframe src="viewer_3d.html#ws" style="width:100%;height:480px;border:0;border-radius:8px"></iframe>
         <div class="controls">
           <button id="btnStart">开始</button>
           <button id="btnPause">暂停</button>
@@ -111,6 +113,8 @@
           <h2>MES 订单与齿轮箱参数（项目二）</h2>
           <div id="orderCard" class="card">加载中…</div>
           <canvas id="gearboxCanvas" width="420" height="250"></canvas>
+          <style>#gearboxCanvas{display:none}</style>
+          <iframe src="viewer_3d.html?embed=1#gb" style="width:100%;height:260px;border:0;border-radius:8px"></iframe>
         </section>
         <section class="panel">
           <h2>A* 排产决策（决策路径）</h2>
@@ -192,6 +196,7 @@
       <div id="teamPanel" class="card"></div>
     </section>
   </div>
+
 </main>
 
 <footer>项目三 · 数字孪生车间（整合项目一紧固件库 + 项目二齿轮箱参数化）· W14 Capstone · 团队页面：<a href="g1.html">G1</a> · <a href="g2.html">G2</a> · <a href="g3.html">G3</a> · <a href="g4.html">G4</a> · <a href="g5.html">G5</a></footer>
@@ -199,5 +204,11 @@
 <script src="js/astar_dashboard.js"></script>
 <script src="js/mqtt.js"></script>
 <script src="js/dashboard.js"></script>
+<script>
+(function(){var run=false,bs=document.getElementById('btnStart');
+  function post(cmd){document.querySelectorAll('iframe[src^="viewer_3d"]').forEach(function(f){
+    if(f.contentWindow)f.contentWindow.postMessage({cmd:cmd},'*');});}
+  if(bs)bs.addEventListener('click',function(){run=!run;post(run?'start':'stop');});})();
+</script>
 </body>
 </html>
