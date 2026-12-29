@@ -64,6 +64,7 @@
   <button data-sc="exp">爆炸</button>
   <button data-sc="wire">布局</button>
   <button id="btnRun">开始 AGV</button>
+  <select id="feedSel" title="上料选图" style="background:#16181dcc;color:#cfe6f5;border:1px solid #ffffff29;border-radius:6px;padding:4px 6px;font-size:12px"></select>
 </div>
 <div id="panel">
   <div id="dragbar">≡ 按住拖动面板</div>
@@ -370,7 +371,7 @@ function show(k){if(SPIN[k])spin=SPIN[k];
 document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.sc);});});
 // 齿轮箱页模式：只留齿轮箱相关场景，去掉车间/布局/开始AGV，加"开始齿轮"
 var gearRunning=false;var SPIN={};
-function setGear(on){gearRunning=on;var bg=document.getElementById('btnGear');
+function setGear(on){gearRunning=on;setLock(on);var bg=document.getElementById('btnGear');
   if(bg){bg.textContent=on?'停止齿轮':'开始齿轮';bg.classList.toggle('on',on);}}
 var GBOX=/^(gb|mesh|sec|fast|exp)$/.test((location.hash||'').replace('#',''))||/gbox=1/.test(location.search);
 if(GBOX){
@@ -388,7 +389,7 @@ function fit(group){var b3=new THREE.Box3().setFromObject(group);var c=new THREE
   camera.position.set(c.x+r*1.4,c.y+r*1.2,c.z+r*1.4);controls.target.copy(c);
   var asp=innerWidth/innerHeight,f=r*1.15;
   camera.left=-f*asp;camera.right=f*asp;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();controls.update();}
-document.getElementById('btnRun').onclick=function(){running=!running;
+document.getElementById('btnRun').onclick=function(){running=!running;setLock(running);
   this.textContent=running?'停止 AGV':'开始 AGV';this.classList.toggle('on',running);};
 window.addEventListener('message',function(e){var d=e.data||{};
   if(d.cmd==='start'){running=true;setGear(true);var b1=document.getElementById('btnRun');if(b1)b1.textContent='停止 AGV';}
@@ -443,13 +444,24 @@ function drawCAD(zone){var cv=document.getElementById('cadCv'),c=cv.getContext('
   else{c.strokeRect(cx-45,cy-130,90,210);c.strokeRect(cx-28,cy-108,56,44);
     c.beginPath();c.arc(cx,cy+60,28,0,Math.PI);c.stroke();dimV(c,cx+80,cy-130,cy+88,'H');}
   document.getElementById('cad').style.display='block';}
-function openCAD(zone){document.getElementById('cadTitle').textContent=(ZH_NAME[zone]||zone)+' · CAD 图纸（DXF 渲染）';
-  var m={cnc:'gearbox_asm',assembly:'gearbox_asm',warehouse:'workshop',finished:'workshop',charging:'workshop',cncfeed:'workshop'};
-  var base=m[zone]||'workshop';
-  var img=document.getElementById('cadImg');img.src='CAD_Models/render/'+base+'.svg';
-  document.getElementById('cadDlDxf').href='CAD_Models/'+base+'.dxf';
-  document.getElementById('cadDlSvg').href='CAD_Models/render/'+base+'.svg';
-  document.getElementById('cadCv').style.display='none';img.style.display='block';
+var MANIFEST=null;var feedSelected='cncfeed';
+var ZONE2DRAW={warehouse:'warehouse',finished:'finished',cnc:'gear-pinion',assembly:'gearbox-asm',charging:'charging',cncfeed:'cncfeed'};
+(function(){var seen={};for(var k in ZONE2DRAW){var v=ZONE2DRAW[k];if(seen[v])console.error('铭牌映射重复:',k,v);seen[v]=1;}})();
+function getDrawingById(id){return MANIFEST?MANIFEST[id]:null;}
+function setLock(on){['gb_m','gb_z1','gb_z2','gb_fw','gb_hl','gb_hw','gb_hh'].forEach(function(i){var el=document.getElementById(i);if(el)el.disabled=on;});}
+fetch('CAD_Models/render/manifest.json').then(function(r){return r.json();}).then(function(m){
+  MANIFEST=m;var sel=document.getElementById('feedSel');
+  for(var k in m){var o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);}
+  sel.value=feedSelected;sel.onchange=function(){feedSelected=sel.value;};
+}).catch(function(){console.error('manifest 加载失败');});
+function openCAD(zone){
+  var did=(zone==='cncfeed')?feedSelected:(ZONE2DRAW[zone]||zone);
+  var d=getDrawingById(did);
+  var img=document.getElementById('cadImg');
+  document.getElementById('cadTitle').textContent=(ZH_NAME[zone]||zone)+' · '+did+(d?(' · '+d.hash.slice(0,8)):' · 图纸缺失');
+  if(d){img.src=d.svg;document.getElementById('cadDlSvg').href=d.svg;}
+  document.getElementById('cadDlDxf').style.display='none';
+  img.style.display='block';document.getElementById('cadCv').style.display='none';
   document.getElementById('cad').style.display='block';}
 document.getElementById('cadClose').addEventListener('click',function(){document.getElementById('cad').style.display='none';});
 

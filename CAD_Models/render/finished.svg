@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+<rect width="900" height="620" fill="#ffffff"/>
+<rect x="10" y="10" width="880" height="600" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="185.0" y="400.0" width="230.0" height="16.0" fill="none" stroke="#222" stroke-width="1.50"/>
+<rect x="205.0" y="355.0" width="190.0" height="45.0" fill="none" stroke="#222" stroke-width="1.50"/>
+<rect x="205.0" y="300.0" width="190.0" height="45.0" fill="none" stroke="#222" stroke-width="1.50"/>
+<rect x="205.0" y="245.0" width="190.0" height="45.0" fill="none" stroke="#222" stroke-width="1.50"/>
+<line x1="440.0" y1="245.0" x2="440.0" y2="416.0" stroke="#222" stroke-width="1.50"/>
+<line x1="436.0" y1="245.0" x2="444.0" y2="245.0" stroke="#222" stroke-width="1.50"/>
+<line x1="436.0" y1="416.0" x2="444.0" y2="416.0" stroke="#222" stroke-width="1.50"/>
+<text x="400.0" y="334.5" font-size="13" fill="#111" font-family="Microsoft YaHei">堆高=171</text>
+<line x1="185.0" y1="450.0" x2="415.0" y2="450.0" stroke="#222" stroke-width="1.50"/>
+<line x1="185.0" y1="446.0" x2="185.0" y2="454.0" stroke="#222" stroke-width="1.50"/>
+<line x1="415.0" y1="446.0" x2="415.0" y2="454.0" stroke="#222" stroke-width="1.50"/>
+<text x="284.0" y="444.0" font-size="13" fill="#111" font-family="Microsoft YaHei">托盘=230</text>
+<text x="240.0" y="225.0" font-size="13" fill="#111" font-family="Microsoft YaHei">成品托盘码放</text>
+<rect x="630.0" y="540.0" width="260.0" height="70.0" fill="none" stroke="#222" stroke-width="1.50"/>
+<text x="640.0" y="560.0" font-size="13" fill="#111" font-family="Microsoft YaHei">图号 DWG-FINISHED</text>
+<text x="640.0" y="580.0" font-size="13" fill="#111" font-family="Microsoft YaHei">比例 1:1 单位 mm</text>
+<text x="640.0" y="600.0" font-size="13" fill="#111" font-family="Microsoft YaHei">成品 · 专属图纸</text>
+</svg>
