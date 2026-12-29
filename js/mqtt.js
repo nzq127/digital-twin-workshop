@@ -2,9 +2,8 @@
 // 模拟模式下 publish 会本地回环给订阅者，保证演示不中断。
 (function (global) {
   const CANDIDATES = [
-    "wss://broker.emqx.io:8080/mqtt",
-    "wss://broker.hivemq.com:8000/mqtt",
-    "ws://broker.emqx.io:8000/mqtt",
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
   ];
   const TOPICS = {
     telemetry: "factory/workshop/telemetry",
