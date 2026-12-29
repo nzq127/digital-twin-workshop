@@ -300,16 +300,16 @@ function rebuildMesh(){computeGear();var g=SC.mesh;clear(g);spin={p:null,g:null}
   var np=nameplate('啮合点',5);np.position.set(DATA.gb.pinion.da/2*MM,2,DATA.gb.faceWidth*MM/2);g.add(np);}
 function rebuildSec(){computeGear();var g=SC.sec;clear(g);spin={p:null,g:null};
   var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
-  gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
-  gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
   var hw=DATA.gb.housing.L*MM/2,hh=DATA.gb.housing.W*MM;
   sb(g,hw,hh,fw+6,a/2-hw/2,0,fw/2,M_HOUSING);
   var np=nameplate('剖视（半箱体）',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);}
 function rebuildExp(){computeGear();var g=SC.exp;clear(g);spin={p:null,g:null};
   var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
   sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,-8,M_HOUSING);
-  gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,-2);
-  gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,-2);
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,-2);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,-2);
   [0,a].forEach(function(cx){cyl(g,1,fw+6,cx,0,6,M_STEEL,Math.PI/2);});
   sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,18,M_HOUSING);
   var np=nameplate('爆炸视图',6);np.position.set(a/2,DATA.gb.housing.W*MM/2+2,4);g.add(np);}
