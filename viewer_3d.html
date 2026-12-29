@@ -41,6 +41,9 @@
   #panel{background:#101115d9;border-color:#ffffff22;}
   #hud button{background:#16181dcc;border-color:#ffffff29;}
   #dash{background:#101115b3;border-color:#ffffff22;}
+  #cad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#fff;border:2px solid #333;display:none;box-shadow:0 8px 30px #000a;}
+  #cadHead{display:flex;justify-content:space-between;align-items:center;background:#101115;color:#e7e9ee;padding:6px 10px;font-size:13px;}
+  #cadHead button{background:#333;color:#fff;border:0;border-radius:4px;padding:3px 10px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -75,6 +78,7 @@
   <div class="info" id="gb_info"></div>
 </div>
 <div id="card"><h4 id="cardT">设备信息</h4><div id="cardB"></div></div>
+<div id="cad"><div id="cadHead"><span id="cadTitle">图纸</span><button id="cadClose">关闭</button></div><canvas id="cadCv" width="900" height="620"></canvas><img id="cadImg" style="display:block;max-width:92vw;max-height:72vh;" alt="CAD 图纸"></div>
 <div id="tip">拖拽旋转 · 滚轮缩放 · 点击设备看信息卡</div>
 <div id="stage"></div>
 <script src="js/three.min.js"></script>
@@ -144,7 +148,7 @@ var EMBED=/embed=1/.test(location.search);   // 内嵌精简模式：只留场�
 if(EMBED){['hud','dash','tip'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});}
 var SC={};['ws','gb','mesh','sec','fast','exp','wire'].forEach(function(k){SC[k]=new THREE.Group();scene.add(SC[k]);});
 var gEnv=new THREE.Group();scene.add(gEnv);
-var equipList=[];var agv=null,agvCurve=null,agvT=0,running=false,spin={p:null,g:null};
+var equipList=[];var namePlates=[];var agv=null,agvCurve=null,agvT=0,running=false,spin={p:null,g:null};
 
 // ---- 厂房环境 ----
 function buildEnv(){var g=gEnv;
@@ -227,11 +231,11 @@ function chargePile(g,x,z,id){var u=new THREE.Group();
   var st=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,10),emis(0x35d6ff));st.position.set(0,4.6,0.5);u.add(st);
   u.position.set(x,0,z);tag(u,{工位:'充电',状态:'待机',ID:id,工艺:'AGV 充电'});g.add(u);return u;}
 
-function rebuildWs(){var g=SC.ws;clear(g);equipList=[];var L=DATA.ws;
+function rebuildWs(){var g=SC.ws;clear(g);equipList=[];namePlates=[];var L=DATA.ws;
   // 区域地标（喷漆线）
   Object.keys(L.zones).forEach(function(k){var z=L.zones[k];
     sb(g,z.w*MM,0.05,z.h*MM,(z.x+z.w/2)*MM,0.02,(z.y+z.h/2)*MM,M_CONC_L);
-    var np=nameplate(ZH_NAME[k]||k,7);np.position.set((z.x+z.w/2)*MM,9,(z.y+z.h/2)*MM);g.add(np);});
+    var np=nameplate(ZH_NAME[k]||k,7);np.position.set((z.x+z.w/2)*MM,9,(z.y+z.h/2)*MM);np.userData.zone=k;namePlates.push(np);g.add(np);});
   [[25,28],[35,28],[25,34],[35,34]].forEach(function(p,i){machine(g,p[0],p[1],'CNC-0'+(i+1));});
   conveyor(g,12,21,50,21);
   robotArm(g,20,31,'RB-01');
@@ -370,6 +374,8 @@ renderer.domElement.addEventListener('click',function(e){
   mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
   if(!SC.ws.visible){document.getElementById('card').style.display='none';return;}
   ray.setFromCamera(mouse,camera);
+  var hitN=ray.intersectObjects(namePlates,false);
+  if(hitN.length){openCAD(hitN[0].object.userData.zone);return;}
   var hits=ray.intersectObjects(equipList,true);
   var card=document.getElementById('card');
   if(hits.length){var o=hits[0].object;while(o&&!o.userData.ID)o=o.parent;
@@ -379,6 +385,44 @@ renderer.domElement.addEventListener('click',function(e){
         '<div>ID：'+o.userData.ID+'</div><div>工艺：'+o.userData.工艺+'</div>';
       card.style.display='block';return;}}
   card.style.display='none';});
+// ---- CAD 图纸 overlay（点蓝色铭牌打开）----
+function dimH(c,x0,x1,y,t){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+  c.beginPath();c.moveTo(x0,y-4);c.lineTo(x0,y+4);c.moveTo(x1,y-4);c.lineTo(x1,y+4);c.stroke();
+  c.fillText(t,(x0+x1)/2-16,y-6);}
+function dimV(c,x,y0,y1,t){c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1);c.stroke();
+  c.beginPath();c.moveTo(x-4,y0);c.lineTo(x+4,y0);c.moveTo(x-4,y1);c.lineTo(x+4,y1);c.stroke();
+  c.save();c.translate(x-6,(y0+y1)/2);c.rotate(-Math.PI/2);c.fillText(t,-12,0);c.restore();}
+function gearArt(c,cx,cy,r){c.beginPath();
+  for(var i=0;i<24;i++){var a=i/24*2*Math.PI;var rr=(i%2? r:r*1.12);
+    var x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+  c.closePath();c.stroke();
+  c.beginPath();c.arc(cx,cy,r*0.3,0,2*Math.PI);c.stroke();}
+function drawCAD(zone){var cv=document.getElementById('cadCv'),c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#222';c.fillStyle='#111';c.lineWidth=1.5;c.font='13px "Microsoft YaHei"';
+  c.strokeRect(10,10,cv.width-20,cv.height-20);
+  c.strokeRect(cv.width-270,cv.height-80,260,70);
+  c.fillText('图号 DWG-'+(zone||'').toUpperCase(),cv.width-260,cv.height-60);
+  c.fillText('比例 1:1　单位 mm　数字孪生车间',cv.width-260,cv.height-40);
+  c.fillText((ZH_NAME[zone]||zone)+' · 当前加工图纸',cv.width-260,cv.height-20);
+  var cx=300,cy=270;
+  if(zone==='cnc'){gearArt(c,cx,cy,110);dimH(c,cx-123,cx+123,cy+150,'da=148');
+    dimH(c,cx-110,cx+110,cy+182,'d=144');dimV(c,cx+150,cy-110,cy+110,'df=139');}
+  else if(zone==='assembly'){gearArt(c,cx-90,cy,80);gearArt(c,cx+90,cy,110);
+    c.strokeRect(cx-170,cy-150,340,300);dimH(c,cx-90,cx+90,cy+180,'a=96');}
+  else if(zone==='warehouse'){for(var i=0;i<3;i++)c.strokeRect(cx-150,cy-90+i*70,300,14);
+    for(var j=0;j<3;j++)c.strokeRect(cx-150+j*100,cy-115,85,55);dimV(c,cx+170,cy-115,cy+120,'H=210');}
+  else if(zone==='finished'){for(var i=0;i<3;i++)c.strokeRect(cx-95,cy+30-i*55,190,42);
+    c.strokeRect(cx-115,cy+80,230,16);dimV(c,cx+130,cy-130,cy+96,'堆高');}
+  else{c.strokeRect(cx-45,cy-130,90,210);c.strokeRect(cx-28,cy-108,56,44);
+    c.beginPath();c.arc(cx,cy+60,28,0,Math.PI);c.stroke();dimV(c,cx+80,cy-130,cy+88,'H');}
+  document.getElementById('cad').style.display='block';}
+function openCAD(zone){document.getElementById('cadTitle').textContent=(ZH_NAME[zone]||zone)+' · CAD 图纸（DXF 渲染）';
+  var m={cnc:'gearbox_asm',assembly:'gearbox_asm',warehouse:'workshop',finished:'workshop',charging:'workshop'};
+  var img=document.getElementById('cadImg');img.src='CAD_Models/render/'+(m[zone]||'workshop')+'.svg';
+  document.getElementById('cadCv').style.display='none';img.style.display='block';
+  document.getElementById('cad').style.display='block';}
+document.getElementById('cadClose').addEventListener('click',function(){document.getElementById('cad').style.display='none';});
 
 // 面板拖动
 (function(){var pan=document.getElementById('panel'),bar=document.getElementById('dragbar'),drag=null;
