@@ -40,7 +40,7 @@
 var MM=0.1;
 var stage=document.getElementById('stage');
 var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;
 stage.appendChild(renderer.domElement);
@@ -49,14 +49,14 @@ var camera=new THREE.OrthographicCamera(-1,1,1,-1,-1000,1000);
 var controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
 scene.add(new THREE.HemisphereLight(0x9fc4ff,0x0a1420,0.7));
 var sun=new THREE.DirectionalLight(0xdfeaff,0.8);sun.position.set(60,90,40);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(512,512);
 sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
 scene.add(sun);
 
 var DATA={m:2,z1:24,z2:72,b:20};
 var gearRunning=false;
 
-function frosted(c,o){return new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:o||0.45,roughness:0.4,metalness:0.05,transmission:0.4,thickness:1.5});}
+function frosted(c,o){return new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o||0.45,roughness:0.4,metalness:0.05});}
 function metal(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.6});}
 function edges(m,c){var e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:c||0x35d6ff}));e.position.copy(m.position);e.rotation.copy(m.rotation);e.scale.copy(m.scale);return e;}
 
@@ -94,7 +94,7 @@ function buildGear(spec,cx,cz){
 function clearScene(){while(scene.children.length)scene.remove(scene.children[0]);
   scene.add(new THREE.HemisphereLight(0x9fc4ff,0x0a1420,0.7));
   var s2=new THREE.DirectionalLight(0xdfeaff,0.8);s2.position.set(60,90,40);s2.castShadow=true;
-  s2.shadow.mapSize.set(1024,1024);s2.shadow.camera.left=-60;s2.shadow.camera.right=60;s2.shadow.camera.top=60;s2.shadow.camera.bottom=-60;scene.add(s2);}
+  s2.shadow.mapSize.set(512,512);s2.shadow.camera.left=-60;s2.shadow.camera.right=60;s2.shadow.camera.top=60;s2.shadow.camera.bottom=-60;scene.add(s2);}
 
 var HASH=(location.hash||'').replace('#','');
 var LAYOUT=null;
