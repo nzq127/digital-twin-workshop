@@ -74,3 +74,10 @@ if __name__ == "__main__":
     for zid in ("gear-pinion", "gear-wheel"):
         d = gd.getDrawingById(zid)
         print(zid, "layers=%d dims=%d outline=%d" % (layers_count(d["svg"]), dims_count(d["svg"]), d["entities"]["outline"]))
+    print("== 全图对照表（id → 图元/图层/标注/哈希）==")
+
+    def tagcount(svg):
+        return sum(len(re.findall(r"<%s[\s>]" % t, svg)) for t in ["line", "circle", "rect", "path", "text", "polygon"])
+    for zid in gd.PARAMS:
+        d = gd.getDrawingById(zid)
+        print("%-12s ent=%d layers=%d dims=%d hash=%s" % (zid, tagcount(d["svg"]), layers_count(d["svg"]), dims_count(d["svg"]), d["hash"][:10]))

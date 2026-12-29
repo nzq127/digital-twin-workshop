@@ -33,7 +33,7 @@
  },
  "gearbox-asm": {
   "svg": "CAD_Models/render/drawing_gearbox-asm.svg",
-  "hash": "b6fa9b1b88fbe6928ad16a8864d8fe1376473a697b38de2d7f641d830536a5e4",
+  "hash": "46d93f9926b539d1edda83fca0204dfe2f5d2ab276bf632a86b8909792d64ab8",
   "params": {
    "kind": "asm",
    "z1": 24,
