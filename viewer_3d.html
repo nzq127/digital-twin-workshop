@@ -262,8 +262,8 @@ function rebuildWs(){var g=SC.ws;clear(g);equipList=[];namePlates=[];var L=DATA.
 
 // ---- 齿轮箱（不透明金属）----
 function gearShape(z,da,df){
-  var mm=(da-df)/3.5, r=mm*z/2, rb=r*Math.cos(0.349066);      // 基圆
-  var ra=da/2, akA=Math.acos(rb/ra);
+  var mm=(da-df)/4.5, r=mm*z/2, rb=r*Math.cos(0.349066);      // 基圆（da-df=4.5m）
+  var ra=da/2; var ratio=Math.min(1, rb/ra); var akA=Math.acos(ratio);
   var inv=function(a){return Math.tan(a)-a;};
   var hb=Math.PI/(2*z)+inv(0.349066);
   var sh=new THREE.Shape(); var first=true;
@@ -322,7 +322,6 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
   wall(tU,hh-2*tU,hd,cxh+hw/2-tU/2,0,fw/2);     // 右壁
   var rBore=(DATA.gb.bearing.innerD/2+1)*MM;    // 端盖轴承孔=轴半径+小间隙
   function endCover(zc){var shp=new THREE.Shape();shp.moveTo(-hw/2,-hh/2);shp.lineTo(hw/2,-hh/2);shp.lineTo(hw/2,hh/2);shp.lineTo(-hw/2,hh/2);shp.closePath();
-    [0,a].forEach(function(bx){var hp=new THREE.Path();hp.absarc(bx-cxh,0,rBore,0,2*Math.PI,true);shp.holes.push(hp);});
     var geo=new THREE.ExtrudeGeometry(shp,{depth:tU,bevelEnabled:false});
     var m=new THREE.Mesh(geo,metal(0x8fb6d9));m.position.set(cxh,0,zc);m.castShadow=true;g.add(m);g.add(edges(m,EDGE));
     [0,a].forEach(function(bx){var boss=new THREE.Mesh(new THREE.TorusGeometry(rBore+tU*0.6,tU*0.6,10,28),metal(0x7fb0d6));
