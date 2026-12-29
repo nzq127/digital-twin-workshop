@@ -253,6 +253,9 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
   var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
   for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
     br.position.set(i%2? a:0,0,(i<2)?-2:fw+2);g.add(br);}
+  // 轴承座（轴承外圈支撑座）
+  for(var i=0;i<(DATA.gb.bearing.count||4);i++){var bx=(i%2)?a:0;var bz=(i<2)?-2:fw+2;
+    cyl(g,DATA.gb.bearing.outerD/2*MM*1.35,2.4,bx,0,bz,M_STEEL_D,Math.PI/2);}
   document.getElementById('gb_info').textContent='小齿轮 分度/顶圆/根圆='+DATA.gb.pinion.d+'/'+DATA.gb.pinion.da+'/'+DATA.gb.pinion.df+
     ' ｜ 大齿轮 '+DATA.gb.gear.d+'/'+DATA.gb.gear.da+'/'+DATA.gb.gear.df+' ｜ 中心距 '+DATA.gb.centerDistance;}
 function rebuildMesh(){computeGear();var g=SC.mesh;clear(g);spin={p:null,g:null};
