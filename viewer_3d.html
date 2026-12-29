@@ -78,7 +78,7 @@
   <div class="info" id="gb_info"></div>
 </div>
 <div id="card"><h4 id="cardT">设备信息</h4><div id="cardB"></div></div>
-<div id="cad"><div id="cadHead"><span id="cadTitle">图纸</span><button id="cadClose">关闭</button></div><canvas id="cadCv" width="900" height="620"></canvas><img id="cadImg" style="display:block;max-width:92vw;max-height:72vh;" alt="CAD 图纸"></div>
+<div id="cad"><div id="cadHead"><span id="cadTitle">图纸</span><span><a id="cadDlDxf" download style="color:#9fd8ff;margin-right:10px">下载DXF</a><a id="cadDlSvg" download style="color:#9fd8ff;margin-right:10px">下载SVG</a><button id="cadClose">关闭</button></span></div><canvas id="cadCv" width="900" height="620"></canvas><img id="cadImg" style="display:block;max-width:92vw;max-height:72vh;" alt="CAD 图纸"></div>
 <div id="tip">拖拽旋转 · 滚轮缩放 · 点击设备看信息卡</div>
 <div id="stage"></div>
 <script src="js/three.min.js"></script>
@@ -116,7 +116,7 @@ var M_HOUSING=new THREE.MeshPhysicalMaterial({color:0xbcd6e8,metalness:0.1,rough
   transmission:0.6,transparent:true,opacity:0.4});   // 箱体透明，可见内部齿轮
 function emis(c){return new THREE.MeshBasicMaterial({color:c});}
 var CYAN=0x35d6ff;
-var ZH_NAME={warehouse:'仓库',cnc:'数控加工',assembly:'装配',finished:'成品',charging:'充电'};
+var ZH_NAME={warehouse:'仓库',cnc:'数控加工',assembly:'装配',finished:'成品',charging:'充电',cncfeed:'数控上料'};
 var WP_NAME={warehouse_pick:'仓库取料',cnc_load:'数控上料',assembly:'装配',finished_store:'成品入库',charging:'充电'};
 
 // 灯光：顶部工业灯 + 阴影
@@ -238,6 +238,7 @@ function rebuildWs(){var g=SC.ws;clear(g);equipList=[];namePlates=[];var L=DATA.
     var np=nameplate(ZH_NAME[k]||k,7);np.position.set((z.x+z.w/2)*MM,9,(z.y+z.h/2)*MM);np.userData.zone=k;namePlates.push(np);g.add(np);});
   [[25,28],[35,28],[25,34],[35,34]].forEach(function(p,i){machine(g,p[0],p[1],'CNC-0'+(i+1));});
   conveyor(g,12,21,50,21);
+  var npc=nameplate('数控上料',5);npc.position.set(31,4,21);npc.userData.zone='cncfeed';namePlates.push(npc);g.add(npc);
   robotArm(g,20,31,'RB-01');
   rack(g,8,28,'RK-01');rack(g,8,34,'RK-02');
   palletGoods(g,5,8,3,'PL-01');palletGoods(g,9,8,2,'PL-02');palletGoods(g,13,8,3,'PL-03');
@@ -378,6 +379,9 @@ if(GBOX){
   var bg0=document.createElement('button');bg0.id='btnGear';bg0.textContent='开始齿轮';
   bg0.onclick=function(){setGear(!gearRunning);};
   document.getElementById('hud').appendChild(bg0);
+  var bc=document.createElement('button');bc.id='btnCad';bc.textContent='齿轮箱 CAD';
+  bc.onclick=function(){openCAD('assembly');};
+  document.getElementById('hud').appendChild(bc);
 }
 function fit(group){var b3=new THREE.Box3().setFromObject(group);var c=new THREE.Vector3();b3.getCenter(c);
   var sz=new THREE.Vector3();b3.getSize(sz);var r=Math.max(sz.x,sz.y,sz.z)||20;
@@ -440,8 +444,11 @@ function drawCAD(zone){var cv=document.getElementById('cadCv'),c=cv.getContext('
     c.beginPath();c.arc(cx,cy+60,28,0,Math.PI);c.stroke();dimV(c,cx+80,cy-130,cy+88,'H');}
   document.getElementById('cad').style.display='block';}
 function openCAD(zone){document.getElementById('cadTitle').textContent=(ZH_NAME[zone]||zone)+' · CAD 图纸（DXF 渲染）';
-  var m={cnc:'gearbox_asm',assembly:'gearbox_asm',warehouse:'workshop',finished:'workshop',charging:'workshop'};
-  var img=document.getElementById('cadImg');img.src='CAD_Models/render/'+(m[zone]||'workshop')+'.svg';
+  var m={cnc:'gearbox_asm',assembly:'gearbox_asm',warehouse:'workshop',finished:'workshop',charging:'workshop',cncfeed:'workshop'};
+  var base=m[zone]||'workshop';
+  var img=document.getElementById('cadImg');img.src='CAD_Models/render/'+base+'.svg';
+  document.getElementById('cadDlDxf').href='CAD_Models/'+base+'.dxf';
+  document.getElementById('cadDlSvg').href='CAD_Models/render/'+base+'.svg';
   document.getElementById('cadCv').style.display='none';img.style.display='block';
   document.getElementById('cad').style.display='block';}
 document.getElementById('cadClose').addEventListener('click',function(){document.getElementById('cad').style.display='none';});
