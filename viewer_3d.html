@@ -336,6 +336,18 @@ function show(k){Object.keys(SC).forEach(function(n){SC[n].visible=(n===k);});
   document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.classList.toggle('on',b.dataset.sc===k);});
   fit(SC[k]);}
 document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.sc);});});
+// 齿轮箱页模式：只留齿轮箱相关场景，去掉车间/布局/开始AGV，加"开始齿轮"
+var gearRunning=false;
+function setGear(on){gearRunning=on;var bg=document.getElementById('btnGear');
+  if(bg){bg.textContent=on?'停止齿轮':'开始齿轮';bg.classList.toggle('on',on);}}
+var GBOX=/^(gb|mesh|sec|fast|exp)$/.test((location.hash||'').replace('#',''))||/gbox=1/.test(location.search);
+if(GBOX){
+  ['ws','wire'].forEach(function(k){var b=document.querySelector('#hud button[data-sc="'+k+'"]');if(b)b.style.display='none';});
+  var br0=document.getElementById('btnRun');if(br0)br0.style.display='none';
+  var bg0=document.createElement('button');bg0.id='btnGear';bg0.textContent='开始齿轮';
+  bg0.onclick=function(){setGear(!gearRunning);};
+  document.getElementById('hud').appendChild(bg0);
+}
 function fit(group){var b3=new THREE.Box3().setFromObject(group);var c=new THREE.Vector3();b3.getCenter(c);
   var sz=new THREE.Vector3();b3.getSize(sz);var r=Math.max(sz.x,sz.y,sz.z)||20;
   camera.position.set(c.x+r*1.4,c.y+r*1.2,c.z+r*1.4);controls.target.copy(c);
@@ -344,8 +356,8 @@ function fit(group){var b3=new THREE.Box3().setFromObject(group);var c=new THREE
 document.getElementById('btnRun').onclick=function(){running=!running;
   this.textContent=running?'停止 AGV':'开始 AGV';this.classList.toggle('on',running);};
 window.addEventListener('message',function(e){var d=e.data||{};
-  if(d.cmd==='start'){running=true;document.getElementById('btnRun').textContent='停止 AGV';}
-  else if(d.cmd==='stop'){running=false;document.getElementById('btnRun').textContent='开始 AGV';}});
+  if(d.cmd==='start'){running=true;setGear(true);var b1=document.getElementById('btnRun');if(b1)b1.textContent='停止 AGV';}
+  else if(d.cmd==='stop'){running=false;setGear(false);var b2=document.getElementById('btnRun');if(b2)b2.textContent='开始 AGV';}});
 
 // 点击设备 → 信息卡
 var ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
@@ -399,7 +411,7 @@ var clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);var dt=clock.getDelta();
   if(running&&agvCurve&&SC.ws.visible){agvT=(agvT+dt*0.06)%1;var p=agvCurve.getPoint(agvT),tg=agvCurve.getTangent(agvT);
     agv.position.copy(p);agv.rotation.y=Math.atan2(tg.x,tg.z);}
-  if(spin.p){spin.p.rotation.z+=dt*1.2;spin.g.rotation.z-=dt*1.2/(DATA.gb.z2/DATA.gb.z1);}
+  if(gearRunning&&spin.p){spin.p.rotation.z+=dt*1.2;spin.g.rotation.z-=dt*1.2/(DATA.gb.z2/DATA.gb.z1);}
   setKPI();controls.update();renderer.render(scene,camera);})();
 
 buildEnv();
@@ -411,7 +423,7 @@ Promise.all([fetch('Output_Data/layout.json').then(function(r){return r.json();}
   Object.keys(BUILD).forEach(function(k){BUILD[k]();});syncGB();
   var bt=document.getElementById('boot');if(bt){bt.style.opacity='0';
     setTimeout(function(){if(bt.parentNode)bt.parentNode.removeChild(bt);},300);}
-  var h=(location.hash||'').replace('#','');if(h&&SC[h])show(h);else show('ws');
+  var h=(location.hash||'').replace('#','');if(h&&SC[h])show(h);else show(GBOX?'gb':'ws');
 }).catch(function(e){document.getElementById('tip').textContent='数据加载失败：'+e;});
 </script>
 </body>
