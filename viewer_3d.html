@@ -261,13 +261,24 @@ function rebuildWs(){var g=SC.ws;clear(g);equipList=[];namePlates=[];var L=DATA.
   tag(agv,{工位:'物流',状态:'搬运',ID:'AGV-01',工艺:'取料/转运'});g.add(agv);}
 
 // ---- 齿轮箱（不透明金属）----
-function gearShape(z,da,df){var s=new THREE.Shape();var rt=df/2*MM,rp=da/2*MM;
-  for(var i=0;i<z;i++){var a0=(i/z)*Math.PI*2,a1=((i+0.35)/z)*Math.PI*2,a2=((i+0.65)/z)*Math.PI*2,a3=((i+1)/z)*Math.PI*2;
-    var f=function(a,r){return[Math.cos(a)*r,Math.sin(a)*r];};
-    var p0=f(a0,rt),p1=f(a1,rp),p2=f(a2,rp),p3=f(a3,rt);
-    if(i===0)s.moveTo(p0[0],p0[1]);else s.lineTo(p0[0],p0[1]);
-    s.lineTo(p1[0],p1[1]);s.lineTo(p2[0],p2[1]);s.lineTo(p3[0],p3[1]);}
-  s.closePath();return s;}
+function gearShape(z,da,df){
+  var mm=(da-df)/3.5, r=mm*z/2, rb=r*Math.cos(0.349066);      // 基圆
+  var ra=da/2, akA=Math.acos(rb/ra);
+  var inv=function(a){return Math.tan(a)-a;};
+  var hb=Math.PI/(2*z)+inv(0.349066);
+  var sh=new THREE.Shape(); var first=true;
+  function P(x,y){if(first){sh.moveTo(x,y);first=false;}else sh.lineTo(x,y);}
+  var step=2*Math.PI/z;
+  for(var k=0;k<z;k++){var ca=Math.cos(k*step),sa=Math.sin(k*step);
+    var rot=function(x,y){return[x*ca-y*sa,x*sa+y*ca];};
+    for(var i=0;i<=40;i++){var ak=akA*i/40;var rk=rb/Math.cos(ak);var off=hb-inv(ak);   // 左齿廓 渐开线
+      var p=rot(rk*Math.cos(off),rk*Math.sin(off));P(p[0],p[1]);}
+    var offT=hb-inv(akA);
+    for(var i=1;i<6;i++){var ang=offT*(1-2*i/6);var p=rot(ra*Math.cos(ang),ra*Math.sin(ang));P(p[0],p[1]);}  // 齿顶弧
+    for(var i=40;i>=0;i--){var ak=akA*i/40;var rk=rb/Math.cos(ak);var off=hb-inv(ak);   // 右齿廓 渐开线
+      var p=rot(rk*Math.cos(-off),rk*Math.sin(-off));P(p[0],p[1]);}
+    var rp=rot(rb*Math.cos(-hb),rb*Math.sin(-hb));P(rp[0],rp[1]);}                       // 齿根(弦过渡)
+  sh.closePath();return sh;}
 function computeGear(){var G=DATA.gb,m=G.m;
   G.pinion.d=m*G.z1;G.pinion.da=G.pinion.d+2*m;G.pinion.df=G.pinion.d-2.5*m;
   G.gear.d=m*G.z2;G.gear.da=G.gear.d+2*m;G.gear.df=G.gear.d-2.5*m;
@@ -302,28 +313,27 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
   var halfX=(aMM+ra1+ra2)/2+cr, halfY=ra2+cr, halfZ=bw/2+ca;   // 内腔半尺寸 mm
   var cxh=(aMM+ra2-ra1)/2*MM;                               // 齿轮跨度中心
   var hw=(2*halfX+2*t)*MM, hh=(2*halfY+2*t)*MM, hd=(2*halfZ+2*t)*MM;
-  var hs=sb(g,hw,hh,hd,cxh,0,fw/2,M_HOUSING);
-  var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
+  var tU=t*MM;
+  function wall(w,h,d,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),frosted(COL_HOUSING,0.45));
+    m.position.set(x,y,z);m.castShadow=true;g.add(m);g.add(edges(m,EDGE));}
+  wall(hw,tU,hd,cxh,hh/2-tU/2,fw/2);            // 顶板
+  wall(hw,tU,hd,cxh,-hh/2+tU/2,fw/2);           // 底板
+  wall(tU,hh-2*tU,hd,cxh-hw/2+tU/2,0,fw/2);     // 左壁
+  wall(tU,hh-2*tU,hd,cxh+hw/2-tU/2,0,fw/2);     // 右壁
+  var rBore=(DATA.gb.bearing.innerD/2+1)*MM;    // 端盖轴承孔=轴半径+小间隙
+  function endCover(zc){var shp=new THREE.Shape();shp.moveTo(-hw/2,-hh/2);shp.lineTo(hw/2,-hh/2);shp.lineTo(hw/2,hh/2);shp.lineTo(-hw/2,hh/2);shp.closePath();
+    [0,a].forEach(function(bx){var hp=new THREE.Path();hp.absarc(bx-cxh,0,rBore,0,2*Math.PI,true);shp.holes.push(hp);});
+    var geo=new THREE.ExtrudeGeometry(shp,{depth:tU,bevelEnabled:false});
+    var m=new THREE.Mesh(geo,metal(0x8fb6d9));m.position.set(cxh,0,zc);m.castShadow=true;g.add(m);g.add(edges(m,EDGE));
+    [0,a].forEach(function(bx){var boss=new THREE.Mesh(new THREE.TorusGeometry(rBore+tU*0.6,tU*0.6,10,28),metal(0x7fb0d6));
+      boss.position.set(cxh+bx,0,zc+tU*0.5);g.add(boss);});}
+  endCover(fw/2-hd/2);                          // 前端盖(轴承孔+凸台)
+  endCover(fw/2+hd/2-tU);                       // 后端盖
   for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
     br.position.set(i%2? a:0,0,(i<2)?-2:fw+2);g.add(br);}
-  // 轴承座（轴承外圈支撑座）
-  for(var i=0;i<(DATA.gb.bearing.count||4);i++){var bx=(i%2)?a:0;var bz=(i<2)?-2:fw+2;
-    cyl(g,DATA.gb.bearing.outerD/2*MM*1.35,2.4,bx,0,bz,M_STEEL_D,Math.PI/2);}
-  // 轴端法兰盘+螺栓圈
-  [[0,-3],[a,-3],[0,fw+3],[a,fw+3]].forEach(function(p){
-    cyl(g,DATA.gb.bearing.outerD/2*MM*1.6,1.6,p[0],0,p[1],M_STEEL,Math.PI/2);
-    for(var i=0;i<6;i++){var t=i/6*2*Math.PI;
-      cyl(g,0.35,1.8,p[0]+DATA.gb.bearing.outerD/2*MM*1.2*Math.cos(t),DATA.gb.bearing.outerD/2*MM*1.2*Math.sin(t),p[1],M_STEEL_D,Math.PI/2);}});
-  // 箱体顶盖/接合法兰/地脚/侧筋/检视盖
-  var hw2=hw,hh2=hh,hd2=hd;
-  sb(g,hw2+4,1.5,hd2+4,cxh,hh2/2+0.7,fw/2,M_STEEL_D);
-  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2-hd2/2-0.6,M_STEEL_D);
-  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2+hd2/2+0.6,M_STEEL_D);
-  [[-hw2/2+3,-hd2/2+3],[hw2/2-3,-hd2/2+3],[-hw2/2+3,hd2/2-3],[hw2/2-3,hd2/2-3]].forEach(function(p){
-    sb(g,3,1.5,3,a/2+p[0],-hh2/2+0.7,fw/2+p[1],M_STEEL_D);});
-  sb(g,1.2,hh2,hd2,a/2-hw2/2-0.6,0,fw/2,M_STEEL_D);
-  sb(g,1.2,hh2,hd2,a/2+hw2/2+0.6,0,fw/2,M_STEEL_D);
-  sb(g,6,6,1.2,a/2,hh2/4,fw/2+hd2/2+0.6,M_STEEL_D);
+  [[-hw/2+3,-hd/2+3],[hw/2-3,-hd/2+3],[-hw/2+3,hd/2-3],[hw/2-3,hd/2-3]].forEach(function(p){
+    sb(g,4,1.5,4,cxh+p[0],-hh/2+0.7,fw/2+p[1],M_STEEL_D);});   // 安装脚
+  var np=nameplate('箱体',6);np.position.set(cxh,hh/2+2,fw/2);g.add(np);
   document.getElementById('gb_info').textContent='小齿轮 分度/顶圆/根圆='+DATA.gb.pinion.d+'/'+DATA.gb.pinion.da+'/'+DATA.gb.pinion.df+
     ' ｜ 大齿轮 '+DATA.gb.gear.d+'/'+DATA.gb.gear.da+'/'+DATA.gb.gear.df+' ｜ 中心距 '+DATA.gb.centerDistance;}
 function rebuildMesh(){computeGear();var g=SC.mesh;clear(g);spin={p:null,g:null};
