@@ -3,36 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>齿轮箱 3D · 最小版</title>
+<title>3D 交互查阅平台 · 写实工业数字孪生</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#14181d;font-family:"Microsoft YaHei",sans-serif;}
-  #hud{position:fixed;top:12px;left:14px;z-index:5;display:flex;gap:8px;align-items:center;}
-  #hud button{border:1px solid #3a4650;background:#1d242bcc;color:#cfe6f5;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#202428;font-family:"Microsoft YaHei",sans-serif;}
+  #dash{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;gap:18px;align-items:center;
+    padding:8px 16px;background:#0d2137b3;border-bottom:1px solid #2fa8e044;color:#cfe6f5;font-size:13px;}
+  #dash b{color:#35d6ff;font-weight:600;}
+  #dash .k{color:#8fb6d9;}
+  #hud{position:fixed;top:44px;left:14px;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  #hud button{border:1px solid #5a6a78;background:#2a3138cc;color:#cfe6f5;border-radius:6px;
+    padding:5px 12px;font-size:13px;cursor:pointer;}
   #hud button.on{background:#1d6fa8;color:#fff;border-color:#35d6ff;}
-  #panel{position:fixed;top:12px;right:12px;z-index:5;width:220px;background:#1d242bd9;border:1px solid #3a4650;
-    border-radius:10px;padding:10px 12px;font-size:12px;color:#cfe6f5;}
-  #panel h4{margin:0 0 6px;font-size:13px;color:#35d6ff;}
-  #panel .row{display:flex;align-items:center;gap:6px;margin:4px 0;}
-  #panel .row label{flex:0 0 46px;color:#8fb6d9;}
+  #panel{position:fixed;top:44px;right:12px;z-index:5;width:220px;max-height:calc(100% - 120px);
+    overflow:auto;background:#20262bd9;border:1px solid #5a6a78;border-radius:8px;padding:0 12px 10px;
+    font-size:12px;color:#cfe6f5;}
+  #dragbar{cursor:move;user-select:none;color:#8fb6d9;font-size:12px;padding:6px 0 2px;
+    border-bottom:1px solid #5a6a7855;margin-bottom:6px;}
+  #panel h4{margin:6px 0 4px;font-size:13px;color:#35d6ff;}
+  #panel .row{display:flex;align-items:center;gap:6px;margin:3px 0;}
+  #panel .row label{flex:0 0 52px;color:#8fb6d9;}
   #panel .row input[type=range]{flex:1;}
-  #panel .val{flex:0 0 30px;text-align:right;color:#35d6ff;}
-  #panel .info{color:#7fa8c8;margin-top:6px;line-height:1.5;}
-  #tip{position:fixed;bottom:10px;left:14px;z-index:5;color:#6f93b5;font-size:12px;}
+  #panel .val{flex:0 0 34px;text-align:right;color:#35d6ff;}
+  #panel .info{color:#7fa8c8;margin-top:4px;line-height:1.5;}
+  #card{position:fixed;left:14px;bottom:40px;z-index:6;width:240px;background:#0d2137e6;
+    border:1px solid #2fa8e066;border-radius:8px;padding:10px 12px;color:#cfe6f5;font-size:12px;display:none;}
+  #card h4{margin:0 0 6px;color:#35d6ff;font-size:14px;}
+  #card div{margin:2px 0;}
+  #tip{position:fixed;bottom:10px;right:14px;z-index:5;color:#8a949c;font-size:12px;}
   #stage{position:fixed;inset:0;}
+</style>
+<style>
+  #boot{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;align-items:center;
+    background:#0b0c0f;color:#e7e9ee;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;transition:opacity .25s;}
+  #boot .boot-box{text-align:center;}
+  #boot .boot-name{font-size:15px;font-weight:600;letter-spacing:.02em;}
+  #boot .boot-text{color:#8b909b;font-size:12px;margin-top:8px;}
+  #panel{background:#101115d9;border-color:#ffffff22;}
+  #hud button{background:#16181dcc;border-color:#ffffff29;}
+  #dash{background:#101115b3;border-color:#ffffff22;}
+  #cad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#fff;border:2px solid #333;display:none;box-shadow:0 8px 30px #000a;}
+  #cadHead{display:flex;justify-content:space-between;align-items:center;background:#101115;color:#e7e9ee;padding:6px 10px;font-size:13px;}
+  #cadHead button{background:#333;color:#fff;border:0;border-radius:4px;padding:3px 10px;cursor:pointer;}
 </style>
 </head>
 <body>
-<script>window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;bottom:44px;right:14px;z-index:99;background:#7f1d1d;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;max-width:60vw';d.textContent='JS错误: '+(e.message||e);document.body.appendChild(d);});</script>
-<div id="hud"><button id="btnRun">开始齿轮</button></div>
+<div id="boot"><div class="boot-box"><div class="boot-name">数字孪生车间 · 3D 交互查阅</div><div class="boot-text" id="bootText">正在加载…</div></div></div>
+<div id="dash">
+  <span class="k">产量</span><b id="kOut">--</b>
+  <span class="k">OEE</span><b id="kOee">--</b>
+  <span class="k">良率</span><b id="kYield">--</b>
+  <span class="k">能耗</span><b id="kEnergy">--</b>
+  <span class="k">在制</span><b id="kWip">--</b>
+</div>
+<div id="hud">
+  <button data-sc="ws" class="on">车间</button>
+  <button data-sc="gb">齿轮箱</button>
+  <button data-sc="mesh">啮合</button>
+  <button data-sc="sec">剖视</button>
+  <button data-sc="fast">紧固件</button>
+  <button data-sc="exp">爆炸</button>
+  <button data-sc="wire">布局</button>
+  <button id="btnRun">开始 AGV</button>
+  <select id="feedSel" title="上料选图" style="background:#16181dcc;color:#cfe6f5;border:1px solid #ffffff29;border-radius:6px;padding:4px 6px;font-size:12px"></select>
+</div>
 <div id="panel">
-  <h4>齿轮参数（唯一输入）</h4>
-  <div class="row"><label>模数 m</label><input type="range" id="gb_m" min="1" max="6" step="0.5"><span class="val" id="gb_m_v"></span></div>
-  <div class="row"><label>z1</label><input type="range" id="gb_z1" min="10" max="60" step="1"><span class="val" id="gb_z1_v"></span></div>
-  <div class="row"><label>z2</label><input type="range" id="gb_z2" min="20" max="120" step="1"><span class="val" id="gb_z2_v"></span></div>
-  <div class="row"><label>齿宽 b</label><input type="range" id="gb_fw" min="8" max="40" step="2"><span class="val" id="gb_fw_v"></span></div>
+  <div id="dragbar">≡ 按住拖动面板</div>
+  <h4>齿轮箱参数</h4>
+  <div class="row"><label>模数</label><input type="range" id="gb_m" min="1" max="6" step="0.5"><span class="val" id="gb_m_v"></span></div>
+  <div class="row"><label>齿数①</label><input type="range" id="gb_z1" min="10" max="60" step="1"><span class="val" id="gb_z1_v"></span></div>
+  <div class="row"><label>齿数②</label><input type="range" id="gb_z2" min="20" max="120" step="1"><span class="val" id="gb_z2_v"></span></div>
+  <div class="row"><label>齿宽</label><input type="range" id="gb_fw" min="8" max="40" step="2"><span class="val" id="gb_fw_v"></span></div>
   <div class="info" id="gb_info"></div>
 </div>
-<div id="tip">拖拽旋转 · 滚轮缩放 · 右键平移 ｜ 改参数→箱体派生包合 ｜ 开始齿轮→转动</div>
+<div id="card"><h4 id="cardT">设备信息</h4><div id="cardB"></div></div>
+<div id="cad"><div id="cadHead"><span id="cadTitle">图纸</span><span><a id="cadDlDxf" download style="color:#9fd8ff;margin-right:10px">下载DXF</a><a id="cadDlSvg" download style="color:#9fd8ff;margin-right:10px">下载SVG</a><button id="cadClose">关闭</button></span></div><canvas id="cadCv" width="900" height="620"></canvas><img id="cadImg" style="display:block;max-width:92vw;max-height:72vh;" alt="CAD 图纸"></div>
+<div id="tip">拖拽旋转 · 滚轮缩放 · 点击设备看信息卡</div>
 <div id="stage"></div>
 <script src="js/three.min.js"></script>
 <script src="js/OrbitControls.js"></script>
@@ -40,144 +85,438 @@
 var MM=0.1;
 var stage=document.getElementById('stage');
 var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;   // 电影感色调（学 Primo）
 stage.appendChild(renderer.domElement);
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x14181d);
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0b0e12);          // 深工业黑（学 Primo）
+scene.fog=new THREE.Fog(0x0b0e12,120,320);
 var camera=new THREE.OrthographicCamera(-1,1,1,-1,-1000,1000);
 var controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
-scene.add(new THREE.HemisphereLight(0x9fc4ff,0x0a1420,0.7));
-var sun=new THREE.DirectionalLight(0xdfeaff,0.8);sun.position.set(60,90,40);sun.castShadow=true;
-sun.shadow.mapSize.set(512,512);
-sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
+
+// 不透明 PBR 材质
+function PBR(o){return new THREE.MeshStandardMaterial(o);}
+var M_STEEL=PBR({color:0x8a9096,metalness:0.85,roughness:0.35});
+var M_STEEL_D=PBR({color:0x565c62,metalness:0.8,roughness:0.4});
+var M_PAINT=PBR({color:0x6e7f8d,metalness:0.25,roughness:0.5});     // 机床喷漆
+var M_PAINT_O=PBR({color:0xc8641e,metalness:0.2,roughness:0.5});    // 橙漆
+var M_RUBBER=PBR({color:0x232323,metalness:0.0,roughness:0.95});
+var M_CONC=PBR({color:0x8f8f88,metalness:0.0,roughness:0.95});
+var M_CONC_L=PBR({color:0xa8a89e,metalness:0.0,roughness:0.9});     // 走道
+var M_WOOD=PBR({color:0xb98a5a,metalness:0.0,roughness:0.8});
+var M_BOX=PBR({color:0xc8a878,metalness:0.0,roughness:0.7});
+var M_YELLOW=PBR({color:0xf2c94c,metalness:0.1,roughness:0.6});
+var M_GLASS=new THREE.MeshPhysicalMaterial({color:0xcfe4f2,metalness:0,roughness:0.08,
+  transmission:0.85,transparent:true,opacity:0.45});
+var M_HOUSING=new THREE.MeshPhysicalMaterial({color:0xbcd6e8,metalness:0.1,roughness:0.3,
+  transmission:0.6,transparent:true,opacity:0.4});   // 箱体透明，可见内部齿轮
+function emis(c){return new THREE.MeshBasicMaterial({color:c});}
+var CYAN=0x35d6ff;
+var ZH_NAME={warehouse:'仓库',cnc:'数控加工',assembly:'装配',finished:'成品',charging:'充电',cncfeed:'数控上料'};
+var WP_NAME={warehouse_pick:'仓库取料',cnc_load:'数控上料',assembly:'装配',finished_store:'成品入库',charging:'充电'};
+
+// 灯光：顶部工业灯 + 阴影
+scene.add(new THREE.HemisphereLight(0xbfc8d0,0x2a2d31,0.5));
+var sun=new THREE.DirectionalLight(0xfff4e0,0.8);sun.position.set(50,80,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
 scene.add(sun);
+[[20,16,20],[40,16,20],[30,16,10]].forEach(function(p){
+  var pl=new THREE.PointLight(0xfff2d8,0.35,90);pl.position.set(p[0],p[1],p[2]);scene.add(pl);});
 
-var DATA={m:2,z1:24,z2:72,b:20};
-var gearRunning=false;
-
-function frosted(c,o){return new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o||0.45,roughness:0.4,metalness:0.05});}
-function metal(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.6});}
-function edges(m,c){var e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:c||0x35d6ff}));e.position.copy(m.position);e.rotation.copy(m.rotation);e.scale.copy(m.scale);return e;}
-
-// 真渐开线闭合齿廓（每侧40采样）
-function gearShape(z,da,df){
-  var mm=(da-df)/4.5, r=mm*z/2, rb=r*Math.cos(0.349066);
-  var ra=da/2; var ratio=Math.min(1,rb/ra); var akA=Math.acos(ratio);
-  var inv=function(a){return Math.tan(a)-a;};
-  var hb=Math.PI/(2*z)+inv(0.349066);
-  var sh=new THREE.Shape();var first=true;
-  function P(x,y){if(first){sh.moveTo(x,y);first=false;}else sh.lineTo(x,y);}
-  var step=2*Math.PI/z;
-  for(var k=0;k<z;k++){var ca=Math.cos(k*step),sa=Math.sin(k*step);
-    var rot=function(x,y){return[x*ca-y*sa,x*sa+y*ca];};
-    for(var i=0;i<=40;i++){var ak=akA*i/40;var rk=rb/Math.cos(ak);var off=hb-inv(ak);
-      var p=rot(rk*Math.cos(off),rk*Math.sin(off));P(p[0],p[1]);}
-    var offT=hb-inv(akA);
-    for(var i=1;i<6;i++){var ang=offT*(1-2*i/6);var p=rot(ra*Math.cos(ang),ra*Math.sin(ang));P(p[0],p[1]);}
-    for(var i=40;i>=0;i--){var ak=akA*i/40;var rk=rb/Math.cos(ak);var off=hb-inv(ak);
-      var p=rot(rk*Math.cos(-off),rk*Math.sin(-off));P(p[0],p[1]);}
-    var rp=rot(rb*Math.cos(-hb),rb*Math.sin(-hb));P(rp[0],rp[1]);}
-  sh.closePath();return sh;}
-
-function buildGear(spec,cx,cz){
-  var fw=DATA.b*MM;
-  var geo=new THREE.ExtrudeGeometry(gearShape(spec.z,spec.da,spec.df),{depth:fw,bevelEnabled:false});
-  var m=new THREE.Mesh(geo,metal(0x9aa4ac));m.position.set(cx,0,cz);m.castShadow=true;
-  m.userData.isGear=true;scene.add(m);
-  var hub=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.55,spec.df/2*MM*0.55,fw+1.5,28),metal(0x8fb6d9));
-  hub.rotation.x=Math.PI/2;hub.position.set(cx,0,cz+fw/2);scene.add(hub);
-  var bore=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.28,spec.df/2*MM*0.28,fw+2,24),metal(0x565c62));
-  bore.rotation.x=Math.PI/2;bore.position.set(cx,0,cz+fw/2);scene.add(bore);
+function sb(g,w,h,d,x,y,z,mat){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function cyl(g,r,h,x,y,z,mat,rot){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),mat);
+  m.position.set(x,y,z);if(rot)m.rotation.x=rot;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+// 3D 悬浮铭牌
+function nameplate(text,s){var cv=document.createElement('canvas');cv.width=512;cv.height=128;
+  var c=cv.getContext('2d');c.fillStyle='#12222e';c.strokeStyle='#35d6ff';c.lineWidth=4;
+  c.fillRect(4,4,504,120);c.strokeRect(4,4,504,120);
+  c.font='bold 54px "Microsoft YaHei"';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#e8f4ff';c.fillText(text,256,64);
+  var tex=new THREE.CanvasTexture(cv);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry((s||6),(s||6)*0.25),
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true}));
   return m;}
 
-function clearScene(){while(scene.children.length)scene.remove(scene.children[0]);
-  scene.add(new THREE.HemisphereLight(0x9fc4ff,0x0a1420,0.7));
-  var s2=new THREE.DirectionalLight(0xdfeaff,0.8);s2.position.set(60,90,40);s2.castShadow=true;
-  s2.shadow.mapSize.set(512,512);s2.shadow.camera.left=-60;s2.shadow.camera.right=60;s2.shadow.camera.top=60;s2.shadow.camera.bottom=-60;scene.add(s2);}
+var DATA={ws:null,gb:null};
+var EMBED=/embed=1/.test(location.search);   // 内嵌精简模式：只留场景+齿轮参数面板
+if(EMBED){['hud','dash','tip'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});}
+var SC={};['ws','gb','mesh','sec','fast','exp','wire'].forEach(function(k){SC[k]=new THREE.Group();scene.add(SC[k]);});
+var gEnv=new THREE.Group();scene.add(gEnv);
+var equipList=[];var namePlates=[];var agv=null,agvCurve=null,agvT=0,running=false,spin={p:null,g:null};
 
-var HASH=(location.hash||'').replace('#','');
-var LAYOUT=null;
-function labelSprite(t,s){var cv=document.createElement('canvas');cv.width=512;cv.height=128;var c=cv.getContext('2d');
-  c.fillStyle='rgba(10,26,44,0.85)';c.strokeStyle='#35d6ff';c.lineWidth=3;c.fillRect(6,6,500,116);c.strokeRect(6,6,500,116);
-  c.font='bold 52px "Microsoft YaHei"';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#9fd8ff';c.fillText(t,256,64);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
-  sp.scale.set((s||6),(s||6)*0.25,1);return sp;}
-function buildWorkshop(wire){clearScene();if(!LAYOUT)return;
-  var pts=[];for(var i=0;i<=60;i++)pts.push(new THREE.Vector3(i,0,0),new THREE.Vector3(i,0,40));
-  for(var j=0;j<=40;j++)pts.push(new THREE.Vector3(0,0,j),new THREE.Vector3(60,0,j));
-  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineBasicMaterial({color:wire?0x35d6ff:0x2a3138})));
-  var ZH={warehouse:'仓库',cnc:'数控加工',assembly:'装配',finished:'成品',charging:'充电'};
-  Object.keys(LAYOUT.zones).forEach(function(k){var z=LAYOUT.zones[k];
-    var m=new THREE.Mesh(new THREE.BoxGeometry(z.w*MM,6,z.h*MM),
-      wire?new THREE.MeshBasicMaterial({visible:false}):frosted(0x9ec4e8,0.5));
-    m.position.set((z.x+z.w/2)*MM,3,(z.y+z.h/2)*MM);scene.add(m);scene.add(edges(m,0x35d6ff));
-    var sp=labelSprite(ZH[k]||k,7);sp.position.set((z.x+z.w/2)*MM,9,(z.y+z.h/2)*MM);scene.add(sp);});
-  camera.position.set(70,50,70);controls.target.set(30,0,20);
-  camera.left=-50;camera.right=50;camera.top=35;camera.bottom=-35;camera.updateProjectionMatrix();controls.update();}
-function rebuild(){if(HASH==='ws'||HASH==='wire')buildWorkshop(HASH==='wire');else rebuildGear();}
-fetch('Output_Data/layout.json').then(function(r){return r.json();}).then(function(j){LAYOUT=j;if(HASH==='ws'||HASH==='wire')rebuild();});
-function rebuildGear(){
-  clearScene();
-  var m=DATA.m,z1=DATA.z1,z2=DATA.z2,b=DATA.b;
-  var d1=m*z1,d2=m*z2,da1=d1+2*m,da2=d2+2*m,df1=d1-2.5*m,df2=d2-2.5*m;
-  var a=(d1+d2)/2;
-  var ra1=da1/2,ra2=da2/2;
-  var cr=Math.max(0.2*m,1),ca=Math.max(0.1*b,1),t=Math.max(0.3*m,2);
-  var halfX=(a+ra1+ra2)/2+cr, halfY=ra2+cr, halfZ=b/2+ca;
-  var cxh=(a+ra2-ra1)/2;
-  var hw=(2*halfX+2*t)*MM, hh=(2*halfY+2*t)*MM, hd=(2*halfZ+2*t)*MM;
-  var aU=a*MM, fw=b*MM, cxhU=cxh*MM, tU=t*MM;
-  // 齿轮实体
-  buildGear({z:z1,da:da1,df:df1},0,0);
-  buildGear({z:z2,da:da2,df:df2},aU,0);
-  // 轴（穿端盖轴承孔）
-  [0,aU].forEach(function(cx){var sh=new THREE.Mesh(new THREE.CylinderGeometry(1,fw+8,24),metal(0x8fb6d9));
-    sh.rotation.x=Math.PI/2;sh.position.set(cx,0,fw/2);scene.add(sh);});
-  // 轴承
-  for(var i=0;i<4;i++){var br=new THREE.Mesh(new THREE.TorusGeometry(2,0.7,12,28),metal(0x7fb0d6));
-    br.position.set(i%2?aU:0,0,(i<2)?-2:fw+2);scene.add(br);}
-  // 箱体壳体（六面壁+端盖+凸台+安装脚），派生包合
-  function wall(w,h,d,x,y,z,c,o){var m2=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),frosted(c,o));
-    m2.position.set(x,y,z);m2.castShadow=true;scene.add(m2);scene.add(edges(m2,0x35d6ff));}
-  wall(hw,tU,hd,cxhU,hh/2-tU/2,fw/2,0xbcd6e8,0.45);
-  wall(hw,tU,hd,cxhU,-hh/2+tU/2,fw/2,0xbcd6e8,0.45);
-  wall(tU,hh-2*tU,hd,cxhU-hw/2+tU/2,0,fw/2,0xbcd6e8,0.45);
-  wall(tU,hh-2*tU,hd,cxhU+hw/2-tU/2,0,fw/2,0xbcd6e8,0.45);
-  function cover(zc){var shp=new THREE.Shape();shp.moveTo(-hw/2,-hh/2);shp.lineTo(hw/2,-hh/2);shp.lineTo(hw/2,hh/2);shp.lineTo(-hw/2,hh/2);shp.closePath();
-    var geo=new THREE.ExtrudeGeometry(shp,{depth:tU,bevelEnabled:false});
-    var m2=new THREE.Mesh(geo,metal(0x8fb6d9));m2.position.set(cxhU,0,zc);m2.castShadow=true;scene.add(m2);scene.add(edges(m2,0x35d6ff));
-    [0,aU].forEach(function(cx){var boss=new THREE.Mesh(new THREE.TorusGeometry(1.6+tU*0.6,tU*0.6,10,28),metal(0x7fb0d6));
-      boss.position.set(cx,0,zc+tU*0.5);scene.add(boss);});}
-  cover(fw/2-hd/2);cover(fw/2+hd/2-tU);
-  [[-hw/2+3,-hd/2+3],[hw/2-3,-hd/2+3],[-hw/2+3,hd/2-3],[hw/2-3,hd/2-3]].forEach(function(p){
-    var ft=new THREE.Mesh(new THREE.BoxGeometry(4,1.5,4),metal(0x565c62));ft.position.set(cxhU+p[0],-hh/2+0.7,fw/2+p[1]);scene.add(ft);});
-  // fit 相机
-  var r=Math.max(hw,hh,hd)*1.3;
-  camera.position.set(cxhU+r,r*0.8,r);controls.target.set(cxhU,0,fw/2);
-  var asp=innerWidth/innerHeight,f=r*0.75;
-  camera.left=-f*asp;camera.right=f*asp;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();controls.update();
-  document.getElementById('gb_info').textContent=
-    '小齿轮 d/da/df='+d1+'/'+da1+'/'+df1+' ｜ 大齿轮 '+d2+'/'+da2+'/'+df2+' ｜ a='+a+
-    ' ｜ c_r='+cr+' c_a='+ca+' t='+t+' ｜ 间隙包合';
+// ---- 厂房环境 ----
+function buildEnv(){var g=gEnv;
+  sb(g,80,0.5,56,30,-0.25,20,M_CONC);                       // 水泥地面
+  sb(g,60,0.06,4,30,0.03,20,M_CONC_L);                      // 主走道
+  sb(g,4,0.06,40,20,0.03,20,M_CONC_L);
+  sb(g,4,0.06,40,40,0.03,20,M_CONC_L);
+  // 青蓝导引光带（少量）
+  sb(g,58,0.05,0.3,30,0.06,18.4,emis(CYAN));
+  sb(g,58,0.05,0.3,30,0.06,21.6,emis(CYAN));
+  // 钢立柱 + 屋顶梁 + 管线
+  [[2,2],[2,38],[58,2],[58,38],[20,2],[40,38],[20,38],[40,2]].forEach(function(p){
+    sb(g,1.2,18,1.2,p[0],9,p[1],M_STEEL_D);});
+  sb(g,60,1,1,30,18,2,M_STEEL);sb(g,60,1,1,30,18,38,M_STEEL);
+  sb(g,1,1,40,2,18,20,M_STEEL);sb(g,1,1,40,58,18,20,M_STEEL);
+  cyl(g,0.5,58,30,17,6,M_STEEL,Math.PI/2);cyl(g,0.5,58,30,16.4,34,M_STEEL,Math.PI/2);
+  // 顶部条工业灯
+  [[30,16.5,12],[30,16.5,28]].forEach(function(p){sb(g,40,0.3,1.2,p[0],p[1],p[2],emis(0xfff2d8));});
+  // 安全护栏（走道边）
+  [[30,17.6],[30,22.4]].forEach(function(z){
+    sb(g,58,0.15,0.15,30,1.1,z[1],M_YELLOW);sb(g,58,0.15,0.15,30,0.6,z[1],M_YELLOW);
+    for(var x=2;x<=58;x+=8)sb(g,0.15,1.1,0.15,x,0.55,z[1],M_YELLOW);});
 }
 
-document.getElementById('btnRun').onclick=function(){gearRunning=!gearRunning;
-  this.textContent=gearRunning?'停止齿轮':'开始齿轮';this.classList.toggle('on',gearRunning);};
-function bind(id,vid,key){var el=document.getElementById(id),v=document.getElementById(vid);var tm=null;
-  el.addEventListener('input',function(){v.textContent=el.value;DATA[key]=parseFloat(el.value);
-    clearTimeout(tm);tm=setTimeout(rebuild,120);});
-  el.value=DATA[key];v.textContent=DATA[key];}
-bind('gb_m','gb_m_v','m');bind('gb_z1','gb_z1_v','z1');bind('gb_z2','gb_z2_v','z2');bind('gb_fw','gb_fw_v','b');
-addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);});
+// ---- 写实设备 ----
+function tag(g,info){g.userData=info;equipList.push(g);}
+function machine(g,x,z,id){var u=new THREE.Group();
+  [[-1.8,-1.4],[1.8,-1.4],[-1.8,1.4],[1.8,1.4]].forEach(function(p){sb(u,0.5,0.4,0.5,p[0],0.2,p[1],M_STEEL_D);});
+  sb(u,4.6,0.6,3.6,0,0.7,0,M_STEEL_D);
+  sb(u,5,4.4,4,0,3.2,0,M_PAINT);
+  sb(u,5.05,0.06,4.05,0,1.6,0,M_STEEL_D);
+  sb(u,3,3.4,0.25,0,3.2,2.05,M_PAINT);
+  sb(u,2.2,2.4,0.28,0,3.4,2.1,M_GLASS);
+  sb(u,0.12,1.2,0.12,1.3,3.2,2.2,M_STEEL);
+  sb(u,0.5,1.8,1.4,2.7,3.4,0,M_PAINT_O);
+  sb(u,0.12,0.9,0.9,2.99,3.7,0,new THREE.MeshBasicMaterial({color:0x0a2a3a}));
+  sb(u,1.6,1.2,1.6,0,6.0,0,M_STEEL_D);
+  cyl(u,0.3,1.4,0,5.2,0,M_STEEL);
+  cyl(u,0.12,0.8,0,4.4,0,M_STEEL_D);
+  cyl(u,0.06,1.2,2.2,6.6,1.6,M_STEEL_D);
+  cyl(u,0.16,0.3,2.2,6.3,1.6,new THREE.MeshBasicMaterial({color:0x35d6ff}));
+  cyl(u,0.16,0.3,2.2,6.6,1.6,new THREE.MeshBasicMaterial({color:0xf2c94c}));
+  cyl(u,0.16,0.3,2.2,6.9,1.6,new THREE.MeshBasicMaterial({color:0xff3b30}));
+  for(var i=0;i<4;i++)sb(u,0.06,0.15,2.6,-2.53,2.2+i*0.5,0,M_STEEL_D);
+  u.position.set(x,0,z);tag(u,{工位:'数控加工',状态:'运行',ID:id,工艺:'铣削/钻孔'});g.add(u);return u;}
+function conveyor(g,x0,z0,x1,z1){var w=Math.abs(x1-x0)||2,d=Math.abs(z1-z0)||2;
+  var u=new THREE.Group();var cx=(x0+x1)/2,cz=(z0+z1)/2;
+  sb(u,w,0.4,0.3,cx,1.0,cz-d/2,M_STEEL);
+  sb(u,w,0.4,0.3,cx,1.0,cz+d/2,M_STEEL);
+  sb(u,w,0.15,d*0.8,cx,1.3,cz,M_RUBBER);
+  for(var x=Math.min(x0,x1)+1;x<Math.max(x0,x1);x+=2)cyl(u,0.22,d*0.75,x,1.15,cz,M_STEEL,Math.PI/2);
+  [[Math.min(x0,x1)],[Math.max(x0,x1)]].forEach(function(e){cyl(u,0.35,d*0.8,e[0],1.15,cz,M_STEEL_D,Math.PI/2);});
+  for(var lx=Math.min(x0,x1)+2;lx<Math.max(x0,x1);lx+=6){sb(u,0.25,1.0,0.25,lx,0.5,cz-d/2,M_STEEL_D);sb(u,0.25,1.0,0.25,lx,0.5,cz+d/2,M_STEEL_D);}
+  sb(u,0.8,0.8,0.8,Math.max(x0,x1)+0.6,1.0,cz,M_PAINT_O);
+  sb(u,w,0.3,0.15,cx,1.7,cz-d/2,M_YELLOW);sb(u,w,0.3,0.15,cx,1.7,cz+d/2,M_YELLOW);
+  u.position.set(0,0,0);tag(u,{工位:'数控上料',状态:'输送',ID:'CV-01',工艺:'辊道输送'});g.add(u);return u;}
+function robotArm(g,x,z,id){var u=new THREE.Group();
+  cyl(u,1.5,0.5,0,0.25,0,M_STEEL_D);
+  cyl(u,1.1,0.8,0,0.9,0,M_PAINT_O);
+  var l1=sb(u,0.7,3.6,0.7,0,3.0,0,M_PAINT_O);l1.rotation.z=0.45;
+  var j=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,16),M_STEEL);j.position.set(1.0,4.6,0);u.add(j);
+  var l2=sb(u,2.6,0.55,0.55,2.3,4.5,0,M_PAINT_O);l2.rotation.z=-0.35;
+  var w=new THREE.Mesh(new THREE.SphereGeometry(0.4,14,14),M_STEEL);w.position.set(3.5,4.1,0);u.add(w);
+  sb(u,0.35,0.9,0.35,3.7,3.5,0,M_STEEL);
+  sb(u,0.15,0.7,0.15,3.55,2.9,0.25,M_STEEL_D);
+  sb(u,0.15,0.7,0.15,3.85,2.9,-0.25,M_STEEL_D);
+  var st=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,10),emis(0x35d6ff));st.position.set(0,1.5,0);u.add(st);
+  u.position.set(x,0,z);tag(u,{工位:'装配',状态:'抓取',ID:id,工艺:'六轴装配'});g.add(u);return u;}
+function rack(g,x,z,id){var u=new THREE.Group();
+  for(var i=0;i<3;i++){sb(u,12,0.2,4,0,1+i*2,0,M_STEEL);
+    for(var j=0;j<3;j++)sb(u,3.4,1.2,3.2,-4+j*4,1.7+i*2,0,M_BOX);}
+  for(var k=0;k<2;k++)sb(u,0.3,7,0.3,k?6:-6,3.5,0,M_STEEL_D);
+  u.position.set(x,0,z);tag(u,{工位:'仓库',状态:'存储',ID:id,工艺:'立体料架'});g.add(u);return u;}
+function palletGoods(g,x,z,n,id){var u=new THREE.Group();
+  sb(u,3,0.3,3,0,0.15,0,M_WOOD);
+  for(var i=0;i<n;i++)sb(u,2.6,1.2,2.6,0,0.9+i*1.2,0,M_BOX);
+  u.position.set(x,0,z);tag(u,{工位:'成品',状态:'待入库',ID:id,工艺:'托盘码放'});g.add(u);return u;}
+function chargePile(g,x,z,id){var u=new THREE.Group();
+  sb(u,0.8,5,0.8,0,2.5,0,M_PAINT_O);sb(u,1.4,0.4,1.4,0,5.2,0,M_STEEL);
+  var st=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,10),emis(0x35d6ff));st.position.set(0,4.6,0.5);u.add(st);
+  u.position.set(x,0,z);tag(u,{工位:'充电',状态:'待机',ID:id,工艺:'AGV 充电'});g.add(u);return u;}
+
+function rebuildWs(){var g=SC.ws;clear(g);equipList=[];namePlates=[];var L=DATA.ws;
+  // 区域地标（喷漆线）
+  Object.keys(L.zones).forEach(function(k){var z=L.zones[k];
+    sb(g,z.w*MM,0.05,z.h*MM,(z.x+z.w/2)*MM,0.02,(z.y+z.h/2)*MM,M_CONC_L);
+    var np=nameplate(ZH_NAME[k]||k,7);np.position.set((z.x+z.w/2)*MM,9,(z.y+z.h/2)*MM);np.userData.zone=k;namePlates.push(np);g.add(np);});
+  [[25,28],[35,28],[25,34],[35,34]].forEach(function(p,i){machine(g,p[0],p[1],'CNC-0'+(i+1));});
+  conveyor(g,12,21,50,21);
+  var npc=nameplate('数控上料',5);npc.position.set(31,4,21);npc.userData.zone='cncfeed';namePlates.push(npc);g.add(npc);
+  robotArm(g,20,31,'RB-01');
+  rack(g,8,28,'RK-01');rack(g,8,34,'RK-02');
+  palletGoods(g,5,8,3,'PL-01');palletGoods(g,9,8,2,'PL-02');palletGoods(g,13,8,3,'PL-03');
+  chargePile(g,47,8,'CH-01');chargePile(g,51,8,'CH-02');chargePile(g,55,8,'CH-03');
+  (L.blocked||[]).forEach(function(b){sb(g,0.9,L.obstacleHeight*MM,0.9,b[0]+0.5,L.obstacleHeight*MM/2,b[1]+0.5,M_STEEL_D);});
+  var zp=3.4,jp=[];(L.journey||[]).forEach(function(n){var p=L.waypoints[n];if(!p)return;
+    var x=p[0]*MM,zc=p[1]*MM;
+    var mk=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,20),emis(CYAN));mk.position.set(x,0.2,zc);g.add(mk);
+    var np=nameplate(WP_NAME[n]||n,4.5);np.position.set(x,3,zc);g.add(np);jp.push(new THREE.Vector3(x,zp,zc));});
+  if(jp.length>1)agvCurve=new THREE.CatmullRomCurve3(jp);
+  agv=new THREE.Group();
+  sb(agv,2.6,0.7,1.7,0,0.55,0,M_PAINT_O);
+  sb(agv,0.3,0.4,1.7,1.35,0.55,0,M_STEEL_D);
+  sb(agv,0.3,0.4,1.7,-1.35,0.55,0,M_STEEL_D);
+  [[-0.9,0.95],[0.9,0.95],[-0.9,-0.95],[0.9,-0.95]].forEach(function(w){
+    cyl(agv,0.42,0.35,w[0],0.42,w[1],M_RUBBER,Math.PI/2);
+    cyl(agv,0.2,0.4,w[0],0.42,w[1],M_STEEL,Math.PI/2);});
+  sb(agv,1.8,0.15,1.3,0,1.0,0,M_STEEL);
+  sb(agv,1.5,1.0,1.2,0,1.6,0,M_BOX);
+  var st=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,10),emis(CYAN));st.position.set(0,1.35,0);agv.add(st);
+  agv.position.copy(agvCurve?agvCurve.getPoint(0):new THREE.Vector3(30,0,20));
+  tag(agv,{工位:'物流',状态:'搬运',ID:'AGV-01',工艺:'取料/转运'});g.add(agv);}
+
+// ---- 齿轮箱（不透明金属）----
+function gearShape(z,da,df){var s=new THREE.Shape();var rt=df/2*MM,rp=da/2*MM;
+  for(var i=0;i<z;i++){var a0=(i/z)*Math.PI*2,a1=((i+0.35)/z)*Math.PI*2,a2=((i+0.65)/z)*Math.PI*2,a3=((i+1)/z)*Math.PI*2;
+    var f=function(a,r){return[Math.cos(a)*r,Math.sin(a)*r];};
+    var p0=f(a0,rt),p1=f(a1,rp),p2=f(a2,rp),p3=f(a3,rt);
+    if(i===0)s.moveTo(p0[0],p0[1]);else s.lineTo(p0[0],p0[1]);
+    s.lineTo(p1[0],p1[1]);s.lineTo(p2[0],p2[1]);s.lineTo(p3[0],p3[1]);}
+  s.closePath();return s;}
+function computeGear(){var G=DATA.gb,m=G.m;
+  G.pinion.d=m*G.z1;G.pinion.da=G.pinion.d+2*m;G.pinion.df=G.pinion.d-2.5*m;
+  G.gear.d=m*G.z2;G.gear.da=G.gear.d+2*m;G.gear.df=G.gear.d-2.5*m;
+  G.centerDistance=(G.pinion.d+G.gear.d)/2;}
+function gearMesh(g,spec,cx,cz){var fw=DATA.gb.faceWidth*MM;
+  var geo=new THREE.ExtrudeGeometry(gearShape(spec.z,spec.da,spec.df),{depth:fw,bevelEnabled:false});
+  var m=new THREE.Mesh(geo,PBR({color:0x9aa4ac,metalness:0.9,roughness:0.3}));
+  m.position.set(cx,0,cz);m.castShadow=true;m.userData.isGear=true;g.add(m);
+  var hub=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.55,spec.df/2*MM*0.55,fw+1.5,28),M_STEEL);
+  hub.rotation.x=Math.PI/2;hub.position.set(cx,0,cz+fw/2);g.add(hub);
+  var bore=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.28,spec.df/2*MM*0.28,fw+2,24),M_STEEL_D);
+  bore.rotation.x=Math.PI/2;bore.position.set(cx,0,cz+fw/2);g.add(bore);
+  sb(g,0.5,0.5,fw+1,cx,spec.df/2*MM*0.28,cz+fw/2,M_STEEL_D);   // 键槽
+  for(var w=0;w<6;w++){var t=w/6*2*Math.PI;
+    var wh=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.12,spec.df/2*MM*0.12,fw+1.5,12),M_STEEL_D);
+    wh.rotation.x=Math.PI/2;wh.position.set(cx+spec.df/2*MM*0.6*Math.cos(t),spec.df/2*MM*0.6*Math.sin(t),cz+fw/2);g.add(wh);}  // 减重孔
+  return m;}
+function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
+  var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.gb=spin;
+  [0,a].forEach(function(cx){cyl(g,1,fw+8,cx,0,fw/2,M_STEEL,Math.PI/2);
+    cyl(g,1.35,3,cx,0,-1.5,M_STEEL_D,Math.PI/2);
+    cyl(g,1.35,3,cx,0,fw+1.5,M_STEEL_D,Math.PI/2);
+    sb(g,0.4,0.4,fw*0.6,cx,1.0,fw/2,M_STEEL_D);});   // 阶梯轴肩+键槽
+  // 箱体由齿轮参数单向派生（含间隙），非独立参数/常数
+  var mm=DATA.gb.m,z1=DATA.gb.z1,z2=DATA.gb.z2,bw=DATA.gb.faceWidth;
+  var aMM=DATA.gb.centerDistance;
+  var ra1=mm*z1/2+mm, ra2=mm*z2/2+mm;                      // 齿顶圆半径 mm
+  var cr=Math.max(0.2*mm,1), ca=Math.max(0.1*bw,1), t=Math.max(0.3*mm,2);  // 固定间隙/壁厚 mm
+  var halfX=(aMM+ra1+ra2)/2+cr, halfY=ra2+cr, halfZ=bw/2+ca;   // 内腔半尺寸 mm
+  var cxh=(aMM+ra2-ra1)/2*MM;                               // 齿轮跨度中心
+  var hw=(2*halfX+2*t)*MM, hh=(2*halfY+2*t)*MM, hd=(2*halfZ+2*t)*MM;
+  var hs=sb(g,hw,hh,hd,cxh,0,fw/2,M_HOUSING);
+  var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
+  for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
+    br.position.set(i%2? a:0,0,(i<2)?-2:fw+2);g.add(br);}
+  // 轴承座（轴承外圈支撑座）
+  for(var i=0;i<(DATA.gb.bearing.count||4);i++){var bx=(i%2)?a:0;var bz=(i<2)?-2:fw+2;
+    cyl(g,DATA.gb.bearing.outerD/2*MM*1.35,2.4,bx,0,bz,M_STEEL_D,Math.PI/2);}
+  // 轴端法兰盘+螺栓圈
+  [[0,-3],[a,-3],[0,fw+3],[a,fw+3]].forEach(function(p){
+    cyl(g,DATA.gb.bearing.outerD/2*MM*1.6,1.6,p[0],0,p[1],M_STEEL,Math.PI/2);
+    for(var i=0;i<6;i++){var t=i/6*2*Math.PI;
+      cyl(g,0.35,1.8,p[0]+DATA.gb.bearing.outerD/2*MM*1.2*Math.cos(t),DATA.gb.bearing.outerD/2*MM*1.2*Math.sin(t),p[1],M_STEEL_D,Math.PI/2);}});
+  // 箱体顶盖/接合法兰/地脚/侧筋/检视盖
+  var hw2=hw,hh2=hh,hd2=hd;
+  sb(g,hw2+4,1.5,hd2+4,cxh,hh2/2+0.7,fw/2,M_STEEL_D);
+  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2-hd2/2-0.6,M_STEEL_D);
+  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2+hd2/2+0.6,M_STEEL_D);
+  [[-hw2/2+3,-hd2/2+3],[hw2/2-3,-hd2/2+3],[-hw2/2+3,hd2/2-3],[hw2/2-3,hd2/2-3]].forEach(function(p){
+    sb(g,3,1.5,3,a/2+p[0],-hh2/2+0.7,fw/2+p[1],M_STEEL_D);});
+  sb(g,1.2,hh2,hd2,a/2-hw2/2-0.6,0,fw/2,M_STEEL_D);
+  sb(g,1.2,hh2,hd2,a/2+hw2/2+0.6,0,fw/2,M_STEEL_D);
+  sb(g,6,6,1.2,a/2,hh2/4,fw/2+hd2/2+0.6,M_STEEL_D);
+  document.getElementById('gb_info').textContent='小齿轮 分度/顶圆/根圆='+DATA.gb.pinion.d+'/'+DATA.gb.pinion.da+'/'+DATA.gb.pinion.df+
+    ' ｜ 大齿轮 '+DATA.gb.gear.d+'/'+DATA.gb.gear.da+'/'+DATA.gb.gear.df+' ｜ 中心距 '+DATA.gb.centerDistance;}
+function rebuildMesh(){computeGear();var g=SC.mesh;clear(g);spin={p:null,g:null};
+  var a=DATA.gb.centerDistance*MM;
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.mesh=spin;
+  var np=nameplate('啮合点',5);np.position.set(DATA.gb.pinion.da/2*MM,2,DATA.gb.faceWidth*MM/2);g.add(np);}
+function rebuildSec(){computeGear();var g=SC.sec;clear(g);spin={p:null,g:null};
+  var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.sec=spin;
+  var hw=DATA.gb.housing.L*MM/2,hh=DATA.gb.housing.W*MM;
+  sb(g,hw,hh,fw+6,a/2-hw/2,0,fw/2,M_HOUSING);
+  var np=nameplate('剖视（半箱体）',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);}
+function rebuildExp(){computeGear();var g=SC.exp;clear(g);spin={p:null,g:null};
+  var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
+  sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,-8,M_HOUSING);
+  spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,-2);
+  spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,-2);
+  SPIN.exp=spin;
+  [0,a].forEach(function(cx){cyl(g,1,fw+6,cx,0,6,M_STEEL,Math.PI/2);});
+  sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,18,M_HOUSING);
+  var np=nameplate('爆炸视图',6);np.position.set(a/2,DATA.gb.housing.W*MM/2+2,4);g.add(np);}
+function rebuildFast(){var g=SC.fast;clear(g);
+  function bolt(x){var u=new THREE.Group();
+    cyl(u,1.4,1,0,0.5,0,M_STEEL);cyl(u,0.8,4,0,-1.5,0,M_STEEL_D);u.position.set(x,3,0);g.add(u);}
+  cyl(g,1.3,1,-6,0.5,0,M_STEEL);
+  var tor=new THREE.Mesh(new THREE.TorusGeometry(1,0.25,10,24),M_STEEL_D);tor.rotation.x=Math.PI/2;tor.position.set(-6,0,0);g.add(tor);
+  var ori=[0,Math.PI,Math.PI/2,-Math.PI/2,0];
+  for(var i=0;i<5;i++){var u=new THREE.Group();cyl(u,1.4,1,0,0.5,0,M_STEEL);cyl(u,0.8,4,0,-1.5,0,M_STEEL_D);
+    u.rotation.z=ori[i];u.position.set(i*4,3,0);g.add(u);}
+  var np=nameplate('紧固件 · 五朝向',7);np.position.set(4,7,0);g.add(np);}
+function rebuildWire(){var g=SC.wire;clear(g);var L=DATA.ws;
+  sb(g,62,0.5,42,30,-0.25,20,M_CONC);
+  Object.keys(L.zones).forEach(function(k){var z=L.zones[k];
+    sb(g,z.w*MM,1.5,z.h*MM,(z.x+z.w/2)*MM,0.75,(z.y+z.h/2)*MM,M_PAINT);
+    var np=nameplate(ZH_NAME[k]||k,6);np.position.set((z.x+z.w/2)*MM,4,(z.y+z.h/2)*MM);g.add(np);});
+  (L.blocked||[]).forEach(function(b){sb(g,1,L.obstacleHeight*MM,1,b[0]+0.5,L.obstacleHeight*MM/2,b[1]+0.5,M_STEEL_D);});}
+
+var BUILD={ws:rebuildWs,gb:rebuildGb,mesh:rebuildMesh,sec:rebuildSec,fast:rebuildFast,exp:rebuildExp,wire:rebuildWire};
+function clear(g){while(g.children.length)g.remove(g.children[0]);}
+function show(k){curScene=k;if(SPIN[k])spin=SPIN[k];
+  Object.keys(SC).forEach(function(n){SC[n].visible=(n===k);});
+  gEnv.visible=(k==='ws');
+  document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.classList.toggle('on',b.dataset.sc===k);});
+  fit(SC[k]);}
+document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.sc);});});
+// 齿轮箱页模式：只留齿轮箱相关场景，去掉车间/布局/开始AGV，加"开始齿轮"
+var gearRunning=false;var SPIN={};var curScene='ws';
+function setGear(on){gearRunning=on;setLock(on);var bg=document.getElementById('btnGear');
+  if(bg){bg.textContent=on?'停止齿轮':'开始齿轮';bg.classList.toggle('on',on);}}
+var GBOX=/^(gb|mesh|sec|fast|exp)$/.test((location.hash||'').replace('#',''))||/gbox=1/.test(location.search);
+if(GBOX){
+  ['ws','wire'].forEach(function(k){var b=document.querySelector('#hud button[data-sc="'+k+'"]');if(b)b.style.display='none';});
+  var br0=document.getElementById('btnRun');if(br0)br0.style.display='none';
+  var bg0=document.createElement('button');bg0.id='btnGear';bg0.textContent='开始齿轮';
+  bg0.onclick=function(){setGear(!gearRunning);};
+  document.getElementById('hud').appendChild(bg0);
+  var bc=document.createElement('button');bc.id='btnCad';bc.textContent='齿轮箱 CAD';
+  bc.onclick=function(){openCAD('assembly');};
+  document.getElementById('hud').appendChild(bc);
+}
+function fit(group){var b3=new THREE.Box3().setFromObject(group);var c=new THREE.Vector3();b3.getCenter(c);
+  var sz=new THREE.Vector3();b3.getSize(sz);var r=Math.max(sz.x,sz.y,sz.z)||20;
+  camera.position.set(c.x+r*1.4,c.y+r*1.2,c.z+r*1.4);controls.target.copy(c);
+  var asp=innerWidth/innerHeight,f=r*1.15;
+  camera.left=-f*asp;camera.right=f*asp;camera.top=f;camera.bottom=-f;camera.updateProjectionMatrix();controls.update();}
+document.getElementById('btnRun').onclick=function(){running=!running;setLock(running);
+  this.textContent=running?'停止 AGV':'开始 AGV';this.classList.toggle('on',running);};
+window.addEventListener('message',function(e){var d=e.data||{};
+  if(d.cmd==='start'){running=true;setGear(true);var b1=document.getElementById('btnRun');if(b1)b1.textContent='停止 AGV';}
+  else if(d.cmd==='stop'){running=false;setGear(false);var b2=document.getElementById('btnRun');if(b2)b2.textContent='开始 AGV';}});
+
+// 点击设备 → 信息卡
+var ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('click',function(e){
+  mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
+  if(!SC.ws.visible){document.getElementById('card').style.display='none';return;}
+  ray.setFromCamera(mouse,camera);
+  var hitN=ray.intersectObjects(namePlates,false);
+  if(hitN.length){openCAD(hitN[0].object.userData.zone);return;}
+  var hits=ray.intersectObjects(equipList,true);
+  var card=document.getElementById('card');
+  if(hits.length){var o=hits[0].object;while(o&&!o.userData.ID)o=o.parent;
+    if(o&&o.userData){document.getElementById('cardT').textContent=o.userData.工位;
+      document.getElementById('cardB').innerHTML=
+        '<div>工位：'+o.userData.工位+'</div><div>状态：'+o.userData.状态+'</div>'+
+        '<div>ID：'+o.userData.ID+'</div><div>工艺：'+o.userData.工艺+'</div>';
+      card.style.display='block';return;}}
+  card.style.display='none';});
+// ---- CAD 图纸 overlay（点蓝色铭牌打开）----
+function dimH(c,x0,x1,y,t){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+  c.beginPath();c.moveTo(x0,y-4);c.lineTo(x0,y+4);c.moveTo(x1,y-4);c.lineTo(x1,y+4);c.stroke();
+  c.fillText(t,(x0+x1)/2-16,y-6);}
+function dimV(c,x,y0,y1,t){c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1);c.stroke();
+  c.beginPath();c.moveTo(x-4,y0);c.lineTo(x+4,y0);c.moveTo(x-4,y1);c.lineTo(x+4,y1);c.stroke();
+  c.save();c.translate(x-6,(y0+y1)/2);c.rotate(-Math.PI/2);c.fillText(t,-12,0);c.restore();}
+function gearArt(c,cx,cy,r){c.beginPath();
+  for(var i=0;i<24;i++){var a=i/24*2*Math.PI;var rr=(i%2? r:r*1.12);
+    var x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+  c.closePath();c.stroke();
+  c.beginPath();c.arc(cx,cy,r*0.3,0,2*Math.PI);c.stroke();}
+function drawCAD(zone){var cv=document.getElementById('cadCv'),c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#222';c.fillStyle='#111';c.lineWidth=1.5;c.font='13px "Microsoft YaHei"';
+  c.strokeRect(10,10,cv.width-20,cv.height-20);
+  c.strokeRect(cv.width-270,cv.height-80,260,70);
+  c.fillText('图号 DWG-'+(zone||'').toUpperCase(),cv.width-260,cv.height-60);
+  c.fillText('比例 1:1　单位 mm　数字孪生车间',cv.width-260,cv.height-40);
+  c.fillText((ZH_NAME[zone]||zone)+' · 当前加工图纸',cv.width-260,cv.height-20);
+  var cx=300,cy=270;
+  if(zone==='cnc'){gearArt(c,cx,cy,110);dimH(c,cx-123,cx+123,cy+150,'da=148');
+    dimH(c,cx-110,cx+110,cy+182,'d=144');dimV(c,cx+150,cy-110,cy+110,'df=139');}
+  else if(zone==='assembly'){gearArt(c,cx-90,cy,80);gearArt(c,cx+90,cy,110);
+    c.strokeRect(cx-170,cy-150,340,300);dimH(c,cx-90,cx+90,cy+180,'a=96');}
+  else if(zone==='warehouse'){for(var i=0;i<3;i++)c.strokeRect(cx-150,cy-90+i*70,300,14);
+    for(var j=0;j<3;j++)c.strokeRect(cx-150+j*100,cy-115,85,55);dimV(c,cx+170,cy-115,cy+120,'H=210');}
+  else if(zone==='finished'){for(var i=0;i<3;i++)c.strokeRect(cx-95,cy+30-i*55,190,42);
+    c.strokeRect(cx-115,cy+80,230,16);dimV(c,cx+130,cy-130,cy+96,'堆高');}
+  else{c.strokeRect(cx-45,cy-130,90,210);c.strokeRect(cx-28,cy-108,56,44);
+    c.beginPath();c.arc(cx,cy+60,28,0,Math.PI);c.stroke();dimV(c,cx+80,cy-130,cy+88,'H');}
+  document.getElementById('cad').style.display='block';}
+var MANIFEST=null;var feedSelected='cncfeed';
+var ZONE2DRAW={warehouse:'warehouse',finished:'finished',cnc:'gear-pinion',assembly:'gearbox-asm',charging:'charging',cncfeed:'cncfeed'};
+(function(){var seen={};for(var k in ZONE2DRAW){var v=ZONE2DRAW[k];if(seen[v])console.error('铭牌映射重复:',k,v);seen[v]=1;}})();
+function getDrawingById(id){return MANIFEST?MANIFEST[id]:null;}
+function setLock(on){['gb_m','gb_z1','gb_z2','gb_fw'].forEach(function(i){var el=document.getElementById(i);if(el)el.disabled=on;});}
+fetch('CAD_Models/render/manifest.json').then(function(r){return r.json();}).then(function(m){
+  MANIFEST=m;var sel=document.getElementById('feedSel');
+  for(var k in m){var o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);}
+  sel.value=feedSelected;sel.onchange=function(){feedSelected=sel.value;};
+}).catch(function(){console.error('manifest 加载失败');});
+function openCAD(zone){
+  var did=(zone==='cncfeed')?feedSelected:(ZONE2DRAW[zone]||zone);
+  var d=getDrawingById(did);
+  var img=document.getElementById('cadImg');
+  document.getElementById('cadTitle').textContent=(ZH_NAME[zone]||zone)+' · '+did+(d?(' · '+d.hash.slice(0,8)):' · 图纸缺失');
+  if(d){img.src=d.svg;document.getElementById('cadDlSvg').href=d.svg;}
+  document.getElementById('cadDlDxf').style.display='none';
+  img.style.display='block';document.getElementById('cadCv').style.display='none';
+  document.getElementById('cad').style.display='block';}
+document.getElementById('cadClose').addEventListener('click',function(){document.getElementById('cad').style.display='none';});
+
+// 面板拖动
+(function(){var pan=document.getElementById('panel'),bar=document.getElementById('dragbar'),drag=null;
+  bar.addEventListener('mousedown',function(e){var r=pan.getBoundingClientRect();
+    drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    pan.style.right='auto';pan.style.left=r.left+'px';pan.style.top=r.top+'px';e.preventDefault();});
+  window.addEventListener('mousemove',function(e){if(drag){pan.style.left=(e.clientX-drag.dx)+'px';
+    pan.style.top=(e.clientY-drag.dy)+'px';}});
+  window.addEventListener('mouseup',function(){drag=null;});})();
+
+function bind(id,vid,fn){var el=document.getElementById(id),v=document.getElementById(vid);
+  el.addEventListener('input',function(){if(v)v.textContent=el.value;fn(parseFloat(el.value));});}
+function gbAll(){rebuildGb();rebuildMesh();rebuildSec();rebuildExp();}
+bind('gb_m','gb_m_v',function(v){DATA.gb.m=v;gbAll();});
+bind('gb_z1','gb_z1_v',function(v){DATA.gb.z1=v;gbAll();});
+bind('gb_z2','gb_z2_v',function(v){DATA.gb.z2=v;gbAll();});
+bind('gb_fw','gb_fw_v',function(v){DATA.gb.faceWidth=v;gbAll();});
+function syncGB(){var G=DATA.gb;[['gb_m',G.m],['gb_z1',G.z1],['gb_z2',G.z2],['gb_fw',G.faceWidth]].forEach(function(p){
+  document.getElementById(p[0]).value=p[1];document.getElementById(p[0]+'_v').textContent=p[1];});}
+addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);
+  var asp=innerWidth/innerHeight,f=(camera.right-camera.left)/2||30;
+  camera.left=-f*asp;camera.right=f*asp;camera.updateProjectionMatrix();});
+
+// KPI 看板
+function setKPI(){document.getElementById('kOut').textContent=running?'134 件':'0 件';
+  document.getElementById('kOee').textContent=running?'86%':'--';
+  document.getElementById('kYield').textContent=running?'99.2%':'--';
+  document.getElementById('kEnergy').textContent=running?'12.4 kW':'--';
+  document.getElementById('kWip').textContent=running?'16 工序':'0';}
 var clock=new THREE.Clock();
-(function loop(){requestAnimationFrame(loop);if(document.hidden)return;var dt=clock.getDelta();
-  if(gearRunning){var aU=DATA.m*(DATA.z1+DATA.z2)/2*MM;
-    scene.traverse(function(o){if(o.userData&&o.userData.isGear){
-      if(o.position.x<aU/2)o.rotation.z+=dt*1.2;else o.rotation.z-=dt*1.2/(DATA.z2/DATA.z1);}});}
-  controls.update();renderer.render(scene,camera);})();
-try{rebuild();}catch(e){var d=document.createElement('div');d.style.cssText='position:fixed;bottom:44px;right:14px;z-index:99;background:#7f1d1d;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;max-width:60vw';d.textContent='rebuild错误: '+e.message;document.body.appendChild(d);}
+(function loop(){requestAnimationFrame(loop);var dt=clock.getDelta();
+  if(running&&agvCurve&&SC.ws.visible){agvT=(agvT+dt*0.06)%1;var p=agvCurve.getPoint(agvT),tg=agvCurve.getTangent(agvT);
+    agv.position.copy(p);agv.rotation.y=Math.atan2(tg.x,tg.z);}
+  if(gearRunning){var aC=DATA.gb.centerDistance*MM;SC[curScene].traverse(function(o){
+    if(o.userData&&o.userData.isGear){ if(o.position.x<aC/2)o.rotation.z+=dt*1.2;
+      else o.rotation.z-=dt*1.2/(DATA.gb.z2/DATA.gb.z1);} });}
+  setKPI();controls.update();renderer.render(scene,camera);})();
+
+buildEnv();
+Promise.all([fetch('Output_Data/layout.json').then(function(r){return r.json();}),
+  fetch('Output_Data/gearbox_calc.json').then(function(r){return r.json();})]).then(function(res){
+  var L=res[0],g=res[1];L.obstacleHeight=24;DATA.ws=L;
+  DATA.gb={m:g.pinion.module,z1:g.pinion.z,z2:g.gear.z,faceWidth:g.pinion.faceWidth,
+    housing:g.housing,bearing:g.bearing,pinion:{},gear:{},centerDistance:0};
+  Object.keys(BUILD).forEach(function(k){BUILD[k]();});syncGB();
+  var bt=document.getElementById('boot');if(bt){bt.style.opacity='0';
+    setTimeout(function(){if(bt.parentNode)bt.parentNode.removeChild(bt);},300);}
+  var h=(location.hash||'').replace('#','');if(h&&SC[h])show(h);else show(GBOX?'gb':'ws');
+}).catch(function(e){document.getElementById('tip').textContent='数据加载失败：'+e;});
 </script>
 </body>
 </html>
