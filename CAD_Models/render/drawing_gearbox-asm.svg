@@ -48,7 +48,7 @@
 <circle cx="321.0" cy="189.4" r="4"/>
 <circle cx="331.6" cy="185.0" r="4"/>
 <circle cx="342.2" cy="189.4" r="4"/>
-<rect x="110" y="120" width="330" height="170"/><rect x="100" y="290" width="350" height="20"/>
+<rect x="225.3" y="134.6" width="171.7" height="130.9"/><rect x="220.3" y="265.4" width="181.7" height="17.0"/>
 <circle cx="120" cy="300" r="6"/>
 <circle cx="200" cy="300" r="6"/>
 <circle cx="300" cy="300" r="6"/>
@@ -64,7 +64,7 @@
 <text x="430" y="310">7</text>
 </g>
 <g id="L1-sec" stroke="#111" fill="none" stroke-width="0.45">
-<rect x="620" y="120" width="240" height="160"/><rect x="636" y="136" width="208" height="128"/>
+<rect x="620" y="120" width="242.4" height="184.8"/><rect x="626.6" y="126.6" width="237.6" height="180.0"/>
 <line x1="620" y1="200" x2="860" y2="200"/><rect x="610" y="104" width="260" height="16"/>
 <line x1="620" y1="262" x2="860" y2="262"/><circle cx="740" cy="280" r="6"/><circle cx="700" cy="104" r="5"/>
 <rect x="860" y="170" width="14" height="30"/><circle cx="740" cy="150" r="8"/>

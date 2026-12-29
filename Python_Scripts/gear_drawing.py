@@ -239,6 +239,11 @@ def _svg_layout(p, zone):
 def _svg_asm(p):
     z1, z2, m = p["z1"], p["z2"], p["m"]
     a = m * (z1 + z2) / 2
+    ra1 = m * z1 / 2 + m; ra2 = m * z2 / 2 + m              # 齿顶圆半径
+    cr = max(0.2 * m, 1); ca = max(0.1 * p["fw"], 1); t = max(0.3 * m, 2)   # 固定间隙/壁厚
+    halfX = (a + ra1 + ra2) / 2 + cr; halfY = ra2 + cr; halfZ = p["fw"] / 2 + ca
+    cxh = (a + ra2 - ra1) / 2
+    sc = 1.2; outerW = 2 * halfX + 2 * t; outerH = 2 * halfY + 2 * t
     o1, _, _ = gear_outline({"z": z1, "m": m, "fw": p["fw"], "bore": 20, "hub": 36, "key": 6, "grade": p["grade"]})
     o2, _, _ = gear_outline({"z": z2, "m": m, "fw": p["fw"], "bore": 20, "hub": 60, "key": 6, "grade": p["grade"]})
     s = 0.85
@@ -271,7 +276,9 @@ def _svg_asm(p):
         for i in range(8):
             t = i / 8 * 2 * math.pi
             e.append('<circle cx="%.1f" cy="%.1f" r="4"/>' % (cx + 15 * math.cos(t), 200 + 15 * math.sin(t)))
-    e.append('<rect x="110" y="120" width="330" height="170"/><rect x="100" y="290" width="350" height="20"/>')
+    e.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>'
+             % (250 + cxh * s - outerW * s / 2, 200 - outerH * s / 2, outerW * s, outerH * s,
+                250 + cxh * s - outerW * s / 2 - 5, 200 + outerH * s / 2, outerW * s + 10, 20 * s))
     for bx in (120, 200, 300, 430):
         e.append('<circle cx="%d" cy="300" r="6"/>' % bx)
     e.append('</g>')
@@ -281,7 +288,8 @@ def _svg_asm(p):
     e.append('</g>')
     # 剖视 A-A：壁厚/内腔/分箱面/底座孔/箱盖/端盖/油池/放油/透气/油标
     e.append('<g id="L1-sec" stroke="#111" fill="none" stroke-width="0.45">')
-    e.append('<rect x="620" y="120" width="240" height="160"/><rect x="636" y="136" width="208" height="128"/>')
+    e.append('<rect x="620" y="120" width="%.1f" height="%.1f"/><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>'
+             % (outerW * sc, outerH * sc, 620 + t * sc, 120 + t * sc, 2 * halfX * sc, 2 * halfY * sc))
     e.append('<line x1="620" y1="200" x2="860" y2="200"/><rect x="610" y="104" width="260" height="16"/>')
     e.append('<line x1="620" y1="262" x2="860" y2="262"/><circle cx="740" cy="280" r="6"/><circle cx="700" cy="104" r="5"/>')
     e.append('<rect x="860" y="170" width="14" height="30"/><circle cx="740" cy="150" r="8"/>')

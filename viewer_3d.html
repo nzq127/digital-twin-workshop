@@ -296,10 +296,12 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
     sb(g,0.4,0.4,fw*0.6,cx,1.0,fw/2,M_STEEL_D);});   // 阶梯轴肩+键槽
   // 箱体由齿轮参数单向派生（含间隙），非独立参数/常数
   var mm=DATA.gb.m,z1=DATA.gb.z1,z2=DATA.gb.z2,bw=DATA.gb.faceWidth;
-  var da1=(mm*z1+2*mm)*MM, da2=(mm*z2+2*mm)*MM;
-  var rc=0.15*mm*MM, ac=0.05*bw*MM, wall=Math.max(8*MM,0.06*a);
-  var hw=a+da1/2+da2/2+2*rc+2*wall, hh=da2+2*rc+2*wall, hd=fw+2*ac+2*wall;
-  var cxh=(a+da2/2-da1/2)/2;   // 齿轮跨度中心：箱体包合齿轮+间隙，不贴合不穿出
+  var aMM=DATA.gb.centerDistance;
+  var ra1=mm*z1/2+mm, ra2=mm*z2/2+mm;                      // 齿顶圆半径 mm
+  var cr=Math.max(0.2*mm,1), ca=Math.max(0.1*bw,1), t=Math.max(0.3*mm,2);  // 固定间隙/壁厚 mm
+  var halfX=(aMM+ra1+ra2)/2+cr, halfY=ra2+cr, halfZ=bw/2+ca;   // 内腔半尺寸 mm
+  var cxh=(aMM+ra2-ra1)/2*MM;                               // 齿轮跨度中心
+  var hw=(2*halfX+2*t)*MM, hh=(2*halfY+2*t)*MM, hd=(2*halfZ+2*t)*MM;
   var hs=sb(g,hw,hh,hd,cxh,0,fw/2,M_HOUSING);
   var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
   for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
