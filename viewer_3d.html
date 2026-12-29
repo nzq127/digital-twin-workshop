@@ -73,9 +73,6 @@
   <div class="row"><label>齿数①</label><input type="range" id="gb_z1" min="10" max="60" step="1"><span class="val" id="gb_z1_v"></span></div>
   <div class="row"><label>齿数②</label><input type="range" id="gb_z2" min="20" max="120" step="1"><span class="val" id="gb_z2_v"></span></div>
   <div class="row"><label>齿宽</label><input type="range" id="gb_fw" min="8" max="40" step="2"><span class="val" id="gb_fw_v"></span></div>
-  <div class="row"><label>箱长</label><input type="range" id="gb_hl" min="120" max="300" step="10"><span class="val" id="gb_hl_v"></span></div>
-  <div class="row"><label>箱宽</label><input type="range" id="gb_hw" min="100" max="260" step="10"><span class="val" id="gb_hw_v"></span></div>
-  <div class="row"><label>箱高</label><input type="range" id="gb_hh" min="80" max="200" step="10"><span class="val" id="gb_hh_v"></span></div>
   <div class="info" id="gb_info"></div>
 </div>
 <div id="card"><h4 id="cardT">设备信息</h4><div id="cardB"></div></div>
@@ -297,7 +294,11 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
     cyl(g,1.35,3,cx,0,-1.5,M_STEEL_D,Math.PI/2);
     cyl(g,1.35,3,cx,0,fw+1.5,M_STEEL_D,Math.PI/2);
     sb(g,0.4,0.4,fw*0.6,cx,1.0,fw/2,M_STEEL_D);});   // 阶梯轴肩+键槽
-  var hw=DATA.gb.housing.L*MM,hh=DATA.gb.housing.W*MM,hd=DATA.gb.housing.H*MM;
+  // 箱体由齿轮参数单向派生（含间隙），非独立参数/常数
+  var mm=DATA.gb.m,z1=DATA.gb.z1,z2=DATA.gb.z2,bw=DATA.gb.faceWidth;
+  var da1=(mm*z1+2*mm)*MM, da2=(mm*z2+2*mm)*MM;
+  var rc=0.15*mm*MM, ac=0.05*bw*MM, wall=Math.max(8*MM,0.06*a);
+  var hw=a+da1/2+da2/2+2*rc+2*wall, hh=da2+2*rc+2*wall, hd=fw+2*ac+2*wall;
   var hs=sb(g,hw,hh,hd,a/2,0,fw/2,M_HOUSING);
   var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
   for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
@@ -311,7 +312,7 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
     for(var i=0;i<6;i++){var t=i/6*2*Math.PI;
       cyl(g,0.35,1.8,p[0]+DATA.gb.bearing.outerD/2*MM*1.2*Math.cos(t),DATA.gb.bearing.outerD/2*MM*1.2*Math.sin(t),p[1],M_STEEL_D,Math.PI/2);}});
   // 箱体顶盖/接合法兰/地脚/侧筋/检视盖
-  var hw2=DATA.gb.housing.L*MM,hh2=DATA.gb.housing.W*MM,hd2=DATA.gb.housing.H*MM;
+  var hw2=hw,hh2=hh,hd2=hd;
   sb(g,hw2+4,1.5,hd2+4,a/2,hh2/2+0.7,fw/2,M_STEEL_D);
   sb(g,hw2+6,1.2,1.2,a/2,0,fw/2-hd2/2-0.6,M_STEEL_D);
   sb(g,hw2+6,1.2,1.2,a/2,0,fw/2+hd2/2+0.6,M_STEEL_D);
@@ -448,7 +449,7 @@ var MANIFEST=null;var feedSelected='cncfeed';
 var ZONE2DRAW={warehouse:'warehouse',finished:'finished',cnc:'gear-pinion',assembly:'gearbox-asm',charging:'charging',cncfeed:'cncfeed'};
 (function(){var seen={};for(var k in ZONE2DRAW){var v=ZONE2DRAW[k];if(seen[v])console.error('铭牌映射重复:',k,v);seen[v]=1;}})();
 function getDrawingById(id){return MANIFEST?MANIFEST[id]:null;}
-function setLock(on){['gb_m','gb_z1','gb_z2','gb_fw','gb_hl','gb_hw','gb_hh'].forEach(function(i){var el=document.getElementById(i);if(el)el.disabled=on;});}
+function setLock(on){['gb_m','gb_z1','gb_z2','gb_fw'].forEach(function(i){var el=document.getElementById(i);if(el)el.disabled=on;});}
 fetch('CAD_Models/render/manifest.json').then(function(r){return r.json();}).then(function(m){
   MANIFEST=m;var sel=document.getElementById('feedSel');
   for(var k in m){var o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);}
@@ -481,11 +482,7 @@ bind('gb_m','gb_m_v',function(v){DATA.gb.m=v;gbAll();});
 bind('gb_z1','gb_z1_v',function(v){DATA.gb.z1=v;gbAll();});
 bind('gb_z2','gb_z2_v',function(v){DATA.gb.z2=v;gbAll();});
 bind('gb_fw','gb_fw_v',function(v){DATA.gb.faceWidth=v;gbAll();});
-bind('gb_hl','gb_hl_v',function(v){DATA.gb.housing.L=v;rebuildGb();rebuildSec();rebuildExp();});
-bind('gb_hw','gb_hw_v',function(v){DATA.gb.housing.W=v;rebuildGb();rebuildSec();rebuildExp();});
-bind('gb_hh','gb_hh_v',function(v){DATA.gb.housing.H=v;rebuildGb();});
-function syncGB(){var G=DATA.gb;[['gb_m',G.m],['gb_z1',G.z1],['gb_z2',G.z2],['gb_fw',G.faceWidth],
-  ['gb_hl',G.housing.L],['gb_hw',G.housing.W],['gb_hh',G.housing.H]].forEach(function(p){
+function syncGB(){var G=DATA.gb;[['gb_m',G.m],['gb_z1',G.z1],['gb_z2',G.z2],['gb_fw',G.faceWidth]].forEach(function(p){
   document.getElementById(p[0]).value=p[1];document.getElementById(p[0]+'_v').textContent=p[1];});}
 addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);
   var asp=innerWidth/innerHeight,f=(camera.right-camera.left)/2||30;
