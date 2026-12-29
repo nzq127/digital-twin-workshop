@@ -275,7 +275,7 @@ function computeGear(){var G=DATA.gb,m=G.m;
 function gearMesh(g,spec,cx,cz){var fw=DATA.gb.faceWidth*MM;
   var geo=new THREE.ExtrudeGeometry(gearShape(spec.z,spec.da,spec.df),{depth:fw,bevelEnabled:false});
   var m=new THREE.Mesh(geo,PBR({color:0x9aa4ac,metalness:0.9,roughness:0.3}));
-  m.position.set(cx,0,cz);m.castShadow=true;g.add(m);
+  m.position.set(cx,0,cz);m.castShadow=true;m.userData.isGear=true;g.add(m);
   var hub=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.55,spec.df/2*MM*0.55,fw+1.5,28),M_STEEL);
   hub.rotation.x=Math.PI/2;hub.position.set(cx,0,cz+fw/2);g.add(hub);
   var bore=new THREE.Mesh(new THREE.CylinderGeometry(spec.df/2*MM*0.28,spec.df/2*MM*0.28,fw+2,24),M_STEEL_D);
@@ -299,7 +299,8 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
   var da1=(mm*z1+2*mm)*MM, da2=(mm*z2+2*mm)*MM;
   var rc=0.15*mm*MM, ac=0.05*bw*MM, wall=Math.max(8*MM,0.06*a);
   var hw=a+da1/2+da2/2+2*rc+2*wall, hh=da2+2*rc+2*wall, hd=fw+2*ac+2*wall;
-  var hs=sb(g,hw,hh,hd,a/2,0,fw/2,M_HOUSING);
+  var cxh=(a+da2/2-da1/2)/2;   // 齿轮跨度中心：箱体包合齿轮+间隙，不贴合不穿出
+  var hs=sb(g,hw,hh,hd,cxh,0,fw/2,M_HOUSING);
   var np=nameplate('箱体',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);
   for(var i=0;i<(DATA.gb.bearing.count||4);i++){var br=new THREE.Mesh(new THREE.TorusGeometry(DATA.gb.bearing.outerD/2*MM,DATA.gb.bearing.width/2*MM*0.5,12,28),M_STEEL);
     br.position.set(i%2? a:0,0,(i<2)?-2:fw+2);g.add(br);}
@@ -313,9 +314,9 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
       cyl(g,0.35,1.8,p[0]+DATA.gb.bearing.outerD/2*MM*1.2*Math.cos(t),DATA.gb.bearing.outerD/2*MM*1.2*Math.sin(t),p[1],M_STEEL_D,Math.PI/2);}});
   // 箱体顶盖/接合法兰/地脚/侧筋/检视盖
   var hw2=hw,hh2=hh,hd2=hd;
-  sb(g,hw2+4,1.5,hd2+4,a/2,hh2/2+0.7,fw/2,M_STEEL_D);
-  sb(g,hw2+6,1.2,1.2,a/2,0,fw/2-hd2/2-0.6,M_STEEL_D);
-  sb(g,hw2+6,1.2,1.2,a/2,0,fw/2+hd2/2+0.6,M_STEEL_D);
+  sb(g,hw2+4,1.5,hd2+4,cxh,hh2/2+0.7,fw/2,M_STEEL_D);
+  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2-hd2/2-0.6,M_STEEL_D);
+  sb(g,hw2+6,1.2,1.2,cxh,0,fw/2+hd2/2+0.6,M_STEEL_D);
   [[-hw2/2+3,-hd2/2+3],[hw2/2-3,-hd2/2+3],[-hw2/2+3,hd2/2-3],[hw2/2-3,hd2/2-3]].forEach(function(p){
     sb(g,3,1.5,3,a/2+p[0],-hh2/2+0.7,fw/2+p[1],M_STEEL_D);});
   sb(g,1.2,hh2,hd2,a/2-hw2/2-0.6,0,fw/2,M_STEEL_D);
@@ -364,14 +365,14 @@ function rebuildWire(){var g=SC.wire;clear(g);var L=DATA.ws;
 
 var BUILD={ws:rebuildWs,gb:rebuildGb,mesh:rebuildMesh,sec:rebuildSec,fast:rebuildFast,exp:rebuildExp,wire:rebuildWire};
 function clear(g){while(g.children.length)g.remove(g.children[0]);}
-function show(k){if(SPIN[k])spin=SPIN[k];
+function show(k){curScene=k;if(SPIN[k])spin=SPIN[k];
   Object.keys(SC).forEach(function(n){SC[n].visible=(n===k);});
   gEnv.visible=(k==='ws');
   document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.classList.toggle('on',b.dataset.sc===k);});
   fit(SC[k]);}
 document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.sc);});});
 // 齿轮箱页模式：只留齿轮箱相关场景，去掉车间/布局/开始AGV，加"开始齿轮"
-var gearRunning=false;var SPIN={};
+var gearRunning=false;var SPIN={};var curScene='ws';
 function setGear(on){gearRunning=on;setLock(on);var bg=document.getElementById('btnGear');
   if(bg){bg.textContent=on?'停止齿轮':'开始齿轮';bg.classList.toggle('on',on);}}
 var GBOX=/^(gb|mesh|sec|fast|exp)$/.test((location.hash||'').replace('#',''))||/gbox=1/.test(location.search);
@@ -498,7 +499,9 @@ var clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);var dt=clock.getDelta();
   if(running&&agvCurve&&SC.ws.visible){agvT=(agvT+dt*0.06)%1;var p=agvCurve.getPoint(agvT),tg=agvCurve.getTangent(agvT);
     agv.position.copy(p);agv.rotation.y=Math.atan2(tg.x,tg.z);}
-  if(gearRunning&&spin.p){spin.p.rotation.z+=dt*1.2;spin.g.rotation.z-=dt*1.2/(DATA.gb.z2/DATA.gb.z1);}
+  if(gearRunning){var aC=DATA.gb.centerDistance*MM;SC[curScene].traverse(function(o){
+    if(o.userData&&o.userData.isGear){ if(o.position.x<aC/2)o.rotation.z+=dt*1.2;
+      else o.rotation.z-=dt*1.2/(DATA.gb.z2/DATA.gb.z1);} });}
   setKPI();controls.update();renderer.render(scene,camera);})();
 
 buildEnv();
