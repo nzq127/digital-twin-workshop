@@ -282,6 +282,7 @@ function rebuildGb(){computeGear();var g=SC.gb;clear(g);spin={p:null,g:null};
   var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
   spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
   spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.gb=spin;
   [0,a].forEach(function(cx){cyl(g,1,fw+8,cx,0,fw/2,M_STEEL,Math.PI/2);});
   var hw=DATA.gb.housing.L*MM,hh=DATA.gb.housing.W*MM,hd=DATA.gb.housing.H*MM;
   var hs=sb(g,hw,hh,hd,a/2,0,fw/2,M_HOUSING);
@@ -297,11 +298,13 @@ function rebuildMesh(){computeGear();var g=SC.mesh;clear(g);spin={p:null,g:null}
   var a=DATA.gb.centerDistance*MM;
   spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
   spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.mesh=spin;
   var np=nameplate('啮合点',5);np.position.set(DATA.gb.pinion.da/2*MM,2,DATA.gb.faceWidth*MM/2);g.add(np);}
 function rebuildSec(){computeGear();var g=SC.sec;clear(g);spin={p:null,g:null};
   var fw=DATA.gb.faceWidth*MM,a=DATA.gb.centerDistance*MM;
   spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,0);
   spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,0);
+  SPIN.sec=spin;
   var hw=DATA.gb.housing.L*MM/2,hh=DATA.gb.housing.W*MM;
   sb(g,hw,hh,fw+6,a/2-hw/2,0,fw/2,M_HOUSING);
   var np=nameplate('剖视（半箱体）',6);np.position.set(a/2,hh/2+2,fw/2);g.add(np);}
@@ -310,6 +313,7 @@ function rebuildExp(){computeGear();var g=SC.exp;clear(g);spin={p:null,g:null};
   sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,-8,M_HOUSING);
   spin.p=gearMesh(g,{z:DATA.gb.z1,da:DATA.gb.pinion.da,df:DATA.gb.pinion.df},0,-2);
   spin.g=gearMesh(g,{z:DATA.gb.z2,da:DATA.gb.gear.da,df:DATA.gb.gear.df},a,-2);
+  SPIN.exp=spin;
   [0,a].forEach(function(cx){cyl(g,1,fw+6,cx,0,6,M_STEEL,Math.PI/2);});
   sb(g,DATA.gb.housing.L*MM,DATA.gb.housing.W*MM,4,a/2,0,18,M_HOUSING);
   var np=nameplate('爆炸视图',6);np.position.set(a/2,DATA.gb.housing.W*MM/2+2,4);g.add(np);}
@@ -331,13 +335,14 @@ function rebuildWire(){var g=SC.wire;clear(g);var L=DATA.ws;
 
 var BUILD={ws:rebuildWs,gb:rebuildGb,mesh:rebuildMesh,sec:rebuildSec,fast:rebuildFast,exp:rebuildExp,wire:rebuildWire};
 function clear(g){while(g.children.length)g.remove(g.children[0]);}
-function show(k){Object.keys(SC).forEach(function(n){SC[n].visible=(n===k);});
+function show(k){if(SPIN[k])spin=SPIN[k];
+  Object.keys(SC).forEach(function(n){SC[n].visible=(n===k);});
   gEnv.visible=(k==='ws');
   document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.classList.toggle('on',b.dataset.sc===k);});
   fit(SC[k]);}
 document.querySelectorAll('#hud button[data-sc]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.sc);});});
 // 齿轮箱页模式：只留齿轮箱相关场景，去掉车间/布局/开始AGV，加"开始齿轮"
-var gearRunning=false;
+var gearRunning=false;var SPIN={};
 function setGear(on){gearRunning=on;var bg=document.getElementById('btnGear');
   if(bg){bg.textContent=on?'停止齿轮':'开始齿轮';bg.classList.toggle('on',on);}}
 var GBOX=/^(gb|mesh|sec|fast|exp)$/.test((location.hash||'').replace('#',''))||/gbox=1/.test(location.search);
